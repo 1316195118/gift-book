@@ -106,7 +106,7 @@
               </button>
               <button type="button" class="entry-fields-btn" title="选择哪些字段显示在常用区" @click="openFieldPicker">字段</button>
             </div>
-            <div v-show="entryMore || entryShow.type" class="entry-field entry-payment">
+            <div v-fold="entryMore || entryShow.type" class="entry-field entry-payment">
               <label>收款方式</label>
               <div class="payment-options">
                 <label v-for="option in PAYMENT_OPTIONS" :key="option">
@@ -115,7 +115,7 @@
               </div>
             </div>
 
-            <div v-show="entryMore || entryShow.relation" class="entry-field entry-relation">
+            <div v-fold="entryMore || entryShow.relation" class="entry-field entry-relation">
               <label>关系 <small>选填 · 用于分类汇总</small></label>
               <div class="payment-options">
                 <label>
@@ -127,7 +127,7 @@
               </div>
             </div>
 
-            <div v-show="entryMore || entryShow.remarks" class="entry-field entry-remarks">
+            <div v-fold="entryMore || entryShow.remarks" class="entry-field entry-remarks">
               <label for="remarks">备注 <small>选填 · {{ entry.remarks.length }}/4000</small></label>
               <textarea v-model="entry.remarks" id="remarks" :placeholder="copy.remarksPlaceholder" rows="1" maxlength="4000" :disabled="readOnly"></textarea>
             </div>
@@ -158,7 +158,7 @@
             <button id="search-top-btn" type="button" @click="onSearch">查找</button>
             <button id="batch-note-btn" type="button" @click="batchNote">批量备注</button>
           </div>
-          <div v-if="searchFilterOpen" class="search-filter-panel">
+          <div v-fold="searchFilterOpen" class="search-filter-panel">
             <label>关系
               <select v-model="searchRelation">
                 <option value="">全部</option>

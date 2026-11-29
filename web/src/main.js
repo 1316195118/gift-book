@@ -12,6 +12,7 @@ import './styles/motion.css'
 import './styles/features.css'
 
 import { createApp } from 'vue'
+import { fold } from './lib/fold.js'
 import App from './App.vue'
 import { initFeedback } from './lib/feedback.js'
 import { initHints } from './lib/hint.js'
@@ -38,6 +39,7 @@ function reportClientError(kind, detail) {
 }
 
 const app = createApp(App)
+app.directive('fold', fold)
 app.config.errorHandler = (err, _instance, info) => reportClientError(`渲染错误（${info}）`, err)
 app.mount('#app')
 

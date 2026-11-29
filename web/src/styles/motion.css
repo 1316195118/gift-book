@@ -486,3 +486,36 @@ body.theme-solemn .gb-toast { border-left-color: var(--ink-2); }
   .gb-toast-stack,
   .gb-solemn-wave { display: none !important; }
 }
+
+/* --------------------------------------------------------------------------
+   9. 折叠展开：v-fold 指令配合的高度过渡。
+   展开到内容真实高度后由指令把 max-height 置 none，内容变化不会被写死高度。
+   -------------------------------------------------------------------------- */
+.fold-panel {
+  overflow: hidden;
+  transition:
+    max-height var(--dur) var(--ease-out),
+    opacity var(--dur) var(--ease),
+    padding var(--dur) var(--ease),
+    margin var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+.fold-panel.is-folded {
+  opacity: 0;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  border-top-width: 0;
+  border-bottom-width: 0;
+  pointer-events: none;
+}
+
+@media print {
+  .fold-panel { transition: none !important; }
+}
+
+/* 减动效：跟随项目既有的 motion-full 覆盖机制，瞬时显隐。 */
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.motion-full) .fold-panel { transition: none !important; }
+}

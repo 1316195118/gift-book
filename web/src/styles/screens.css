@@ -723,9 +723,23 @@ body.theme-solemn .hero-book-art .book {
   pointer-events: none;
 }
 
-.recent-item:hover::after {
-  opacity: 1;
-  animation: gb-recent-sheen 680ms var(--ease-out);
+/* 扫光只在真指针设备出现：触屏 :hover 会粘滞，反复触发扫光很晃眼。
+   键盘聚焦时给等价的边框/阴影反馈，保证无障碍体验一致。 */
+@media (hover: hover) and (pointer: fine) {
+  .recent-item:hover::after {
+    opacity: 1;
+    animation: gb-recent-sheen 680ms var(--ease-out);
+  }
+  .recent-item:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-2);
+    transform: translateY(-2px);
+  }
+}
+.recent-item:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-2), 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+  transform: translateY(-2px);
 }
 
 @keyframes gb-recent-enter {
@@ -736,12 +750,6 @@ body.theme-solemn .hero-book-art .book {
 @keyframes gb-recent-sheen {
   from { transform: translateX(-125%); }
   to { transform: translateX(125%); }
-}
-
-.recent-item:hover {
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow-2);
-  transform: translateY(-2px);
 }
 
 .recent-item:active {
