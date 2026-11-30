@@ -3485,3 +3485,265 @@
 @media (max-width: 640px) {
   .book-skeleton { min-height: 330px; }
 }
+
+/* ---- PWA 添加到桌面：轻量横幅 + iOS 三步引导 ---- */
+.gb-install-banner {
+  position: fixed;
+  left: var(--sp-4);
+  bottom: var(--sp-4);
+  z-index: calc(var(--z-float) - 1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(330px, calc(100vw - 28px));
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+.gb-install-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.gb-install-icon svg { width: 21px; height: 21px; }
+.gb-install-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.gb-install-copy b { font-size: var(--fs-sm); color: var(--ink); }
+.gb-install-copy span { font-size: var(--fs-xs); color: var(--muted); }
+.gb-install-add {
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.gb-install-close {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+}
+.gb-install-enter-active, .gb-install-leave-active { transition: opacity 220ms var(--ease), transform 220ms var(--ease-out); }
+.gb-install-enter-from, .gb-install-leave-to { opacity: 0; transform: translateY(12px); }
+
+.gb-install-guide {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(0 0 0 / .45);
+}
+.gb-install-guide-card {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+}
+.gb-install-guide-card h3 { margin: 0 0 16px; font-size: var(--fs-lg); color: var(--ink); }
+.gb-install-steps { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.gb-install-steps li { display: flex; align-items: center; gap: 12px; }
+.step-ico {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 17px;
+}
+.gb-install-steps b { display: block; font-size: var(--fs-base); color: var(--ink); }
+.gb-install-steps small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--fs-xs); }
+.gb-install-guide-note { margin: 0 0 16px; color: var(--muted); font-size: var(--fs-xs); }
+.gb-install-guide-card .modal-btn-primary { width: 100%; }
+
+@media (max-width: 640px) {
+  .gb-install-banner { left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 12px); width: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.motion-full) .gb-install-banner,
+  :root:not(.motion-full) .gb-install-guide { transition: none !important; animation: none !important; }
+}
+
+/* ---- PWA 添加到桌面：轻量横幅 + iOS 三步引导 ---- */
+.gb-install-banner {
+  position: fixed;
+  left: var(--sp-4);
+  bottom: var(--sp-4);
+  z-index: calc(var(--z-float) - 1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(330px, calc(100vw - 28px));
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+.gb-install-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.gb-install-icon svg { width: 21px; height: 21px; }
+.gb-install-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.gb-install-copy b { font-size: var(--fs-sm); color: var(--ink); }
+.gb-install-copy span { font-size: var(--fs-xs); color: var(--muted); }
+.gb-install-add {
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.gb-install-close {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+}
+.gb-install-enter-active, .gb-install-leave-active { transition: opacity 220ms var(--ease), transform 220ms var(--ease-out); }
+.gb-install-enter-from, .gb-install-leave-to { opacity: 0; transform: translateY(12px); }
+
+.gb-install-guide {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(0 0 0 / .45);
+}
+.gb-install-guide-card {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+}
+.gb-install-guide-card h3 { margin: 0 0 16px; font-size: var(--fs-lg); color: var(--ink); }
+.gb-install-steps { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.gb-install-steps li { display: flex; align-items: center; gap: 12px; }
+.step-ico {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 17px;
+}
+.gb-install-steps b { display: block; font-size: var(--fs-base); color: var(--ink); }
+.gb-install-steps small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--fs-xs); }
+.gb-install-guide-note { margin: 0 0 16px; color: var(--muted); font-size: var(--fs-xs); }
+.gb-install-guide-card .modal-btn-primary { width: 100%; }
+
+@media (max-width: 640px) {
+  .gb-install-banner { left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 12px); width: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.motion-full) .gb-install-banner,
+  :root:not(.motion-full) .gb-install-guide { transition: none !important; animation: none !important; }
+}
+
+/* ---- 下拉刷新：顶部跟手指示器，仅触屏会创建 ---- */
+.gb-pull-indicator {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: calc(var(--z-float) + 2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--pull, 0px);
+  overflow: hidden;
+  background: var(--surface-sunken);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: height 220ms var(--ease-out), opacity 160ms var(--ease);
+}
+.gb-pull-indicator.is-visible { opacity: 1; }
+.gb-pull-indicator.is-loading { transition: none; }
+.gb-pull-indicator.is-ready { color: var(--accent); }
+.gb-pull-spin {
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  transition: transform 160ms var(--ease-out);
+}
+.gb-pull-indicator.is-ready .gb-pull-spin { transform: rotate(180deg); }
+.gb-pull-indicator.is-loading .gb-pull-spin { animation: gb-spin 700ms linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.motion-full) .gb-pull-indicator { transition: none !important; }
+  :root:not(.motion-full) .gb-pull-indicator.is-loading .gb-pull-spin { animation: none !important; }
+}
+
+/* ---- 下拉刷新：顶部跟手指示器，仅触屏会创建 ---- */
+.gb-pull-indicator {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: calc(var(--z-float) + 2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--pull, 0px);
+  overflow: hidden;
+  background: var(--surface-sunken);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: height 220ms var(--ease-out), opacity 160ms var(--ease);
+}
+.gb-pull-indicator.is-visible { opacity: 1; }
+.gb-pull-indicator.is-loading { transition: none; }
+.gb-pull-indicator.is-ready { color: var(--accent); }
+.gb-pull-spin {
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  transition: transform 160ms var(--ease-out);
+}
+.gb-pull-indicator.is-ready .gb-pull-spin { transform: rotate(180deg); }
+.gb-pull-indicator.is-loading .gb-pull-spin { animation: gb-spin 700ms linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.motion-full) .gb-pull-indicator { transition: none !important; }
+  :root:not(.motion-full) .gb-pull-indicator.is-loading .gb-pull-spin { animation: none !important; }
+}

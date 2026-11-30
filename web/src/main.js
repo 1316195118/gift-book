@@ -13,6 +13,7 @@ import './styles/features.css'
 
 import { createApp } from 'vue'
 import { fold } from './lib/fold.js'
+import { initInstallPrompt } from './lib/install.js'
 import App from './App.vue'
 import { initFeedback } from './lib/feedback.js'
 import { initHints } from './lib/hint.js'
@@ -104,6 +105,9 @@ prefetchHeavyModules()
 
 // 部署新版本后提示刷新，避免用户停留在旧页面上点击懒加载按钮。
 initVersionWatch()
+
+// PWA：尽早捕获 beforeinstallprompt，避免错过浏览器只派发一次的事件。
+initInstallPrompt(() => window.dispatchEvent(new Event('gb-install-availability')))
 
 // PWA：生产环境注册 Service Worker，支持「添加到主屏幕」与断网打开已缓存页面。
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

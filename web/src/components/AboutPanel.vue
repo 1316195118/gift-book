@@ -25,6 +25,10 @@
         <b>程序更新</b>
         <small>当前 v{{ st.version || '—' }} · 检查并安装容器内自更新</small>
       </button>
+      <button type="button" class="gb-settings-item" @click="installApp">
+        <b>{{ INSTALL_COPY.settingsTitle }}</b>
+        <small>{{ isStandalone() ? INSTALL_COPY.settingsStandalone : (isIOS() ? INSTALL_COPY.settingsIOS : INSTALL_COPY.settingsDefault) }}</small>
+      </button>
       <button type="button" class="gb-settings-item" @click="license">
         <b>开源许可</b>
         <small>MIT License 与第三方组件说明</small>
@@ -45,6 +49,7 @@ import { showAppUpdate } from '../lib/app-update.js'
 import { netState as net } from '../lib/network.js'
 import { soundEnabled, setSoundEnabled } from '../lib/prefs.js'
 import { playTap } from '../lib/sound.js'
+import { isIOS, isStandalone, requestInstall, INSTALL_COPY } from '../lib/install.js'
 
 const soundOn = ref(soundEnabled())
 
@@ -61,6 +66,11 @@ function changelog() {
 function appUpdate() {
   closeModal()
   showAppUpdate()
+}
+
+function installApp() {
+  closeModal()
+  requestInstall()
 }
 
 function license() {

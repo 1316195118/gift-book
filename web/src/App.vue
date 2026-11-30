@@ -10,6 +10,7 @@
         <AuthGate v-if="st.authGate" :mode="st.authGateMode" @submitted="onAuthSuccess" @cancel="st.authGate = false" />
         <component :is="currentView" :key="st.route" />
         <AppModal />
+        <InstallBanner />
         <OfflineToast />
         <QrFloat />
         <ToastStack />
@@ -27,6 +28,7 @@ import AuthGate from './components/AuthGate.vue'
 import FamilyGate from './components/FamilyGate.vue'
 import HomeScreen from './views/HomeScreen.vue'
 import AppModal from './components/AppModal.vue'
+import InstallBanner from './components/InstallBanner.vue'
 import OfflineToast from './components/OfflineToast.vue'
 import QrFloat from './components/QrFloat.vue'
 import ToastStack from './components/ToastStack.vue'
@@ -36,6 +38,10 @@ import { showTemplates, showHelpDialog } from './lib/actions.js'
 import { showHomeSettings } from './lib/home-settings.js'
 import { applyPageMeta } from './lib/page-meta.js'
 import { loadMainView } from './lib/view-loader.js'
+import { initPullRefresh } from './lib/pull-refresh.js'
+import { loadEvents } from './bootstrap.js'
+import { refreshNetwork } from './lib/network.js'
+import { flushQueueIfOnline } from './lib/autoflush.js'
 
 const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/'
 const publicPolicy = normalizedPath === '/privacy' || normalizedPath === '/terms'
@@ -94,6 +100,14 @@ watch(
 
 onMounted(() => {
   if (publicPolicy) return
+  // 下拉刷新：复用账簿重载 + 待补传 + 网络探测，避免另起数据通道。
+  initPullRefresh(async () => {
+    await Promise.allSettled([
+      refreshNetwork(),
+      flushQueueIfOnline(),
+      loadEvents(),
+    ])
+  })
   // 宾客扫码链接是公开页：不带家庭会话、不加载账簿列表，只看这一本的名字。
   const giftToken = new URLSearchParams(window.location.search).get('gift')
   if (giftToken) {

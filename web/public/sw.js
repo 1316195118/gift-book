@@ -1,9 +1,8 @@
 // 电子礼簿 Service Worker：导航 network-first（保证版本更新），静态资源 cache-first（离线可开）。
-const CACHE = 'giftbook-shell-v2'
+const CACHE = 'giftbook-shell-v3'
 const SHELL = [
   '/index.html',
   '/site.webmanifest',
-  '/manifest.webmanifest',
   '/icon.svg',
   '/favicon.ico',
   '/apple-touch-icon.png',
