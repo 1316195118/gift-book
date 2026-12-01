@@ -3707,3 +3707,128 @@
   :root:not(.motion-full) .gb-pull-indicator.is-loading .gb-pull-spin { animation: none !important; }
 }
 
+
+/* ---- 独立更新进度浮层：盖在最上层，关设置/切页面都不影响 ---- */
+.gb-update-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-gate);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgb(24 18 12 / .46);
+  backdrop-filter: blur(3px);
+  animation: gb-update-fade-in 180ms var(--ease-out) both;
+}
+.gb-update-overlay[hidden] { display: none; }
+.gb-update-card {
+  width: min(420px, 100%);
+  padding: 22px 22px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+  animation: gb-update-rise 240ms var(--ease-out) both;
+}
+.gb-update-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.gb-update-card-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: 700;
+}
+.gb-update-card-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.gb-update-card-title b { color: var(--ink); font-size: var(--fs-base); }
+.gb-update-card-title small { color: var(--muted); font-size: var(--fs-xs); line-height: 1.5; }
+.gb-update-percent { flex: none; color: var(--accent); font-size: 18px; font-variant-numeric: tabular-nums; }
+.gb-update-track {
+  height: 7px;
+  border-radius: 99px;
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+.gb-update-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 240ms var(--ease-out);
+}
+.gb-update-meta {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  min-height: 16px;
+}
+.gb-update-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 18px 0 16px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+}
+.gb-update-step { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; }
+.gb-update-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 11px;
+  left: calc(50% + 14px);
+  right: calc(-50% + 14px);
+  height: 2px;
+  background: var(--line);
+}
+.gb-update-step.is-done:not(:last-child)::after { background: var(--accent); }
+.gb-update-step-dot {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.gb-update-step.is-current .gb-update-step-dot { border-color: var(--accent); color: var(--accent); }
+.gb-update-step.is-done .gb-update-step-dot { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.gb-update-step-label { color: var(--muted); font-size: var(--fs-xs); text-align: center; white-space: nowrap; }
+.gb-update-step.is-current .gb-update-step-label { color: var(--ink); font-weight: 600; }
+.gb-update-step.is-done .gb-update-step-label { color: var(--ink-2); }
+.gb-update-close {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--fs-base);
+  cursor: pointer;
+}
+.gb-update-close:hover:not(:disabled) { background: var(--surface-sunken); }
+.gb-update-close:disabled { opacity: .55; cursor: default; }
+@keyframes gb-update-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gb-update-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.motion-full) .gb-update-overlay,
+  :root:not(.motion-full) .gb-update-card { animation: none; }
+  :root:not(.motion-full) .gb-update-track span { transition: none; }
+}

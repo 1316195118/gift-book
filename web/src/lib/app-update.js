@@ -1,9 +1,13 @@
 // 容器内自更新的前端入口：在「本机与关于 → 程序更新」里检查并安装新版本。
 // 检查只读；安装由服务端再做一次管理员校验，下载与落盘改成后台任务后轮询进度。
 import { apiRequest } from './api.js'
-import { afterModalRender, modal, openModal } from './modal.js'
+import { closeModal, afterModalRender, modal, openModal } from './modal.js'
 import { escapeHtml } from './ledger-actions.js'
 import { APP_VERSION } from './changelog.js'
+import { updateSizeLabel, updateVersionLabel } from './update-format.js'
+import { closeUpdateOverlay, finishUpdateOverlay, isUpdateOverlayOpen, openUpdateOverlay, paintUpdateOverlay } from './update-overlay.js'
+
+export { updateSizeLabel, updateVersionLabel } from './update-format.js'
 
 let lastCheck = 0
 let cached = null
@@ -48,19 +52,8 @@ async function readProgress() {
   }
 }
 
-export function updateSizeLabel(raw) {
-  const bytes = Math.max(0, Number(raw) || 0)
-  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`
-  return `${bytes} B`
-}
-
 function percentOf(job) {
   return Math.max(0, Math.min(100, Math.round(Number(job?.percent) || 0)))
-}
-
-export function updateVersionLabel(raw) {
-  return String(raw || '').trim().replace(/^v/i, '')
 }
 
 export function updateVersionMarkup(info) {
@@ -203,58 +196,85 @@ function isCurrent(token) {
   return modal.open && modal.title === '程序更新' && modal.token === token
 }
 
-function paintProgress(job) {
-  const panel = document.getElementById('update-feedback')
-  if (!panel || !job || job.state !== 'running') return
-  const percent = percentOf(job)
-  panel.classList.remove('is-indeterminate')
-  const text = document.getElementById('update-feedback-text')
-  const value = document.getElementById('update-progress-percent')
-  const bar = document.getElementById('update-progress-bar')
-  const track = document.getElementById('update-progress')
-  const meta = document.getElementById('update-progress-meta')
-  if (text) text.textContent = job.message || '正在更新…'
-  if (value) value.textContent = `${percent}%`
-  if (bar) bar.style.width = `${percent}%`
-  if (track) track.setAttribute('aria-valuenow', String(percent))
-  if (meta) {
-    meta.textContent =
-      job.stage === 'downloading' && job.total > 0
-        ? `已下载 ${updateSizeLabel(job.downloaded)} / ${updateSizeLabel(job.total)}`
-        : '请保持页面打开，更新会自动继续'
-  }
+// 判定一次 progress 响应该如何收尾，抽成纯函数以便回归测试锁住「重启后 idle」这个坑。
+// hadRunningJob 表示本次流程之前确实见过 running 任务（applyUpdate 后或打开时正在更新）。
+// 只有这种情况下的 idle / null 才是「更新已装好、进程正在重启」，否则只是尚未开始的空闲态。
+export function progressOutcome(job, hadRunningJob = false) {
+  if (!job) return hadRunningJob ? 'restarted' : 'noop'
+  if (job.state === 'running') return 'running'
+  if (job.state === 'idle') return hadRunningJob ? 'restarted' : 'noop'
+  return 'settled'
 }
 
-async function pollUpdateJob(token, info) {
+// 轮询探活：容器真正起来（健康检查通过）后再刷新，避免硬等待打到旧连接。
+// 重启窗口里 /api/ping 会短暂失败，持续重试到超时；超时回调交给调用方兜底。
+function scheduleReload(onTimeout) {
+  if (reloadTimer) return
+  reloadTimer = setTimeout(async () => {
+    for (let i = 0; i < 40; i += 1) {
+      try {
+        const res = await fetch('/api/ping', { cache: 'no-store' })
+        if (res.ok) { closeUpdateOverlay(); window.location.reload(); return }
+      } catch { /* 容器仍在重启 */ }
+      await sleep(1000)
+    }
+    reloadTimer = null
+    if (typeof onTimeout === 'function') onTimeout()
+  }, 1000)
+}
+
+// 更新成功后服务端会重启，内存任务随之清空：progress 会变成 idle，或短暂读不到。
+// 这两种都不是失败，而是「已装好、正在重启」的信号，浮层要收尾到完成态并探活刷新，
+// 否则会停在最后一次绘制的百分比（例如 75%），看起来像卡死。
+function finishAfterRestart(info) {
+  const target = updateVersionLabel(info?.job?.version || info?.version)
+  finishUpdateOverlay({
+    state: 'succeeded',
+    stage: 'complete',
+    version: target,
+    current: target,
+    percent: 100,
+    restart: true,
+  })
+  scheduleReload(() => {
+    finishUpdateOverlay({
+      state: 'succeeded',
+      stage: 'complete',
+      version: target,
+      percent: 100,
+      message: '更新已完成，但程序重启较慢，请手动刷新页面查看结果',
+    })
+  })
+}
+
+// 独立浮层下的进度轮询：浮层不受页面切换影响，用它的开关状态作为循环条件。
+async function pollUpdateJob(info) {
   let failures = 0
-  while (isCurrent(token)) {
+  while (isUpdateOverlayOpen()) {
     const job = await readProgress()
-    if (!job) {
-      failures += 1
-      if (failures >= 3) {
-        render({ ...info, job: null, error: '暂时无法读取更新进度，请重新打开程序更新查看结果' })
-        break
-      }
-    } else {
+    const outcome = progressOutcome(job, true)
+    if (outcome === 'running') {
       failures = 0
-      if (job.state === 'idle') break
-      if (job.state === 'running') {
-        paintProgress(job)
+      paintUpdateOverlay(job)
+    } else if (outcome === 'settled') {
+      failures = 0
+      if (job.state === 'failed') {
+        finishUpdateOverlay(job)
+      } else if (job.state === 'succeeded' && job.restart) {
+        finishUpdateOverlay(job)
+        scheduleReload()
       } else {
-        render({ ...info, checking: false, job, current: job.current || info.current })
-        if (job.state === 'succeeded' && job.restart && !reloadTimer) {
-          // 轮询探活，容器真正起来（健康检查通过）后再刷新，避免 8 秒硬等待打到旧连接。
-          reloadTimer = setTimeout(async () => {
-            for (let i = 0; i < 30; i += 1) {
-              try {
-                const res = await fetch('/api/ping', { cache: 'no-store' })
-                if (res.ok) { window.location.reload(); return }
-              } catch { /* 容器仍在重启 */ }
-              await new Promise((r) => setTimeout(r, 1000))
-            }
-            reloadTimer = null
-          }, 1000)
-        }
+        finishUpdateOverlay(job)
+        closeUpdateOverlay()
+      }
+      break
+    } else if (outcome === 'restarted') {
+      // idle（新进程任务已清空）或连续读不到（重启窗口）都说明更新已装好，
+      // 探活后刷新；绝不把这里当失败，更不能停在最后一次绘制的百分比上。
+      failures += 1
+      // idle 一次即可确认；连续读不到要累计几次，避免瞬时抖动误判。
+      if (job || failures >= 3) {
+        finishAfterRestart(info)
         break
       }
     }
@@ -285,28 +305,34 @@ async function runCheck(token, info) {
 async function applyUpdate(token, info) {
   if (!isCurrent(token)) return
   const pending = {
-    ...info,
-    checking: false,
-    error: '',
-    job: {
-      state: 'running',
-      version: info.version,
-      current: info.current || APP_VERSION,
-      stage: 'connecting',
-      message: '正在提交更新请求…',
-      percent: 1,
-    },
+    state: 'running',
+    version: info.version,
+    current: info.current || APP_VERSION,
+    stage: 'checking',
+    message: '正在提交更新请求…',
+    percent: 1,
   }
-  const pendingToken = render(pending)
+  // 关掉设置弹窗，改用独立浮层跟踪进度：切页面、关设置都不影响它。
+  closeModal()
+  openUpdateOverlay(pending)
   try {
     const res = await apiRequest('/api/update/apply', 'POST', { tag: info.tag, version: info.version })
-    if (!isCurrent(pendingToken)) return
-    const job = res?.data || pending.job
-    const nextToken = render({ ...info, job })
-    if (job.state === 'running') await pollUpdateJob(nextToken, { ...info, job })
+    if (!isUpdateOverlayOpen()) return
+    const job = res?.data || pending
+    if (job.state === 'running') {
+      paintUpdateOverlay(job)
+      await pollUpdateJob({ ...info, job })
+    } else {
+      finishUpdateOverlay(job)
+    }
   } catch (err) {
-    if (!isCurrent(pendingToken)) return
-    render({ ...info, error: err?.message || '安装失败' })
+    if (!isUpdateOverlayOpen()) return
+    finishUpdateOverlay({
+      state: 'failed',
+      stage: 'complete',
+      version: info.version,
+      error: err?.message || '安装失败',
+    })
   }
 }
 
@@ -332,22 +358,23 @@ function bind(token, info) {
 }
 
 export async function showAppUpdate() {
-  const initial = { current: APP_VERSION, proxy: '', checking: true }
-  const token = render(initial)
+  // 若后台已有更新在进行（例如上次打开时提交的），直接用独立浮层接管进度。
   const progress = await readProgress()
-  if (!isCurrent(token)) return
   if (progress?.state === 'running') {
-    const nextToken = render({ current: progress.current || APP_VERSION, proxy: '', job: progress })
-    await pollUpdateJob(nextToken, { current: progress.current || APP_VERSION, job: progress })
+    openUpdateOverlay(progress)
+    await pollUpdateJob({ current: progress.current || APP_VERSION, job: progress })
     return
   }
+  const initial = { current: APP_VERSION, proxy: '', checking: true }
+  const token = render(initial)
   const result = await check()
   if (!isCurrent(token)) return
   const latestProgress = await readProgress()
   if (!isCurrent(token)) return
   if (latestProgress?.state === 'running') {
-    const nextToken = render({ ...result, job: latestProgress, checking: false })
-    await pollUpdateJob(nextToken, { ...result, job: latestProgress, checking: false })
+    closeModal()
+    openUpdateOverlay(latestProgress)
+    await pollUpdateJob({ ...result, job: latestProgress, checking: false })
     return
   }
   render({ ...result, checking: false, job: latestProgress?.state === 'idle' ? null : latestProgress })

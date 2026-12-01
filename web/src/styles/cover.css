@@ -1794,3 +1794,23 @@
   right: 8%;
   bottom: 7%;
 }
+
+/* ---- 题签去框（2026-12-02 用户反馈：字边加框很丑）----
+   文字直接落在简洁底图的中央留白区，不再套深色面板、金线边框、阴影与上下装饰线。
+   保留各 panel 的宽度/布局差异（竖签、缎带等），只去掉「字周围的框」。
+   文字颜色沿用 --cover-ink/--cover-gold 主题令牌：红事米白、白事墨青、自定义深棕。 */
+.ledger-cover .cover-title-panel,
+.ledger-cover[data-panel] .cover-title-panel {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  backdrop-filter: none;
+}
+.ledger-cover .cover-title-panel::before,
+.ledger-cover .cover-title-panel::after,
+.ledger-cover[data-panel] .cover-title-panel::before,
+.ledger-cover[data-panel] .cover-title-panel::after {
+  display: none;
+  content: none;
+}
