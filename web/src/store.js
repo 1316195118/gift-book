@@ -77,6 +77,16 @@ export function setHomeCategoryState(cat) {
   state.homeCategory = cat === 'white' || cat === 'custom' ? cat : 'red'
 }
 
+// 手机浏览器的状态栏/地址栏跟随当前主题的主色：白事不该顶一条大红边。
+const THEME_CHROME = { 'theme-festive': '#ab2b21', 'theme-solemn': '#33475a', 'theme-custom': '#7d4036' }
+
+function syncThemeColor(theme) {
+  const meta = document.querySelector('meta[name="theme-color"]')
+  if (!meta) return
+  const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim()
+  meta.setAttribute('content', accent || THEME_CHROME[theme] || '#ab2b21')
+}
+
 export function setBodyTheme(themeName) {
   const theme = ['theme-solemn', 'theme-custom'].includes(themeName) ? themeName : 'theme-festive'
   const changed = !document.body.classList.contains(theme)
@@ -85,6 +95,7 @@ export function setBodyTheme(themeName) {
   document.body.classList.toggle('theme-custom', theme === 'theme-custom')
   document.body.dataset.theme = theme.replace('theme-', '')
   document.body.dataset.occasion = theme === 'theme-solemn' ? 'white' : theme === 'theme-custom' ? 'custom' : 'red'
+  syncThemeColor(theme)
   if (changed) {
     document.documentElement.classList.add('theme-shifting')
     clearTimeout(themeTimer)

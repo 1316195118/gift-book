@@ -481,11 +481,11 @@
 .gb-danger-box {
   margin-bottom: var(--sp-3);
   padding: 12px 14px;
-  border: 1px solid #c0392b;
+  border: 1px solid var(--danger);
   border-left-width: 5px;
   border-radius: var(--r-md);
-  background: #fdf1ef;
-  color: #7a1f16;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .gb-danger-box b {
@@ -503,15 +503,15 @@
 .gb-danger-box code {
   padding: 1px 4px;
   border-radius: 4px;
-  background: rgba(122, 31, 22, 0.08);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 
 .gb-link-btn.is-danger {
-  color: #b03024;
+  color: var(--danger);
 }
 
 .gb-link-btn.is-danger:hover {
-  color: #8a1f16;
+  color: color-mix(in srgb, var(--danger) 82%, var(--ink));
   text-decoration: underline;
 }
 
@@ -600,7 +600,7 @@
 }
 
 .gb-settings-item.is-danger .gb-settings-text b {
-  color: #b03024;
+  color: var(--danger);
 }
 
 /* 首页分类显示开关：设备级偏好，只决定首页入口是否出现。 */
@@ -704,7 +704,7 @@
 
 .gb-danger-zone b {
   display: block;
-  color: #b03024;
+  color: var(--danger);
   font-size: var(--fs-sm);
 }
 
@@ -810,7 +810,7 @@
 }
 
 .gb-audit-row.is-danger b {
-  color: #b03024;
+  color: var(--danger);
 }
 
 .gb-audit-head {
@@ -877,6 +877,8 @@
 
 .family-chip-sub {
   flex-shrink: 0;
+  padding-left: 6px;
+  border-left: 1px solid var(--line-strong);
   color: var(--muted);
   font-size: var(--fs-xs);
 }
@@ -981,12 +983,12 @@
 }
 
 .gb-family-menu-item.is-danger {
-  border-color: #e0b4ae;
-  color: #b03024;
+  border-color: color-mix(in srgb, var(--danger) 42%, var(--line));
+  color: var(--danger);
 }
 
 .gb-family-menu-item.is-danger small {
-  color: #9a5a52;
+  color: color-mix(in srgb, var(--danger) 72%, var(--muted));
 }
 
 .gb-delete-result p {
@@ -1007,7 +1009,7 @@
 
 .gb-picker-hint.is-warning,
 .field-hint.is-warning {
-  color: #b03024;
+  color: var(--warn);
 }
 
 .family-last-hint {
@@ -1115,7 +1117,7 @@
 }
 
 .autobackup-status b.is-warn {
-  color: #b03024;
+  color: var(--warn);
 }
 
 .gb-audit-tools {
@@ -1134,10 +1136,6 @@
   align-items: center;
   gap: var(--sp-2);
   flex: none;
-}
-
-.gb-link-btn.is-danger {
-  color: #b03024;
 }
 
 .gb-overview-recent {
@@ -1283,8 +1281,8 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--ok, #1f7a3d);
-  color: #fff;
+  background: var(--ok);
+  color: var(--surface);
   font-size: 21px;
   font-weight: 700;
 }
@@ -1551,7 +1549,7 @@
 }
 
 .gb-rule-remove:hover {
-  color: #b03024;
+  color: var(--danger);
 }
 
 /* 常用金额快填 */
@@ -2019,7 +2017,7 @@
   height: auto;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
-  background: #FBF7EE;
+  background: var(--paper);
 }
 
 .thank-card-hint {
@@ -2079,7 +2077,7 @@
   line-height: 1.45;
 }
 .update-version-status.is-available > b { color: var(--accent); }
-.update-version-status.is-latest > b { color: var(--success, #1D9E75); }
+.update-version-status.is-latest > b { color: var(--ok); }
 .update-version-status.is-error > b { color: var(--danger); }
 .update-version-status.is-checking > b {
   color: var(--ink-2);
@@ -2087,7 +2085,7 @@
 }
 .update-new { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-sunken); }
 .update-meta { margin-top: 4px; color: var(--muted); font-size: var(--fs-xs); }
-.update-ok { color: var(--success, #1D9E75); font-weight: 600; margin: 0; }
+.update-ok { color: var(--ok); font-weight: 600; margin: 0; }
 .update-new-title { font-size: var(--fs-md); color: var(--ink); }
 .update-new-title b { color: var(--accent); }
 .update-error, .update-hint { color: var(--muted); font-size: var(--fs-sm); }
@@ -2125,7 +2123,7 @@
   height: 100%;
   min-width: 3px;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 62%, var(--warn, #d18a25)));
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 62%, var(--warn)));
   transition: width 240ms ease;
 }
 .update-feedback.is-indeterminate .update-progress > span {
@@ -3523,7 +3521,7 @@
   border: 0;
   border-radius: 8px;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   font-size: var(--fs-sm);
   font-weight: 600;
 }
@@ -3615,7 +3613,7 @@
   border: 0;
   border-radius: 8px;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   font-size: var(--fs-sm);
   font-weight: 600;
 }

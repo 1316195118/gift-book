@@ -5,7 +5,7 @@
       <thead><tr><th>链路</th><th class="num">中位延迟</th><th class="num">最小 / 最大</th><th class="num">可用率</th></tr></thead>
       <tbody>
         <tr v-for="row in rows" :key="row.label">
-          <td><span class="net-dot" :style="{ display: 'inline-block', marginRight: '8px', background: row.color }"></span>{{ row.label }}</td>
+          <td><span class="net-dot" :class="`is-${row.level}`" style="display:inline-block;margin-right:8px"></span>{{ row.label }}</td>
           <td class="num">{{ row.value }}</td>
           <td class="num">{{ row.range }}</td>
           <td class="num">{{ row.rate }}</td>
@@ -32,13 +32,14 @@ const rows = computed(() => {
   void tick.value
   return NET_TARGETS.map((target) => {
     const s = statsFor(target.key)
-    const level = s.ok ? (s.avg <= 120 ? '#4f9d68' : s.avg <= 400 ? '#d39a34' : '#c0392b') : '#c0392b'
+    // 只给语义等级，颜色交给 .net-dot.is-* 取令牌，红白事与自定义主题都自动跟随。
+    const level = s.ok ? (s.avg <= 120 ? 'ok' : s.avg <= 400 ? 'warn' : 'bad') : 'bad'
     return {
       label: target.label,
       value: s.ok ? `${s.avg} ms` : '不可用',
       range: s.ok ? `${s.min} / ${s.max}` : '-',
       rate: s.ok ? `${s.rate}%` : '0%',
-      color: level,
+      level,
     }
   })
 })

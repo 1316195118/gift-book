@@ -182,6 +182,9 @@ func (s *Server) Handler() http.Handler {
 
 	mux.HandleFunc("GET /api/gifts", s.open(s.handleGetGifts))
 	mux.HandleFunc("POST /api/gifts", s.open(s.handleCreateGift))
+	mux.HandleFunc("GET /api/pending-drafts", s.open(s.handlePendingDrafts))
+	mux.HandleFunc("POST /api/pending-drafts", s.open(s.handlePendingDraftsSave))
+	mux.HandleFunc("DELETE /api/pending-drafts", s.open(s.handlePendingDraftsDelete))
 	mux.HandleFunc("PUT /api/gifts/{id}", s.openGiftID(s.handleUpdateGift))
 	mux.HandleFunc("DELETE /api/gifts/{id}", s.openGiftID(s.handleDeleteGift))
 

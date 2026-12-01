@@ -49,13 +49,14 @@
     box-shadow var(--dur-fast) var(--ease);
 }
 
-/* 主：朱砂实底 */
+/* 主：朱砂实底。搜索区只留「查找」一个主按钮 —— 筛选、批量备注都是
+   同一行的次动作，三个实底并排等于没有主次。 */
 .themed-button-primary,
 .modal-btn-primary,
 .setup-btn-primary,
 .setup-submit,
 #submit-gift-btn,
-.book-search button,
+#search-top-btn,
 .home-create-btn {
   background: var(--accent);
   border-color: var(--accent);
@@ -67,7 +68,7 @@
 .setup-btn-primary:hover,
 .setup-submit:hover,
 #submit-gift-btn:hover,
-.book-search button:hover,
+#search-top-btn:hover,
 .home-create-btn:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
@@ -78,7 +79,7 @@
 .setup-btn-primary:active,
 .setup-submit:active,
 #submit-gift-btn:active,
-.book-search button:active,
+#search-top-btn:active,
 .home-create-btn:active {
   background: var(--accent-press);
   border-color: var(--accent-press);
@@ -1338,8 +1339,7 @@ body.theme-solemn #modal-container {
    4. 状态胶囊
    -------------------------------------------------------------------------- */
 
-.net-chip,
-.version-chip,
+/* 网络与版本读数已经收进「设置 → 本机与关于」，顶栏只剩「待同步」一个胶囊。 */
 .queue-chip {
   display: inline-flex;
   align-items: center;
@@ -1359,28 +1359,9 @@ body.theme-solemn #modal-container {
   transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 
-.net-chip:hover,
-.version-chip:hover,
 .queue-chip:hover {
   border-color: var(--accent);
   color: var(--accent);
-}
-
-.net-chip-sm,
-.version-chip-sm,
-.version-chip {
-  height: 26px;
-  padding: 0 9px;
-}
-
-.version-chip .version-prefix {
-  color: var(--faint);
-  margin-right: 2px;
-}
-
-.net-label {
-  color: var(--faint);
-  letter-spacing: .04em;
 }
 
 .net-dot {
@@ -1392,29 +1373,10 @@ body.theme-solemn #modal-container {
   transition: background-color var(--dur) var(--ease);
 }
 
-.net-chip.is-good {
-  color: var(--ok);
-  border-color: color-mix(in srgb, var(--ok) 26%, var(--line));
-  background: var(--ok-soft);
-}
-
-.net-chip.is-good .net-dot { background: var(--ok); }
-
-.net-chip.is-warn {
-  color: var(--warn);
-  border-color: color-mix(in srgb, var(--warn) 26%, var(--line));
-  background: var(--warn-soft);
-}
-
-.net-chip.is-warn .net-dot { background: var(--warn); }
-
-.net-chip.is-bad {
-  color: var(--danger);
-  border-color: color-mix(in srgb, var(--danger) 26%, var(--line));
-  background: var(--danger-soft);
-}
-
-.net-chip.is-bad .net-dot { background: var(--danger); }
+/* 链路状态点：通畅 / 偏慢 / 异常，取语义令牌，随红白事与自定义主题一起变。 */
+.net-dot.is-ok { background: var(--ok); }
+.net-dot.is-warn { background: var(--warn); }
+.net-dot.is-bad { background: var(--danger); }
 
 .queue-chip {
   color: var(--warn);
@@ -2359,8 +2321,8 @@ body.theme-solemn #modal-container {
   margin-top: 6px;
   padding: 6px 9px;
   border-radius: var(--r-sm);
-  background: var(--warn-soft, #fdf1ee);
-  color: #b03024;
+  background: var(--warn-soft);
+  color: var(--warn);
   font-size: var(--fs-xs);
   line-height: 1.55;
 }

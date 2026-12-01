@@ -17,6 +17,8 @@ import { totalPagesFor } from './page-size.js'
 import { openGuestPanel } from './guest-entry.js'
 import { openVisitPanel } from './visit-panel.js'
 import { notify } from './notify.js'
+import { showAboutPanel } from './home-panels.js'
+import { netState } from './network.js'
 
 const MAX_COVER_IMAGE_SIZE = 2 * 1024 * 1024
 let selectedPerPage = 12
@@ -223,6 +225,12 @@ export function openSettings({ section = 'general' } = {}) {
         <button type="button" id="edit-backup-btn" class="themed-button-secondary field-action">导出这本账簿</button>
         <button type="button" id="edit-delete-btn" class="field-danger">删除这本账簿</button>
       </section>
+
+      <section class="settings-section">
+        <h4 class="settings-title">本机与关于</h4>
+        <p class="field-hint">电子礼簿 v${escapeHtml(st.version || '—')} · 构建 ${escapeHtml(st.build || '—')} · 网络 ${escapeHtml(netState.health.text)}</p>
+        <button type="button" id="edit-about-btn" class="themed-button-secondary field-action">网络详情、更新说明与安装到桌面</button>
+      </section>
     </div>`
 
   openModal('账簿设置', { type: 'html', html }, [
@@ -341,6 +349,10 @@ export function openSettings({ section = 'general' } = {}) {
     document.getElementById('edit-archive-btn')?.addEventListener('click', () => {
       closeModal()
       setTimeout(() => toggleArchive(), 150)
+    })
+    document.getElementById('edit-about-btn')?.addEventListener('click', () => {
+      closeModal()
+      setTimeout(() => showAboutPanel(), 150)
     })
     const rate = document.getElementById('edit-voice-rate')
     const volume = document.getElementById('edit-voice-volume')

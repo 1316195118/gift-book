@@ -32,10 +32,17 @@ function drawCard(canvas, gift) {
   const solemn = category === 'white'
   const custom = category === 'custom'
   const copy = copyOf(event, st.homeCategory)
-  const ink = solemn ? '#1F2E33' : custom ? '#281F1A' : '#4A2C1A'
-  const accent = solemn ? '#3A5560' : custom ? '#7D4036' : '#A43A2B'
-  const paper = solemn ? '#F3F2EC' : custom ? '#F7F0E5' : '#FBF7EE'
-  const muted = solemn ? '#54656B' : custom ? '#6A594D' : '#8A5A3C'
+  // 画布取当前主题令牌：答谢卡和它所在的账簿用同一套纸、墨、朱砂，
+  // 三套主题（红/白/自定义）换色时不用再各写一份色值。
+  const token = (name, fallback) => {
+    const value = getComputedStyle(document.body).getPropertyValue(name).trim()
+    return value || fallback
+  }
+  const ink = token('--ink', '#241c14')
+  const accent = token('--accent', '#ab2b21')
+  const paper = token('--surface', '#fffdf7')
+  const muted = token('--muted', '#6e604e')
+  const accentInk = token('--accent-ink', '#fffaf2')
 
   ctx.fillStyle = paper
   ctx.fillRect(0, 0, W, H)
@@ -92,7 +99,7 @@ function drawCard(canvas, gift) {
   ctx.strokeStyle = 'rgba(255,255,255,.55)'
   ctx.lineWidth = 2
   ctx.strokeRect(sealX + 5, sealY + 5, sealSize - 10, sealSize - 10)
-  ctx.fillStyle = '#FBF7EE'
+  ctx.fillStyle = accentInk
   ctx.font = '600 56px KaiTi, STKaiti, serif'
   ctx.textAlign = 'center'
   ctx.fillText(solemn ? '奠' : custom ? '记' : '谢', sealX + sealSize / 2, sealY + sealSize / 2 + 20)

@@ -137,31 +137,6 @@
   color: var(--ink);
 }
 
-/* 状态：读的，不是按的。去掉边框和底色，只留一粒指示灯 */
-.home-topbar .net-chip,
-.home-topbar .version-chip {
-  height: 28px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--faint);
-  font-size: var(--fs-xs);
-}
-
-.home-topbar .net-chip:hover,
-.home-topbar .version-chip:hover {
-  background: var(--surface-sunken);
-  color: var(--muted);
-}
-
-.home-topbar .net-chip.is-good,
-.home-topbar .net-chip.is-warn,
-.home-topbar .net-chip.is-bad {
-  background: transparent;
-  color: var(--faint);
-}
-
 /* ---- 标题区 ---- */
 
 .home-hero {
@@ -1439,6 +1414,9 @@ body.theme-solemn .hero-book-art .book {
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-5);
+  /* 名字和十个入口排不下时，整排工具换到第二行。
+     之前不给换行、右侧又 flex:none，名字就被压成「deskto…」。 */
+  flex-wrap: wrap;
   padding-bottom: var(--sp-4);
   margin-bottom: var(--sp-5);
   border-bottom: 1px solid var(--line);
@@ -1448,7 +1426,8 @@ body.theme-solemn .hero-book-art .book {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  min-width: 0;
+  /* 账簿名是数据不是装饰：给个下限，宁可让工具换行也不截断名字。 */
+  min-width: min(100%, 260px);
 }
 
 .main-back {
@@ -1526,26 +1505,32 @@ body.theme-solemn .hero-book-art .book {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   flex-wrap: wrap;
   justify-content: flex-end;
 }
 
-/* 手机工具栏：所有动作单行横滑直达，不再做「更多」收纳。 */
-
-@media (max-width: 900px) {
-  /* 手机上不再把工具藏进「更多」：单行横滑，所有动作都看得见、够得着。 */
-  .main-tools {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px;
-  }
-  .main-tools::-webkit-scrollbar { display: none; }
-  .main-tools .main-tool { flex: none; }
+/* 十个入口分两组，靠位置和一道细线区分，不再另加「常用 / 更多」说明字。 */
+.main-tool-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
+
+.main-tool-group + .main-tool-group {
+  padding-left: 10px;
+  border-left: 1px solid var(--line-strong);
+}
+
+/* 第一组是当场要点的动作，给浅底和描边抱成一块；第二组是设置类入口，
+   只留图标和字。导出仍是唯一的实底按钮，单独排除。 */
+.main-tools .main-tool-group:not(.is-secondary) .main-tool:not(.main-tool-primary) {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+}
+
+/* 窄屏（≤900px）的工具栏在下面的 900px 断点里改成两排 5 列，不再横滑。 */
 
 .main-tools .main-tool {
   position: relative;
@@ -2023,6 +2008,27 @@ body.theme-solemn .hero-book-art .book {
   padding: 0 var(--sp-5);
 }
 
+/* 同一行只留一个实底：「筛选」和「批量备注」是次动作，用描边幽灵态。
+   三个实底并排时，视线无法判断哪个才是要按的。 */
+.book-search .search-filter-toggle,
+.book-search #batch-note-btn {
+  height: 44px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.book-search .search-filter-toggle:hover,
+.book-search #batch-note-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: transparent;
+}
+
 .summary-sub {
   display: block;
   margin-top: 2px;
@@ -2208,7 +2214,7 @@ body.theme-solemn .hero-book-art .book {
   border: 1px solid var(--accent);
   border-radius: 6px;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-ink);
   font-size: var(--fs-xs);
   line-height: 1;
   cursor: pointer;
@@ -3041,9 +3047,84 @@ body.theme-solemn .hero-book-art .book {
     align-items: stretch;
   }
 
-  .main-status,
-  .main-tools {
+  .main-status {
     justify-content: flex-start;
+  }
+
+  /* 十个功能排成 5×2：图标在上、字在下，间距/行高/图标按 4px 栅格
+     （8 / 48 / 18）。900px 以下顶栏已经竖排、工具独占一行，两排 5 列
+     放得下；之前这一档是单行横滑，最右边的「锁定」永远被裁掉一半，
+     而且没有任何东西提示还能往右滑，等于把入口藏起来了。 */
+  .main-tools {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .main-tool-group {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+
+  /* 竖排之后，两组的线从左侧挪到上方，上下留白对称。 */
+  .main-tool-group + .main-tool-group {
+    margin-top: 14px;
+    padding-top: 14px;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .main-tools .main-tool {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-1);
+    height: 48px;
+    padding: 0 2px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: var(--fs-2xs);
+    line-height: 1.1;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  /* 图标回到字的上方：宽屏是绝对定位在左边的 */
+  .main-tools .main-tool::before {
+    display: block;
+    position: static;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    opacity: .78;
+  }
+
+  .main-tools #ocr-btn {
+    border-color: var(--line);
+  }
+
+  .main-tools .main-tool-primary {
+    margin-left: 0;
+    padding-left: 2px;
+    border-color: var(--accent);
+  }
+
+  /* 备用入口不带卡片描边：一眼就能看出上一排是当场要点的，这一排是设置。 */
+  .main-tools .main-tool-group.is-secondary .main-tool {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .main-tools .main-tool-group.is-secondary #ocr-btn {
+    border-color: transparent;
   }
 
   .detail-layout {
@@ -3071,17 +3152,10 @@ body.theme-solemn .hero-book-art .book {
   .book-search { flex-wrap: wrap; }
   .search-field { flex: 1 1 100%; }
   .search-field-amount { flex: 1 1 60%; }
-  /* 手机搜索区收成两行：姓名一行；金额 + 筛选 + 查找一行；批量备注降为文字按钮。 */
+  /* 手机搜索区收成三行：姓名；金额 + 筛选；查找 + 批量备注。
+     按钮外观统一写在 .book-search 那组规则里，这里只管排布。 */
   #search-top-btn { flex: 1 1 0; }
-  #batch-note-btn {
-    flex: 1 1 100%;
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    font-size: var(--fs-xs);
-    padding: 2px 4px;
-    text-decoration: underline;
-  }
+  #batch-note-btn { flex: 0 0 auto; }
 
   .home-inner,
   #app-container {
@@ -3214,76 +3288,43 @@ body.theme-solemn .hero-book-art .book {
     font-size: 16px;
   }
 
-  /* 手机上十个功能排成 5×2：图标在上、字在下。横滑会把部分入口藏在
-     屏幕外；五列两行让打印和收款码也始终可见，仍只占约 98px 高度。 */
-  .main-tools {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 6px;
-    width: 100%;
-    overflow: visible;
-  }
-
-  .main-tools .main-tool {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    height: 46px;
-    padding: 0 2px;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    background: var(--surface);
-    color: var(--ink-2);
-    font-size: var(--fs-2xs);
-    line-height: 1.1;
-    letter-spacing: 0;
-    white-space: nowrap;
-  }
-
-  /* 图标回到字的上方：桌面端是绝对定位在左侧的 */
-  .main-tools .main-tool::before {
-    display: block;
-    position: static;
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    opacity: .78;
-  }
-
-  .main-tools #ocr-btn {
-    border-color: var(--line);
-  }
-
-  .main-tools .main-tool-primary {
-    margin-left: 0;
-    padding-left: 2px;
-    border-color: var(--accent);
-  }
 
   #add-gift-form {
     display: flex;
   }
 
+  /* 手机：汇总收成一张分组卡 —— 总额整行、下面两格并排，格与格之间只留 1px
+     细线。三张小卡各自描边再留空隙，会让首屏看起来碎，也白占一条竖向空隙。 */
   .ledger-summary {
     grid-template-columns: 1fr 1fr;
-    gap: var(--sp-2);
+    gap: 1px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-lg);
+    background: var(--line-strong);
+    overflow: hidden;
+  }
+
+  .ledger-summary .summary-card {
+    border: 0;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--gold-soft) 26%, var(--surface));
   }
 
   .ledger-summary .summary-card.primary {
     grid-column: 1 / -1;
+    background: var(--accent-soft);
   }
 
   .summary-card {
     padding: var(--sp-3) var(--sp-4);
   }
 
-  /* 手机上排成两行：姓名独占一行，金额和「查找」并排。
+  /* 手机上排成三行：姓名；金额 + 筛选；查找 + 批量备注。
      原来只给 flex-wrap，按钮会被挤到第二行孤零零地靠在左边。 */
   .book-search {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    /* 右列定宽：筛选与批量备注在不同行，宽度不一致就会左右错开。 */
+    grid-template-columns: minmax(0, 1fr) 96px;
     gap: var(--sp-2);
   }
 
@@ -3364,8 +3405,6 @@ body.theme-solemn .hero-book-art .book {
 .eye-btn,
 .main-back,
 .event-switch,
-.net-chip,
-.version-chip,
 .queue-chip,
 .main-tool,
 #prev-page-btn,
@@ -3418,3 +3457,29 @@ body.theme-solemn .hero-book-art .book {
 
 /* 大字模式的字号覆盖统一放在 large-text.css：
    全站字号走 px 的 --fs-* 令牌，改这里 html 的 font-size 不会生效。 */
+
+/* --------------------------------------------------------------------------
+   移动端底部浮层：内容要给固定条让位
+   --------------------------------------------------------------------------
+   「快速跳转」条固定在距底 14px 处显示到 720px；回执条原来也用同一个
+   bottom，两条浮层正好叠在一起，回执的「在礼簿中查看」被压在跳转条后面。
+   这里统一算出浮层占位：跳转条 52px（44 触控 + 4×2 内边距）+ 14px 间距，
+   页面底部留出同样的高度，最后一屏的「确认录入」才不会被压住。
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 720px) {
+  #app-container {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 回执和跳转条不同时出现：回执自己带「在礼簿中查看」，本来就替代了跳转条。
+     原来两条上下叠着，回执正好压住「确认录入」，录入成功那几秒想再录一笔点不到。
+     回执接管底部这一条的高度（14 + 62 ≈ 76），正好用上面的留白。 */
+  #app-container:has(.entry-receipt) .mobile-jump {
+    display: none;
+  }
+
+  .entry-receipt {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+}

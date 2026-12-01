@@ -27,26 +27,30 @@
         </div>
 
         <div class="main-header-right">
-          <div class="main-status">
-            <button type="button" class="net-chip net-chip-sm" :class="'is-' + net.health.level" @click="openNetwork">
-              <span class="net-dot" aria-hidden="true"></span><span class="net-text">{{ net.health.text }}</span>
-            </button>
-            <button v-if="queueCount" id="queue-chip" type="button" class="queue-chip" @click="showQueueModal">待同步 {{ queueCount }} 条</button>
-            <button type="button" class="version-chip version-chip-sm" @click="openChangelog">v{{ version }}</button>
+          <!-- 只有真有积压时才出现「待同步」。网络与版本这类诊断读数搬进了
+               「设置 → 本机与关于」：平时它们既不影响操作，又占了标题旁一行。 -->
+          <div v-if="queueCount" class="main-status">
+            <button id="queue-chip" type="button" class="queue-chip" @click="showQueueModal">待同步 {{ queueCount }} 条</button>
           </div>
+          <!-- 十个入口分两组：当场要点的五个做卡片，偶尔才用的五个只留图标和字。
+               两排一样粗的格子等于没有排序，收掉第二排的描边之后才读得出一主一次。 -->
           <div class="main-tools">
-            <button id="settings-btn" class="main-tool" type="button" title="账簿设置：名称、时间、每页行数" @click="openSettings()">设置</button>
-            <button id="lock-btn" class="main-tool" type="button" title="暂时锁定录入与修改" @click="onToggleLock">{{ st.locked ? '解锁' : '锁定' }}</button>
-            <button id="qr-show-btn" class="main-tool" type="button" title="展示或上传收款码" @click="showQr">收款码</button>
-            <button id="stats-btn" class="main-tool" type="button" title="金额、人数与分类汇总" @click="openStats">统计</button>
-            <button id="review-btn" class="main-tool" type="button" title="核对金额、同名、大额与低置信度记录" @click="openReviewQueue">
-              核对<span v-if="reviewCount" class="main-tool-badge">{{ reviewCount > 99 ? '99+' : reviewCount }}</span>
-            </button>
-            <button v-if="canUseGuestProfiles" id="guest-profile-btn" class="main-tool" type="button" title="查看来宾在本会话已解锁账簿中的往来" @click="openGuestProfiles">档案</button>
-            <button type="button" class="main-tool large-text-toggle" :aria-pressed="st.largeText" @click="onToggleLargeText">{{ st.largeText ? '标准' : '大字' }}</button>
-            <button id="print-btn" class="main-tool" type="button" :title="`打印${copy.bookTitle}（可选字号与页边距）`" @click="openPrint">打印</button>
-            <button id="ocr-btn" class="main-tool" type="button" :disabled="!st.ocrAvailable || readOnly" :title="st.ocrAvailable ? `扫描${copy.bookTitle}` : '当前部署未内置 OCR'" @click="openOcr">{{ canReturn ? '扫描礼簿' : '扫描' }}</button>
-            <button id="export-btn" class="main-tool main-tool-primary" type="button" title="导出 Excel / PDF / Word" @click="openExport">导出</button>
+            <div class="main-tool-group" role="group" aria-label="常用工具">
+              <button id="qr-show-btn" class="main-tool" type="button" title="展示或上传收款码" @click="showQr">收款码</button>
+              <button id="review-btn" class="main-tool" type="button" title="核对金额、同名、大额与低置信度记录" @click="openReviewQueue">
+                核对<span v-if="reviewCount" class="main-tool-badge">{{ reviewCount > 99 ? '99+' : reviewCount }}</span>
+              </button>
+              <button id="stats-btn" class="main-tool" type="button" title="金额、人数与分类汇总" @click="openStats">统计</button>
+              <button id="print-btn" class="main-tool" type="button" :title="`打印${copy.bookTitle}（可选字号与页边距）`" @click="openPrint">打印</button>
+              <button id="export-btn" class="main-tool main-tool-primary" type="button" title="导出 Excel / PDF / Word" @click="openExport">导出</button>
+            </div>
+            <div class="main-tool-group is-secondary" role="group" aria-label="更多工具">
+              <button id="ocr-btn" class="main-tool" type="button" :disabled="!st.ocrAvailable || readOnly" :title="st.ocrAvailable ? `扫描${copy.bookTitle}` : '当前部署未内置 OCR'" @click="openOcr">{{ canReturn ? '扫描礼簿' : '扫描' }}</button>
+              <button v-if="canUseGuestProfiles" id="guest-profile-btn" class="main-tool" type="button" title="查看来宾在本会话已解锁账簿中的往来" @click="openGuestProfiles">档案</button>
+              <button type="button" class="main-tool large-text-toggle" :aria-pressed="st.largeText" @click="onToggleLargeText">{{ st.largeText ? '标准' : '大字' }}</button>
+              <button id="settings-btn" class="main-tool" type="button" title="账簿设置：名称、时间、每页行数" @click="openSettings()">设置</button>
+              <button id="lock-btn" class="main-tool" type="button" title="暂时锁定录入与修改" @click="onToggleLock">{{ st.locked ? '解锁' : '锁定' }}</button>
+            </div>
           </div>
         </div>
       </header>
@@ -270,7 +274,7 @@ import { openModal } from '../lib/modal.js'
 import { categoryForEvent, copyOf, isHumanLedgerEvent } from '../lib/content.js'
 import { formatCurrency, formatDate } from '../lib/crypto.js'
 import { showHome, syncEventTotal, loadGiftsForCurrentEvent, loadEvents, setSyncStatus } from '../bootstrap.js'
-import { versionLabel, toggleLargeText, showChangelog, showNetworkDetails, verifyLedgerPassword } from '../lib/actions.js'
+import { toggleLargeText, verifyLedgerPassword } from '../lib/actions.js'
 import { writeLocked } from '../lib/prefs.js'
 import { startRealtime, stopRealtime } from '../lib/realtime.js'
 import { netState as net } from '../lib/network.js'
@@ -372,7 +376,6 @@ watch(
 const copy = computed(() => copyOf(st.currentEvent, st.homeCategory))
 const canReturn = computed(() => categoryForEvent(st.currentEvent, st.homeCategory) === 'red')
 const canUseGuestProfiles = computed(() => isHumanLedgerEvent(st.currentEvent))
-const version = computed(() => versionLabel())
 const queueCount = computed(() => queueFor(st.currentEvent?.id).length)
 const items = computed(() => pageItems())
 const pages = computed(() => totalPages())
@@ -510,8 +513,6 @@ async function onUnlockSubmit() {
 }
 
 const onToggleLargeText = () => toggleLargeText()
-const openChangelog = () => showChangelog()
-const openNetwork = () => showNetworkDetails()
 const onRetrySync = async () => {
   await syncEventTotal()
 }

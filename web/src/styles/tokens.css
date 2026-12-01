@@ -5,10 +5,26 @@
    白事是素宣、墨、青黛、素银 —— 两套各自成立，互不借用对方的颜色。
 
    · 配色各用三个色相，避免单色堆砌：
-       红事 朱砂 / 赤金 / 石青      白事 青黛 / 墨 / 苍
+       红事 朱砂 / 赤金 / 赭        白事 青黛 / 墨 / 苍
    · 底色是「纸」，层次靠极细的界线，不靠投影；
    · 圆角克制在 2–12px，接近纸页裁切；
    · 一切尺寸落在 4px 栅格上，正文与底色对比度 ≥ 7:1。
+
+   --------------------------------------------------------------------------
+   语义色的规则（改动前请先读这段）
+   --------------------------------------------------------------------------
+   成功 / 警告 / 危险这三个浅底会出现在同一屏（提示条、核对标签、健康检查），
+   必须彼此认得出来。礼簿的底色是低饱和的纸，在这个范围里「换色相」几乎没有
+   信息量：白事四个浅底曾经的色相相差 90°，实测 ΔE 只有 1.6–3.5，看上去全
+   是同一种灰白。所以改成两条腿走路：
+
+   · 明度分层：danger-soft 最沉，ok-soft 居中，warn-soft 最亮，
+     任意两个状态浅底 ΔE ≥ 5，浅底对纸面 ΔE ≥ 3.5；
+   · 色相锚点只做辅助：绿管成功、黄管警告、青管主色、暖褐管危险。
+
+   危险色在红事里不能再是朱砂：同一个红既是主操作又是「删除」，看不出轻重。
+   红事的 danger 因此压深并偏赭（H≈12°），与朱砂的 H≈4° 拉开 ΔE ≥ 15。
+   分隔线只承载结构、不承载文字，对底色对比控制在 1.25–1.4。
    ========================================================================== */
 
 :root {
@@ -76,9 +92,9 @@
 body.theme-festive,
 #print-view.theme-festive {
   --paper: #faf4e9;
-  --paper-deep: #f3e9d7;
+  --paper-deep: #f2e6d0;
   --surface: #fffdf7;
-  --surface-sunken: #f7f0e2;
+  --surface-sunken: #f3ebda;
 
   --ink: #241c14;
   --ink-2: #4d4134;
@@ -91,37 +107,38 @@ body.theme-festive,
   /* 占位符需要辨认，单独保持在 WCAG AA 以上。 */
   --placeholder: #75664e;
 
-  --line: #e9ddc7;
-  --line-strong: #d7c7a7;
+  --line: #e4d5bb;
+  --line-strong: #cfbc99;
 
   /* 主色：朱砂印泥 */
   --accent: #ab2b21;
   --accent-hover: #93211a;
   --accent-press: #7b1712;
   --accent-ink: #fffaf2;
-  --accent-soft: #f9eae4;
-  --accent-soft-2: #f1d6cc;
+  --accent-soft: #f9e8e6;
+  --accent-soft-2: #f0d5cf;
 
   /* 第二色：赤金 —— 只用于描边、封面烫金、印记 */
   --gold: #b0873d;
   --gold-bright: #d6ae65;
-  --gold-soft: #f4e8cd;
+  --gold-soft: #f4e4c0;
   /* 纸底上的小号金色文字必须比装饰金更深。 */
   --gold-text: #84612a;
 
   /* 第三色：赭。本想用彩画里的石青，但它和白事的青黛几乎同色，
      在红事页面上会让人以为点错了账簿，所以红事整体留在暖色一端：
-     朱砂定调、赤金提亮、赭色压住，冷色全部让给白事。 */
-  --azure: #8a6334;
-  --azure-soft: #f6ecd8;
+     朱砂定调、赤金提亮、赭色压住，冷色全部让给白事。
+     目前界面没有直接引用这一组，保留给数据类配色；取值已按 4.5:1 校准。 */
+  --azure: #7d5829;
+  --azure-soft: #efe2cd;
   --azure-line: #e2cfab;
 
   --ok: #3d6b4f;
-  --ok-soft: #ecf3ed;
+  --ok-soft: #e9eedc;
   --warn: #8a6118;
-  --warn-soft: #fbf3e1;
-  --danger: #a8332a;
-  --danger-soft: #faeceb;
+  --warn-soft: #fbf0d6;
+  --danger: #93362a;
+  --danger-soft: #eedad0;
 
   --shadow-1: 0 1px 2px rgb(60 38 18 / .06);
   --shadow-2: 0 8px 26px rgb(60 38 18 / .08);
@@ -165,9 +182,9 @@ body.theme-festive,
 body.theme-solemn,
 #print-view.theme-solemn {
   --paper: #f2f3f2;
-  --paper-deep: #e8eae9;
+  --paper-deep: #e7e9e8;
   --surface: #fbfcfb;
-  --surface-sunken: #eef0ef;
+  --surface-sunken: #e9ebea;
 
   --ink: #1a1f21;
   --ink-2: #3c4448;
@@ -176,36 +193,36 @@ body.theme-solemn,
   --faint-deco: #99a1a4;
   --placeholder: #596368;
 
-  --line: #dde1e1;
-  --line-strong: #c3caca;
+  --line: #d4d9d9;
+  --line-strong: #bfc6c6;
 
   /* 主色：青黛 */
   --accent: #33475a;
   --accent-hover: #27384a;
   --accent-press: #1d2b39;
   --accent-ink: #fbfcfd;
-  --accent-soft: #eaeef2;
-  --accent-soft-2: #d9e1e8;
+  --accent-soft: #e1e8ef;
+  --accent-soft-2: #cfdae4;
 
   /* 第二色：素银，替掉红事的赤金 */
   --gold: #7e8a90;
   --gold-bright: #a3adb2;
-  --gold-soft: #e7eaeb;
+  --gold-soft: #e6e9e9;
   --gold-text: #526169;
 
   /* 第三色：苍 —— 青灰偏绿，用于数据与提示 */
-  --azure: #4e6b63;
-  --azure-soft: #eaefed;
+  --azure: #476571;
+  --azure-soft: #e0e8e8;
   --azure-line: #cbd6d2;
 
-  --ok: #4e6b5e;
-  --ok-soft: #eceff0;
+  --ok: #456b57;
+  --ok-soft: #dde9e0;
   --warn: #6f6038;
-  --warn-soft: #f2f0e8;
+  --warn-soft: #f0e9d6;
   /* 白事页面不出现红字：删除这类动作改用暖炭色，
      危险性靠描边和「删除」二字说清楚，不靠一抹红。 */
   --danger: #6a4f4b;
-  --danger-soft: #efeceb;
+  --danger-soft: #e8dad7;
 
   --shadow-1: 0 1px 2px rgb(26 31 33 / .06);
   --shadow-2: 0 8px 26px rgb(26 31 33 / .07);
@@ -249,9 +266,9 @@ body.theme-solemn,
 body.theme-custom,
 #print-view.theme-custom {
   --paper: #f7f0e5;
-  --paper-deep: #eee3d3;
+  --paper-deep: #eee2d1;
   --surface: #fffaf1;
-  --surface-sunken: #f4eadb;
+  --surface-sunken: #f2e8d9;
 
   --ink: #281f1a;
   --ink-2: #504139;
@@ -260,31 +277,31 @@ body.theme-custom,
   --faint-deco: #a79887;
   --placeholder: #6d5d4e;
 
-  --line: #e3d3c0;
-  --line-strong: #cdb69e;
+  --line: #e0cfb9;
+  --line-strong: #c9b098;
 
   --accent: #7d4036;
   --accent-hover: #67342c;
   --accent-press: #542a24;
   --accent-ink: #fffaf3;
-  --accent-soft: #f2e1d8;
+  --accent-soft: #f6e3dd;
   --accent-soft-2: #e8cbbf;
 
   --gold: #a98250;
   --gold-bright: #c4a06b;
-  --gold-soft: #f2e6d0;
+  --gold-soft: #f4e6cf;
   --gold-text: #76552e;
 
-  --azure: #8a644f;
-  --azure-soft: #f4e7dc;
+  --azure: #835d48;
+  --azure-soft: #f2e6da;
   --azure-line: #e3cdbd;
 
   --ok: #416b52;
-  --ok-soft: #eaf1eb;
+  --ok-soft: #e8edda;
   --warn: #806126;
-  --warn-soft: #f5efdf;
-  --danger: #8a4b3e;
-  --danger-soft: #f4e9e5;
+  --warn-soft: #f8efda;
+  --danger: #93412a;
+  --danger-soft: #ecd8cb;
 
   --shadow-1: 0 1px 2px rgb(62 37 27 / .06);
   --shadow-2: 0 8px 26px rgb(62 37 27 / .08);

@@ -1,5 +1,5 @@
 /* Screen-only importer: inherits the same red/white theme tokens. */
-.paper-ocr { color: var(--ink); background: var(--surface, #fffdf8); border: 1px solid var(--line); border-radius: 18px; padding: 0; width: min(1200px, calc(100vw - 40px)); max-width: none; max-height: calc(100dvh - 40px); overflow: hidden; box-shadow: 0 24px 80px #241b2133; font-family: var(--font-ui, "Microsoft YaHei", sans-serif); }
+.paper-ocr { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 0; width: min(1200px, calc(100vw - 40px)); max-width: none; max-height: calc(100dvh - 40px); overflow: hidden; box-shadow: 0 24px 80px #241b2133; font-family: var(--font-ui, "Microsoft YaHei", sans-serif); }
 .paper-ocr[open] { display: flex; flex-direction: column; animation: ocr-enter .2s ease both; }
 .paper-ocr::backdrop { background: #281c204d; backdrop-filter: blur(4px); }
 .paper-ocr *, .paper-ocr *::before, .paper-ocr *::after { box-sizing: border-box; }
@@ -22,11 +22,11 @@
 .ocr-local { font-size: 10px; color: var(--accent); padding: 4px 7px; border: 1px solid var(--line); border-radius: 5px; white-space: nowrap; }
 .paper-ocr #ocr-add-row { min-height: 32px; font-size: 11px; background: transparent; }
 .ocr-upload { padding: 24px 16px; text-align: center; border: 1px dashed var(--gold, var(--line)); background: var(--paper); border-radius: 12px; }
-.ocr-upload-mark { display: grid; place-items: center; width: 44px; height: 49px; margin: 0 auto 12px; color: var(--gold, #c59b5a); background: var(--accent); font: 26px var(--font-display, serif); border-radius: 9px; box-shadow: 3px 3px 0 var(--line); }
+.ocr-upload-mark { display: grid; place-items: center; width: 44px; height: 49px; margin: 0 auto 12px; color: var(--gold); background: var(--accent); font: 26px var(--font-display, serif); border-radius: 9px; box-shadow: 3px 3px 0 var(--line); }
 .ocr-upload strong { display: block; font-size: 14px; font-weight: 500; }
 .ocr-upload p { color: var(--muted); font-size: 11px; line-height: 1.8; margin: 8px 0 16px; }
 .ocr-upload-actions { display: flex; gap: 8px; justify-content: center; }
-.paper-ocr #ocr-choose, .paper-ocr #ocr-recognize, .paper-ocr #ocr-import { background: var(--accent); color: #fffaf0; border-color: var(--accent); }
+.paper-ocr #ocr-choose, .paper-ocr #ocr-recognize, .paper-ocr #ocr-import { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .paper-ocr #ocr-choose:hover:not(:disabled), .paper-ocr #ocr-recognize:hover:not(:disabled), .paper-ocr #ocr-import:hover:not(:disabled) { background: var(--accent-hover); color: white; }
 .ocr-thumbnails { display: flex; gap: 9px; overflow-x: auto; padding: 12px 0; }
 .ocr-thumbnails > div { position: relative; flex: 0 0 70px; }
@@ -58,7 +58,7 @@
 .ocr-row > label { min-width: 0; font-size: 11px; color: var(--muted); }
 .ocr-remarks, .ocr-row-info { grid-column: 1 / -1; }
 .ocr-row-info { margin: 0; font-size: 10px; line-height: 1.8; color: var(--muted); overflow-wrap: anywhere; }
-.ocr-row-warning { border-color: var(--gold, #b69761); }
+.ocr-row-warning { border-color: var(--gold); }
 .ocr-row-warning .ocr-row-info { color: var(--accent); }
 .ocr-row.is-low-confidence { border-color: color-mix(in srgb, var(--warn) 52%, var(--line)); background: color-mix(in srgb, var(--warn-soft) 58%, var(--paper)); }
 .ocr-row.is-low-confidence .ocr-row-info { color: var(--warn); font-weight: 550; }
@@ -97,7 +97,7 @@
 body.theme-festive { --scan-line: #f6cf7c; --scan-ready: #ffe3a3; --scan-glow: rgb(246 190 90 / 35%); }
 body.theme-solemn { --scan-line: #e2ebe6; --scan-ready: #ffffff; --scan-glow: rgb(214 230 222 / 32%); }
 body.theme-custom { --scan-line: #d9b9a8; --scan-ready: #f7e6dc; --scan-glow: rgb(161 99 79 / 32%); }
-.paper-ocr .ocr-primary { background: var(--accent); color: #fffaf0; border-color: var(--accent); }
+.paper-ocr .ocr-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .paper-ocr .ocr-primary:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
 .paper-ocr #ocr-choose { background: var(--surface); color: var(--ink); border-color: var(--line); }
 .paper-ocr #ocr-choose:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); background: var(--surface); }

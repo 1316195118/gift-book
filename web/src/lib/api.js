@@ -200,6 +200,9 @@ export const api = {
 
   /** 新建礼金：payload = { eventId, encryptedContent, requestId, clientAt?, nameHash? }；返回体可能带 warning（近邻重复提醒）。 */
   createGift: (payload) => apiRequest('/api/gifts', 'POST', payload),
+  listPendingDrafts: () => apiRequest('/api/pending-drafts'),
+  savePendingDrafts: (drafts) => apiRequest('/api/pending-drafts', 'POST', { drafts }),
+  deletePendingDrafts: (qids) => apiRequest('/api/pending-drafts', 'DELETE', { qids }),
 
   updateGift: (eventId, giftId, payload) =>
     apiRequest(`/api/gifts/${encodeURIComponent(giftId)}?eventId=${encodeURIComponent(eventId)}`, 'PUT', {

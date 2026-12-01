@@ -167,3 +167,22 @@
   .md\:col-span-2 { grid-column: span 2 / span 2; }
   .md\:col-span-3 { grid-column: span 3 / span 3; }
 }
+
+/* ---- 中文断行：末行不留孤字 ----------------------------------------------
+   首页副标题这类两三行的短段，默认断行常把「导出。」单独挤到第二行。
+   pretty 让浏览器重新平衡末行；Chrome 117+ 支持，其余浏览器按原样断行。
+   -------------------------------------------------------------------------- */
+/* 两三行的副标题：让两行长度接近，避免末行只剩两三个字。 */
+.sub,
+#home-sub,
+.entry-heading-meta p {
+  text-wrap: balance;
+}
+
+/* 较长的说明段落：只调整末行，不重排前面的行。 */
+.book-note,
+.hint,
+.summary-sub,
+.offline-lead {
+  text-wrap: pretty;
+}

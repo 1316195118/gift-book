@@ -6,7 +6,15 @@ import { netState, computeHealth } from './network.js'
 let flushing = false
 
 export async function flushQueueIfOnline() {
-  if (flushing || !readQueue().length) return
+  if (flushing) return
+  // 先把服务端草稿合并回本机队列：浏览器数据被清过时，服务器那份才是唯一线索。
+  try {
+    const draftSync = await import('./draft-sync.js')
+    await draftSync.restoreDraftsFromServer()
+  } catch {
+    /* 恢复失败不阻塞补传，下次可见性变化会再试 */
+  }
+  if (!readQueue().length) return
   if (netState.health.level === 'bad') return
   let mod
   try {

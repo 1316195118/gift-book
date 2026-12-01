@@ -73,6 +73,9 @@ export async function bootstrap({ skipAuth = false } = {}) {
     import('./lib/family-prefs.js').then((m) => m.pullFamilyPrefs()).catch(() => {})
     // 离线缓存与待补传队列按家庭分键，避免换家庭后读到上一家的数据。
     setCacheFamily(st.family?.id)
+    // 待补传队列在服务端留一份密文副本：清掉浏览器数据后能从服务器拉回。
+    // 动态导入复用 family-prefs 的做法，避免启动期循环依赖。
+    import('./lib/draft-sync.js').then((m) => m.initDraftSync()).catch(() => {})
     // 有本机列表时先秒开首页，再让网络请求在后台刷新。
     const cachedEvents = readCache().events || {}
     if (Object.keys(cachedEvents).length) {

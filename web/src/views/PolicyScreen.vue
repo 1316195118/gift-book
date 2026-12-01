@@ -163,24 +163,20 @@ const page = computed(() => (props.kind === 'privacy' ? privacy : terms))
 </script>
 
 <style scoped>
+/* 条款与隐私共用站点纸张：颜色一律取令牌，跟着当前家庭的红／白／自定义走，
+   不再自带一套写死的红白底，避免从首页点进来像换了一个站点。 */
 .policy-page {
-  --policy-ink: #281c13;
-  --policy-muted: #665846;
-  --policy-paper: #fffaf1;
-  --policy-line: #e4d4ba;
+  --policy-ink: var(--ink);
+  --policy-muted: var(--muted);
+  --policy-paper: var(--surface);
+  --policy-line: var(--line);
   min-height: 100vh;
   padding: 0 24px 64px;
   color: var(--policy-ink);
   background:
-    radial-gradient(circle at 12% 0%, rgb(176 135 61 / .14), transparent 31rem),
-    radial-gradient(circle at 92% 15%, rgb(171 43 33 / .08), transparent 28rem),
-    #faf4e9;
-}
-.is-privacy {
-  background:
-    radial-gradient(circle at 8% 0%, rgb(78 107 99 / .11), transparent 30rem),
-    radial-gradient(circle at 95% 12%, rgb(51 71 90 / .07), transparent 28rem),
-    #f2f3f2;
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 31rem),
+    radial-gradient(circle at 92% 15%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 28rem),
+    var(--paper);
 }
 .policy-topbar {
   display: flex;
@@ -189,7 +185,7 @@ const page = computed(() => (props.kind === 'privacy' ? privacy : terms))
   width: min(900px, 100%);
   min-height: 76px;
   margin: 0 auto;
-  border-bottom: 1px solid rgb(87 66 42 / .14);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .policy-brand,
 .policy-topbar nav a,
@@ -210,8 +206,8 @@ const page = computed(() => (props.kind === 'privacy' ? privacy : terms))
   width: 34px;
   height: 34px;
   border-radius: 4px;
-  color: #fff8e9;
-  background: #ab2b21;
+  color: var(--accent-ink);
+  background: var(--accent);
   font-family: var(--font-kai, serif);
 }
 .policy-topbar nav {
@@ -224,7 +220,7 @@ const page = computed(() => (props.kind === 'privacy' ? privacy : terms))
   font-size: 13px;
 }
 .policy-topbar nav a[aria-current="page"] {
-  color: #8f241c;
+  color: var(--accent);
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 5px;
@@ -235,11 +231,11 @@ const page = computed(() => (props.kind === 'privacy' ? privacy : terms))
   padding: clamp(28px, 6vw, 64px);
   border: 1px solid var(--policy-line);
   border-radius: 16px;
-  background: rgb(255 250 241 / .94);
-  box-shadow: 0 24px 70px rgb(49 30 17 / .1);
+  background: color-mix(in srgb, var(--policy-paper) 95%, transparent);
+  box-shadow: var(--shadow-2);
 }
 .policy-kicker {
-  color: #8a6426;
+  color: var(--gold-text);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .22em;
@@ -259,7 +255,7 @@ h1 {
 }
 .policy-updated {
   margin-top: 16px;
-  color: #74624d;
+  color: var(--faint);
   font-size: 12px;
 }
 .policy-section {
@@ -276,13 +272,13 @@ h1 {
   font-size: 23px;
 }
 .policy-section h2 span {
-  color: #ab2b21;
+  color: var(--accent);
   font: 12px var(--font-ui, sans-serif);
   letter-spacing: .12em;
 }
 .policy-section p,
 .policy-section li {
-  color: #514434;
+  color: var(--ink-2);
   font-size: 15px;
   line-height: 1.9;
 }
@@ -296,18 +292,18 @@ h1 {
   list-style: disc;
 }
 .policy-section li::marker {
-  color: #ab2b21;
+  color: var(--accent);
 }
 .policy-note {
   margin-top: 36px;
   padding: 18px 20px;
-  border: 1px solid color-mix(in srgb, #ab2b21 24%, var(--policy-line));
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--policy-line));
   border-radius: 10px;
-  color: #514434;
-  background: #f7ecdf;
+  color: var(--ink-2);
+  background: var(--accent-soft);
 }
 .policy-note b {
-  color: #8f241c;
+  color: var(--accent);
 }
 .policy-note p {
   margin-top: 4px;
@@ -326,7 +322,7 @@ h1 {
   font-size: 13px;
 }
 .policy-footer a {
-  color: #7d291f;
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 4px;
 }

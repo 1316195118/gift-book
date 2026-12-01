@@ -2,6 +2,7 @@
 // 用法：先启动本地服务（默认 http://127.0.0.1:18199），再 `node e2e/smoke.mjs`；BASE_URL 可覆盖。
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
+import { setFamilyCategory } from './prefs-helper.mjs'
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:18199'
 // 本机优先用系统 Edge，CI 用 playwright-core 下载的 Chromium。
@@ -20,22 +21,47 @@ const step = async (name, fn) => {
   await fn()
   console.log('ok:', name)
 }
+// 建账后的「自动备份」引导是异步弹出的（要等首屏数据到位才会问），
+// 固定等一次常常正好错过它，随后它盖在表单上把点击吃掉。
+// 这里改成轮询：等到弹窗出现再关，连续两轮没有弹窗才算清干净。
 const dismiss = async () => {
-  for (let i = 0; i < 3; i += 1) {
-    if (!(await page.locator('#modal-container').count())) return
+  let quiet = 0
+  for (let round = 0; round < 10; round += 1) {
+    await page.waitForTimeout(round === 0 ? 400 : 220)
+    if (!(await page.locator('#modal-container').count())) {
+      quiet += 1
+      if (quiet >= 2) return
+      continue
+    }
+    quiet = 0
     const s = page.getByText('暂不开启', { exact: true }).first()
-    if (await s.count()) { await s.click({ force: true }).catch(() => {}); await page.waitForTimeout(250); continue }
-    await page.keyboard.press('Escape'); await page.waitForTimeout(200)
+    if (await s.count()) { await s.click({ force: true }).catch(() => {}); continue }
+    await page.keyboard.press('Escape')
   }
 }
+const dateInput = (offsetDays = 0) => {
+  const date = new Date()
+  date.setDate(date.getDate() + offsetDays)
+  const pad = (value) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
 try {
-  await step('打开首页', async () => { await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await dismiss() })
+  await step('打开首页', async () => {
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' })
+    await dismiss()
+    // 首页分类是家庭级偏好，会被上一次跑的脚本留下（比如白事回归把家里设成白事）。
+    // 白事在账期外禁止录入，后面所有步骤都会连锁失败，所以这里先钉死红事。
+    await setFamilyCategory(page, 'red')
+    await dismiss()
+  })
   await step('创建账簿', async () => {
     await page.locator('#home-create-btn').click()
     await page.locator('#setup-screen').waitFor({ state: 'visible' })
     await page.locator('#event-name').fill('E2E 冒烟')
-    await page.locator('#start-date').fill('2026-11-17')
-    await page.locator('#end-date').fill('2026-11-18')
+    // 用相对日期：写死某一天的话，过期后会自动变成「账期外补录」，覆盖不到正常录入。
+    await page.locator('#start-date').fill(dateInput(0))
+    await page.locator('#end-date').fill(dateInput(2))
     await page.locator('.setup-submit').click(); await page.waitForTimeout(1600); await dismiss()
   })
   await step('表单默认折叠（手机视口）', async () => {

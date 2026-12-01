@@ -167,6 +167,9 @@ export function readQueue() {
         queuedAt: item.queuedAt || new Date().toISOString(),
       }
       if (item.requestId) entry.requestId = String(item.requestId)
+      // clientAt/nameHash 参与服务端近邻去重，补传时必须一起带回，否则重复提醒失效。
+      if (item.clientAt) entry.clientAt = String(item.clientAt)
+      if (item.nameHash) entry.nameHash = String(item.nameHash)
       clean.push(entry)
     })
     const encoded = JSON.stringify(clean)
@@ -198,6 +201,16 @@ export function queueFor(eventId) {
   return readQueue().filter((item) => String(item.eventId) === String(eventId))
 }
 
+// 队列变化用事件广播：入队/出队可能发生在录入卡片、批量导入、OCR 三处，
+// 由需要服务端副本的模块（draft-sync）自己订阅，避免每个入口都改一遍。
+function emitQueueChange(action, detail) {
+  try {
+    window.dispatchEvent(new CustomEvent('gb-queue-changed', { detail: { action, ...detail } }))
+  } catch {
+    /* 非浏览器环境忽略 */
+  }
+}
+
 export function enqueueGift(record) {
   const list = readQueue()
   const item = {
@@ -207,11 +220,15 @@ export function enqueueGift(record) {
     queuedAt: new Date().toISOString(),
   }
   if (record.requestId) item.requestId = String(record.requestId)
+  if (record.clientAt) item.clientAt = String(record.clientAt)
+  if (record.nameHash) item.nameHash = String(record.nameHash)
   list.push(item)
   writeQueue(list)
+  emitQueueChange('add', { item })
   return item
 }
 
 export function removeQueued(qid) {
   writeQueue(readQueue().filter((item) => item.qid !== qid))
+  emitQueueChange('remove', { qid })
 }

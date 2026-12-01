@@ -302,7 +302,11 @@ for (const [name, width, height] of viewports) {
         && !(await page.locator('.book-scroll').isVisible()),
     )
     const submit = page.locator('#submit-gift-btn')
-    await submit.scrollIntoViewIfNeeded()
+    // 底部固定浮条（跳转条、回执条）压在页面最下方。scrollIntoViewIfNeeded 只要
+    // 认为按钮「可见」就不再滚，按钮恰好落在浮条底下时这条检查会假失败；
+    // 直接滚到页面底部，才是用户把表单拖到眼前时的样子。
+    const scrollToPageBottom = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await scrollToPageBottom()
     const blocker = await submit.evaluate(blockerInfo)
     check(`${name} 确认录入按钮无遮挡`, !blocker, blocker)
     await page.screenshot({ path: join(OUT, `${name}-03-main.png`), fullPage: true })
@@ -310,7 +314,7 @@ for (const [name, width, height] of viewports) {
     await page.locator('#guest-name').fill('测试来宾')
     await page.locator('#gift-amount').fill('888')
     await dismissLightModals(page)
-    await submit.scrollIntoViewIfNeeded()
+    await scrollToPageBottom()
     const blockerAfterFill = await submit.evaluate(blockerInfo)
     check(`${name} 填表后按钮仍可点击`, !blockerAfterFill, blockerAfterFill)
     await submit.click({ force: true })
