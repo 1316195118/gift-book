@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/sw-precache.mjs",
     "preview": "vite preview",
     "app": "cd .. && node scripts/build.mjs",
     "test": "vitest run",

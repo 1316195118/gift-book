@@ -45,6 +45,9 @@
         <div class="gb-sk-cards"><i></i><i></i><i></i></div>
       </div>
     </div>
+    <!-- 启动兜底：入口分块没加载出来时给出可操作提示（CSP 不允许内联脚本） -->
+    <script src="/boot-guard.js" defer></script>
     <script type="module" src="/src/main.js"></script>
+
   </body>
 </html>
