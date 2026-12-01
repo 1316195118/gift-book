@@ -19,7 +19,7 @@
       </div>
       <div v-if="hasOverflow" class="modal-scroll-hint" aria-hidden="true">
         <span>向下滚动查看全部内容</span>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </div>
       <div id="modal-actions" class="modal-actions">
         <button v-for="(action, index) in modal.actions" :key="index" type="button" :class="action.class || 'modal-btn-ghost'" @click="runAction(action)">

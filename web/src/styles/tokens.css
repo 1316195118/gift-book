@@ -128,10 +128,7 @@ body.theme-festive,
   /* 第三色：赭。本想用彩画里的石青，但它和白事的青黛几乎同色，
      在红事页面上会让人以为点错了账簿，所以红事整体留在暖色一端：
      朱砂定调、赤金提亮、赭色压住，冷色全部让给白事。
-     目前界面没有直接引用这一组，保留给数据类配色；取值已按 4.5:1 校准。 */
-  --azure: #7d5829;
-  --azure-soft: #efe2cd;
-  --azure-line: #e2cfab;
+     界面若需要第三色，从 ink-2 或 gold-text 取，不再单独留一组未被引用的令牌。 */
 
   --ok: #3d6b4f;
   --ok-soft: #e9eedc;
@@ -210,10 +207,7 @@ body.theme-solemn,
   --gold-soft: #e6e9e9;
   --gold-text: #526169;
 
-  /* 第三色：苍 —— 青灰偏绿，用于数据与提示 */
-  --azure: #476571;
-  --azure-soft: #e0e8e8;
-  --azure-line: #cbd6d2;
+  /* 第三色：苍 —— 青灰偏绿。界面没有直接引用，取值口径留给将来的数据配色。 */
 
   --ok: #456b57;
   --ok-soft: #dde9e0;
@@ -291,10 +285,6 @@ body.theme-custom,
   --gold-bright: #c4a06b;
   --gold-soft: #f4e6cf;
   --gold-text: #76552e;
-
-  --azure: #835d48;
-  --azure-soft: #f2e6da;
-  --azure-line: #e3cdbd;
 
   --ok: #416b52;
   --ok-soft: #e8edda;

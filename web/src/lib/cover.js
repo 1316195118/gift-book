@@ -28,7 +28,7 @@ export function renderCoverMarkup(event = {}, compact = false, homeCategory = 'r
   const artSrc = escapeHtml(artwork.src)
   return `<div class="ledger-cover ${solemn ? 'solemn' : ''}" data-style="${style.id}" data-theme="${style.theme}" data-frame="${style.frame}" data-layout="${style.layout}" data-weave="${style.weave ? '1' : '0'}" data-template="${t.key}" data-art="${artwork.art}" data-panel="${artwork.panel}" data-ornament="${artwork.ornament}" data-tone="${artwork.tone}">
     <div class="cover-artwork" aria-hidden="true">
-      <img class="cover-art" src="${artSrc}" data-cover-src="${artSrc}" alt="" width="1440" height="1920" decoding="async" fetchpriority="high" draggable="false" style="object-position:${artwork.focus}" />
+      <img class="cover-art" src="${artSrc}" data-cover-src="${artSrc}" alt="" width="1200" height="1600" decoding="async" fetchpriority="high" draggable="false" style="object-position:${artwork.focus}" />
       <span class="cover-art-wash"></span>
       <span class="cover-art-vignette"></span>
       <span class="cover-art-grain"></span>

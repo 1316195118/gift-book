@@ -12,8 +12,10 @@ import (
 // handleUpdateCheck 检查是否有新版本。只读操作，任何已登录用户都能看，
 // 但结果不含可写路径等敏感信息。
 func (s *Server) handleUpdateCheck(w http.ResponseWriter, r *http.Request) {
-	// 检查接口只读且首页可见，但会请求 GHCR，按 IP 限流防止公开访客刷爆。
-	if ok, retry := s.guestLimiter.allow(s.guestIPRateKey(r, "update-check-ip"), guestInfoLimit, guestInfoIPWindow); !ok {
+	// 检查接口只读且首页可见，但会请求 GHCR（单次约 2.5s），按 IP 限流防止公开访客刷爆。
+	// 6 次/分钟：设置页前后端都有 60s 缓存，正常使用碰不到；脚本循环会立刻被挡。
+	const updateCheckLimit = 6
+	if ok, retry := s.guestLimiter.allow(s.guestIPRateKey(r, "update-check-ip"), updateCheckLimit, guestInfoIPWindow); !ok {
 		writeGuestRateLimit(w, retry, "检查更新太频繁，请稍后再试")
 		return
 	}
@@ -98,7 +100,8 @@ func (s *Server) handleUpdateStatus(w http.ResponseWriter, r *http.Request) {
 		"autoRestart": s.autoRestart,
 		"enabled":     s.updateManager() != nil,
 	}
-	if mgr := s.updateManager(); mgr != nil {
+	// 落盘路径与更新代理只给站点管理员：未登录访客没必要知道内网代理地址。
+	if mgr := s.updateManager(); mgr != nil && s.isSiteAdmin(r) {
 		data["target"] = mgr.TargetPath()
 		data["proxy"] = maskProxy(mgr.Proxy())
 	}

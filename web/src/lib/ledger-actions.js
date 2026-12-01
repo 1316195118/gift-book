@@ -1,6 +1,6 @@
 // 记账页的全部业务动作：录入、修改留痕、详情、统计、导出、打印、设置、锁定、OCR。
 import { nextTick } from 'vue'
-import { state as st, hashPassword, NO_PASSWORD_KEY, rememberLedgerKey, touchSession, clearSession } from '../store.js'
+import { state as st, hashPassword, touchSession } from '../store.js'
 import { api, ApiError } from './api.js'
 import { openModal, closeModal, alert as showAlert, afterModalRender } from './modal.js'
 import { safeImport } from './lazy.js'
@@ -8,22 +8,22 @@ import { categoryForEvent, copyOf, isSolemnEvent, getCoverTemplate, RELATION_OPT
 import { stampSeal } from './stamp.js'
 import { amountToChinese, formatCurrency } from './crypto.js'
 import { sha256Hex } from './crypto.js'
-import { encryptData, decryptData, loadGiftsForCurrentEvent, syncEventTotal, setSyncStatus, showHome, startSession } from '../bootstrap.js'
-import { newRequestId, NO_PASSWORD_HASH } from './crypto.js'
-import { enqueueGift, removeQueued, queueFor, readQueue, readCache } from './offline.js'
+import { encryptData, decryptData, loadGiftsForCurrentEvent, syncEventTotal, setSyncStatus } from '../bootstrap.js'
+import { newRequestId } from './crypto.js'
+import { enqueueGift, removeQueued, queueFor, readQueue } from './offline.js'
 import { toast } from './toast.js'
 import { notify } from './notify.js'
 import { afterPaint } from './feedback.js'
-import { pageOfIndexFor, pageSizeAt } from './page-size.js'
+import { pageOfIndexFor } from './page-size.js'
 import { noteRecentSubmit, findRecentSubmit, findRecentName } from './recent-submits.js'
 import { filterGifts, parseAmountQuery, normalizeName } from './search-filter.js'
 import { openThankCard } from './thank-card.js'
 const recentScope = () => `${st.family?.id || 'default'}:${st.currentEvent?.id || 'default'}`
 import { probeAllLinks } from './network.js'
-import { ledgerKeyOf, verifyLedgerPassword } from './actions.js'
-import { getVoiceOptions, qrStorageKey } from './prefs.js'
-import { speakText, previewVoice } from './voice.js'
-import { showQrImage } from './qr.js'
+import './actions.js'
+import './prefs.js'
+import { speakText } from './voice.js'
+import './qr.js'
 import { returnRecordsOf, totalReturnedOf, appendReturn, removeReturn, hasReturned } from './return-gift.js'
 import { compareGiftsByRegistration, registeredAtOf } from './gift-order.js'
 import { markRecentEntry } from './recent-entry.js'
@@ -440,7 +440,6 @@ function renderTimeline(history, current) {
 function showInlineEdit(index, field) {
   const gift = st.gifts[index]
   const data = gift.data
-  const copy = copyOf(st.currentEvent, st.homeCategory)
   let html = ''
   if (field === 'name') {
     html = `<div class="themed-edit-area"><label>纠错姓名</label><input type="text" id="inline-edit-name" value="${escapeHtml(data.name)}" maxlength="20" class="w-full p-2 border rounded themed-ring mb-2" /><div class="flex justify-end space-x-2"><button class="text-sm px-3 py-1 rounded themed-button-secondary border" data-cancel>取消</button><button class="text-sm px-3 py-1 rounded themed-button-primary" data-save>验证并保存</button></div></div>`

@@ -21,9 +21,13 @@ if (!existsSync(swPath)) {
   process.exit(0)
 }
 
+// 预缓存只收「开屏必需」的代码与样式：JS/CSS/字体。
+// 封面底图等大图（单张 0.3–1MB）不进预缓存，装完 SW 后按需拉、按需缓存，
+// 否则第一次打开就要在后台多下 4MB 多，流量和低端机都不划算。
+const PRECACHE_EXT = /\.(js|css|woff2?|ttf)$/i
 const assets = existsSync(assetsDir)
   ? readdirSync(assetsDir)
-    .filter((name) => statSync(join(assetsDir, name)).isFile())
+    .filter((name) => statSync(join(assetsDir, name)).isFile() && PRECACHE_EXT.test(name))
     .sort()
     .map((name) => `/assets/${name}`)
   : []

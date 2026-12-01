@@ -26,27 +26,27 @@
     </div>
     <div class="export-options">
       <button type="button" class="export-option" @click="pick('excel')">
-        <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9 9.5v10M15 9.5v10"/></svg></span>
+        <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M3.5 9.5h17M9 9.5v10M15 9.5v10" /></svg></span>
         <span class="export-text"><b>Excel 表格</b><small>.xlsx 明细表</small></span>
       </button>
       <button type="button" class="export-option" @click="pick('pdf')">
-        <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 13h6M9 16.5h4"/></svg></span>
+        <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3.5h8l4 4v13H6z" /><path d="M14 3.5v4h4M9 13h6M9 16.5h4" /></svg></span>
         <span class="export-text"><b>PDF {{ content.bookTitle }}</b><small>含封面与竖排版式</small></span>
       </button>
       <button type="button" class="export-option" @click="pick('word')">
-        <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h14v16H5z"/><path d="M8 8l1.6 8 1.4-5 1.4 5L14 8"/></svg></span>
+        <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h14v16H5z" /><path d="M8 8l1.6 8 1.4-5 1.4 5L14 8" /></svg></span>
         <span class="export-text"><b>Word 文档</b><small>明细 + 备注 + 修改记录</small></span>
       </button>
       <button v-if="content.returnEnabled" type="button" class="export-option" @click="pick('returns')">
-        <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 9h11a4 4 0 0 1 0 8H9"/><path d="m8 6 3 3-3 3"/></svg></span>
+        <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 9h11a4 4 0 0 1 0 8H9" /><path d="m8 6 3 3-3 3" /></svg></span>
         <span class="export-text"><b>回礼明细</b><small>已回礼的人与金额</small></span>
       </button>
       <button v-if="content.returnEnabled" type="button" class="export-option" @click="pick('pending')">
-        <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h10M4 18h10"/><path d="m16 16 2 2 3-4"/></svg></span>
+        <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h10M4 18h10" /><path d="m16 16 2 2 3-4" /></svg></span>
         <span class="export-text"><b>未回礼名单</b><small>勾选后批量登记回礼</small></span>
       </button>
       <button type="button" class="export-option" @click="pick('import')">
-        <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v11"/><path d="m7 9 5 5 5-5"/><path d="M5 20h14"/></svg></span>
+        <span class="export-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v11" /><path d="m7 9 5 5 5-5" /><path d="M5 20h14" /></svg></span>
         <span class="export-text"><b>批量导入 CSV</b><small>从名单批量录入</small></span>
       </button>
     </div>

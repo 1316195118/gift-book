@@ -89,7 +89,7 @@ export default [
       'vue/require-default-prop': 'off',
       // 漏 import 的标识符在浏览器里才报错，必须在这一层拦住。
       'no-undef': 'error',
-      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }],
       'no-empty': ['warn', { allowEmptyCatch: true }],
     },
   },

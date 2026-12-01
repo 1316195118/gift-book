@@ -5,7 +5,7 @@
  * 单元格样式（字体/填充/边框/对齐/金额格式）。
  * 采用 ZIP 的「存储」模式（不压缩）+ inlineStr，WPS / Excel / Numbers 均可打开。
  */
-(function (global) {
+(function () {
   "use strict";
 
   const enc = (text) => new TextEncoder().encode(text);

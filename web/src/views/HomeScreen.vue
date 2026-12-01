@@ -14,7 +14,9 @@
             :aria-selected="st.homeCategory === option.key"
             :data-cat="option.key"
             @click="onSwitchCategory(option.key)"
-          >{{ option.label }}</button>
+          >
+{{ option.label }}
+</button>
         </div>
         <div class="home-top-actions">
           <button type="button" class="home-help-btn" id="home-settings-btn" @click="showHomeSettings">设置</button>

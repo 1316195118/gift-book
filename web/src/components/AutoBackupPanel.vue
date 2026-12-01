@@ -15,7 +15,9 @@
           class="option-chip"
           :class="{ active: interval === option.value }"
           @click="interval = option.value"
-        >{{ option.label }}</button>
+        >
+{{ option.label }}
+</button>
       </div>
     </div>
 
@@ -89,7 +91,7 @@ import { notify } from '../lib/notify.js'
 import { state as st } from '../store.js'
 import { showBackupCheck } from '../lib/backup-check.js'
 import { askBackupPassword, askBackupUnlock, downloadEncryptedBackup, isEncryptedName } from '../lib/backup-crypto.js'
-import { verifyLedgerPassword } from '../lib/actions.js'
+import '../lib/actions.js'
 import { escapeHtml } from '../lib/crypto.js'
 
 const INTERVALS = [

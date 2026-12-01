@@ -10,8 +10,6 @@ import { hasReturned, returnRecordsOf } from './return-gift.js'
 import { openImport } from './import.js'
 import { scopeGifts, scopeInfo, scopeEmptyMessage, resetExportScope, openScopePicker } from './export-scope.js'
 
-const ITEMS_PER_PAGE = 12
-
 // 范围为空时的提示：区分「整本本来就空」和「这次勾选范围里没有记录」。
 function emptyMessage(copy) {
   return scopeInfo().active ? scopeEmptyMessage() : copy.exportEmpty

@@ -197,6 +197,9 @@ for (const [name, width, height] of viewports) {
       templateCovers.length === 5 && new Set(templateCovers).size === templateCovers.length,
       templateCovers.join(' / '),
     )
+    // 底图是异步解码的：先等 decode() 落定再断言，否则冷缓存时偶发误报。
+    await page.locator('.tpl-card .cover-art').evaluateAll((images) =>
+      Promise.all(images.map((image) => image.decode().catch(() => {}))))
     const templateArtLoaded = await page.locator('.tpl-card .cover-art').evaluateAll((images) =>
       images.length === 5 && images.every((image) => image.complete && image.naturalWidth > 0))
     check(`${name} 模板原创底图已解码`, templateArtLoaded)
@@ -257,6 +260,8 @@ for (const [name, width, height] of viewports) {
       `${name} 封面缩略图带场景纹样`,
       (await page.locator('#cover-style-grid .cover-motif').count()) === coverStyleIds.length,
     )
+    await page.locator('#cover-style-grid .cover-art').evaluateAll((images) =>
+      Promise.all(images.map((image) => image.decode().catch(() => {}))))
     check(
       `${name} 红事封面原创底图已解码`,
       await page.locator('#cover-style-grid .cover-art').evaluateAll((images) =>

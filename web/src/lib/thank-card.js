@@ -1,6 +1,6 @@
 // 答谢卡：把一笔礼金生成一张可保存的图片，红事朱砂、白事素青。
 // 纯 Canvas 2D 手绘，不依赖截图库，离线可用。
-import { openModal, closeModal } from './modal.js'
+import { openModal } from './modal.js'
 import { categoryForEvent, copyOf } from './content.js'
 import { formatCurrency } from './crypto.js'
 import { state as st } from '../store.js'

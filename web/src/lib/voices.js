@@ -66,7 +66,7 @@
 
   var MANIFEST = [];
 
-  REGIONS.forEach(function (item, index) {
+  REGIONS.forEach(function (item) {
     MANIFEST.push({
       id: "f-" + item.lang.toLowerCase(),
       name: item.f[0],

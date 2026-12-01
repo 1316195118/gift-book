@@ -1,6 +1,5 @@
 // 联网后自动补传暂存记录：网络恢复 / 页面重新可见 / 定时探测都会触发。
 import { readQueue, queueFor } from './offline.js'
-import { state as st } from '../store.js'
 import { netState, computeHealth } from './network.js'
 
 let flushing = false

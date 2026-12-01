@@ -48,16 +48,6 @@ async function readProgress() {
   }
 }
 
-// 后台自检：每 6 小时一次，只记录结果，不打扰用户；有更新时在设置里给提示。
-let autoTimer = null
-export function startAutoCheck() {
-  if (autoTimer) return
-  autoTimer = setInterval(async () => {
-    const info = await check(true)
-    if (info?.available) console.info(`[gift-book] 发现新版本 ${info.version}`)
-  }, 6 * 60 * 60 * 1000)
-}
-
 export function updateSizeLabel(raw) {
   const bytes = Math.max(0, Number(raw) || 0)
   if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`

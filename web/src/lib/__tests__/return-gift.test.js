@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { returnRecordsOf, totalReturnedOf, hasReturned, returnPatch, appendReturn, removeReturn } from '../return-gift.js'
+import { returnRecordsOf, totalReturnedOf, hasReturned, appendReturn, removeReturn } from '../return-gift.js'
 
 describe('returnRecordsOf', () => {
   it('无回礼返回空数组', () => {
