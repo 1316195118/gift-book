@@ -11,6 +11,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* 阻止原生「下拉刷新」接管：浏览器标签页里 iOS/Chrome 自带的整页刷新
+     会把正在填的表单刷掉，页内刷新由 pull-refresh.js 单独处理。 */
+  overscroll-behavior-y: contain;
   background: var(--paper);
   color-scheme: light;
   /* 页面切换动画会短暂横向位移；根层裁掉这 18px，避免出现横向滚动条。

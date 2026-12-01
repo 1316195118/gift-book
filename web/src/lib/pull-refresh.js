@@ -1,12 +1,23 @@
-// 下拉刷新：仅触屏、仅页面在顶部时生效。复用现有 loadEvents / 补传 / 网络探测，
-// 不引入新的数据通道。视觉指示器跟手拉伸，松手越过阈值才触发刷新。
+// 下拉刷新：仅触屏、仅首页与账簿页、仅在页面顶部、且不是从输入框/弹窗里起手时生效。
+// 复用现有 loadEvents / 补传 / 网络探测，不引入新的数据通道。
+// 视觉指示器跟手拉伸，松手越过阈值才触发刷新。
+import { state as st } from '../store.js'
 
 const THRESHOLD = 68
 const MAX_PULL = 96
 const RESISTANCE = 0.45
+// 手指位移的死区：点击、轻扫时的 1–3px 抖动不该把指示器拉出来。
+const DEAD_ZONE = 10
+// 从这些地方起手不算「下拉页面」：输入类控件、弹窗、横向滚动区。
+const IGNORE_SELECTOR = [
+  'input', 'textarea', 'select', '[contenteditable="true"]',
+  '#modal-container', '[role="dialog"]', '.gb-pull-ignore',
+].join(', ')
 
 let startY = 0
+let startX = 0
 let pulling = false
+let locked = false
 let currentPull = 0
 let indicator = null
 let onRefresh = null
@@ -38,12 +49,22 @@ function reset(delay = 220) {
     setPull(0)
     el.classList.remove('is-visible')
     pulling = false
+    locked = false
     currentPull = 0
   }, delay)
 }
 
-// 哪些视图允许下拉：首页与主账簿页；表单/公开页等不启用，避免误触。
+// 手势作废：不刷新、指示器收回，同一次手势里不再重新武装。
+function abort() {
+  pulling = false
+  locked = true
+  if (currentPull > 0) setPull(0)
+}
+
+// 哪些视图允许下拉：只有首页与账簿主屏。建账表单、模板页、公开页都不启用，
+// 免得填到一半被刷掉；家庭门/登录门打开时也不启用。
 function allowed() {
+  if (st.route !== 'home' && st.route !== 'main') return false
   const gate = document.querySelector('#family-gate, #auth-gate')
   if (gate && getComputedStyle(gate).display !== 'none') return false
   const guest = document.querySelector('#guest-screen, #visit-screen')
@@ -51,21 +72,54 @@ function allowed() {
   return true
 }
 
+function atTop() {
+  return (window.scrollY || document.documentElement.scrollTop || 0) <= 0
+}
+
 function onTouchStart(event) {
-  if (event.touches.length !== 1 || !allowed()) return
-  if (window.scrollY > 0) return
+  // 多指（缩放、双指下滑）一律不参与，避免手势冲突。
+  if (event.touches.length !== 1 || !allowed() || !atTop()) {
+    if (event.touches.length > 1) abort()
+    return
+  }
+  const target = event.target instanceof Element ? event.target : null
+  if (target?.closest(IGNORE_SELECTOR)) return
   startY = event.touches[0].clientY
+  startX = event.touches[0].clientX
   pulling = true
+  locked = false
 }
 
 function onTouchMove(event) {
-  if (!pulling || event.touches.length !== 1) return
-  const delta = event.touches[0].clientY - startY
-  if (delta <= 0) {
+  if (!pulling) return
+  if (event.touches.length !== 1) {
+    abort()
+    return
+  }
+  // 起手后页面被滚动（先上推再反拉）：这是滚动手势，不是下拉刷新。
+  if (!atTop()) {
+    abort()
+    return
+  }
+  const dy = event.touches[0].clientY - startY
+  const dx = event.touches[0].clientX - startX
+
+  if (!locked) {
+    if (Math.abs(dx) < DEAD_ZONE && Math.abs(dy) < DEAD_ZONE) return
+    // 方向锁：横向意图（横滑最近账簿、左右切换）直接放弃，别抢横向滚动。
+    if (Math.abs(dx) > Math.abs(dy)) {
+      abort()
+      return
+    }
+    locked = true
+  }
+
+  if (dy <= 0) {
     if (currentPull > 0) setPull(0)
     return
   }
-  const distance = Math.min(MAX_PULL, delta * RESISTANCE)
+  if (dy < DEAD_ZONE) return
+  const distance = Math.min(MAX_PULL, (dy - DEAD_ZONE) * RESISTANCE)
   setPull(distance)
   // 阻止原生 rubber-band 干扰指示器（非 passive，且只在真正下拉时）。
   if (event.cancelable) event.preventDefault()
