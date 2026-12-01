@@ -1,6 +1,10 @@
-// 下拉刷新：仅触屏、仅首页与账簿页、仅在页面顶部、且不是从输入框/弹窗里起手时生效。
+// 下拉刷新：仅触屏、仅首页与账簿页、仅在页面顶部时生效。
 // 复用现有 loadEvents / 补传 / 网络探测，不引入新的数据通道。
 // 视觉指示器跟手拉伸，松手越过阈值才触发刷新。
+//
+// 所有起手位置都走同一套「死区 → 方向锁 → 阈值」判定，包括弹窗里和输入框上：
+// 那些位置只是「不刷新」，不是「不参与」——横向滑动、选字、弹窗内滚动都照常，
+// 只有当手势被方向锁判定为纵向下拉时才作废，边界只有一套。
 import { state as st } from '../store.js'
 
 const THRESHOLD = 68
@@ -8,16 +12,19 @@ const MAX_PULL = 96
 const RESISTANCE = 0.45
 // 手指位移的死区：点击、轻扫时的 1–3px 抖动不该把指示器拉出来。
 const DEAD_ZONE = 10
-// 从这些地方起手不算「下拉页面」：输入类控件、弹窗、横向滚动区。
-const IGNORE_SELECTOR = [
-  'input', 'textarea', 'select', '[contenteditable="true"]',
-  '#modal-container', '[role="dialog"]', '.gb-pull-ignore',
+// 这些位置起手仍然跟踪手势，但不允许刷新：输入类控件要保留选字/移光标，
+// 弹窗有自己的滚动语义，.gb-pull-ignore 留给页面自行标注。
+const NO_REFRESH_SELECTOR = [
+  'input', 'textarea', 'select', '[contenteditable="true"]', '.gb-pull-ignore',
 ].join(', ')
+const DIALOG_SELECTOR = '#modal-container, [role="dialog"]'
 
 let startY = 0
 let startX = 0
 let pulling = false
 let locked = false
+// 本次手势是否允许刷新：起手在输入框/弹窗里，或手势中途弹窗打开 → false。
+let refreshAllowed = true
 let currentPull = 0
 let indicator = null
 let onRefresh = null
@@ -72,6 +79,10 @@ function allowed() {
   return true
 }
 
+function dialogOpen() {
+  return Boolean(document.querySelector(DIALOG_SELECTOR))
+}
+
 function atTop() {
   return (window.scrollY || document.documentElement.scrollTop || 0) <= 0
 }
@@ -83,7 +94,8 @@ function onTouchStart(event) {
     return
   }
   const target = event.target instanceof Element ? event.target : null
-  if (target?.closest(IGNORE_SELECTOR)) return
+  // 输入框与弹窗里起手：手势照常跟踪，等方向锁判定为纵向下拉后再作废。
+  refreshAllowed = !(target?.closest(NO_REFRESH_SELECTOR) || dialogOpen())
   startY = event.touches[0].clientY
   startX = event.touches[0].clientX
   pulling = true
@@ -101,6 +113,8 @@ function onTouchMove(event) {
     abort()
     return
   }
+  // 手势途中弹窗被打开（提示条、确认框）：这次手势不再算下拉刷新。
+  if (dialogOpen()) refreshAllowed = false
   const dy = event.touches[0].clientY - startY
   const dx = event.touches[0].clientX - startX
 
@@ -119,6 +133,12 @@ function onTouchMove(event) {
     return
   }
   if (dy < DEAD_ZONE) return
+  // 方向已锁定为纵向，但这次手势不允许刷新：作废，且不抢原生行为
+  // （输入框里的选字、弹窗内的滚动都要照常）。
+  if (!refreshAllowed) {
+    abort()
+    return
+  }
   const distance = Math.min(MAX_PULL, (dy - DEAD_ZONE) * RESISTANCE)
   setPull(distance)
   // 阻止原生 rubber-band 干扰指示器（非 passive，且只在真正下拉时）。

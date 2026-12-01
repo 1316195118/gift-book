@@ -143,7 +143,23 @@ try {
     console.log('SKIP 设置弹窗内下拉：弹窗没打开')
   }
 
-  // 6) 起手先上推再反拉（同一次手势）：不该刷新
+  // 6) 拖到一半弹窗打开：这次手势不该继续算下拉刷新
+  await check('拖到一半弹窗打开', false, async () => {
+    await touch('touchStart', [[195, 320]])
+    for (let i = 1; i <= 5; i += 1) { await touch('touchMove', [[195, 320 + i * 18]]); await page.waitForTimeout(16) }
+    await page.evaluate(() => document.querySelector('#home-settings-btn')?.click())
+    await page.waitForTimeout(120)
+    for (let i = 6; i <= 12; i += 1) { await touch('touchMove', [[195, 320 + i * 18]]); await page.waitForTimeout(16) }
+    const during = await readIndicator()
+    await touch('touchEnd', [])
+    await page.waitForTimeout(200)
+    const after = await readIndicator()
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(400)
+    return { during, after }
+  })
+
+  // 7) 起手先上推再反拉（同一次手势）：不该刷新
   await check('先上推再反拉（同一手势）', false, async () => {
     await touch('touchStart', [[195, 420]])
     for (let i = 1; i <= 6; i += 1) { await touch('touchMove', [[195, 420 - i * 12]]); await page.waitForTimeout(16) }
@@ -154,7 +170,7 @@ try {
     return { during, after: await readIndicator() }
   })
 
-  // 7) 最近账簿横滑：不该刷新
+  // 8) 最近账簿横滑：不该刷新
   if (await page.locator('#recent-events .recent-item').count()) {
     await check('最近账簿横滑 200px', false, async () => {
       const box = await page.locator('#recent-events .recent-item').first().boundingBox()
@@ -168,10 +184,29 @@ try {
     })
   }
 
-  // 8) 双指下拉：不该刷新
+  // 9) 双指下拉：不该刷新
   await check('双指下拉 220px', false, () => drag({ from: 240, to: 460, points: 2 }))
 
-  // 9) 短距离下拉 50px：指示器可以跟手，但松手不该刷新
+  // 10) 弹窗内上滑：内容要照常滚动，手势不能被抢
+  await page.locator('#home-settings-btn').click()
+  await page.waitForTimeout(600)
+  if (await page.locator('#modal-content').count()) {
+    const before = await page.evaluate(() => document.querySelector('#modal-content')?.scrollTop ?? -1)
+    await touch('touchStart', [[195, 600]])
+    for (let i = 1; i <= 10; i += 1) { await touch('touchMove', [[195, 600 - i * 22]]); await page.waitForTimeout(16) }
+    await touch('touchEnd', [])
+    await page.waitForTimeout(250)
+    const after = await page.evaluate(() => document.querySelector('#modal-content')?.scrollTop ?? -1)
+    const ok = after > before
+    results.push({ name: '弹窗内上滑仍可滚动', ok })
+    console.log(`${ok ? 'PASS' : 'FAIL'} 弹窗内上滑仍可滚动｜scrollTop ${before} → ${after}`)
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(400)
+  } else {
+    console.log('SKIP 弹窗内上滑：没有可滚动弹窗')
+  }
+
+  // 11) 短距离下拉 50px：指示器可以跟手，但松手不该刷新
   await check('短距离下拉 50px', false, () => drag({ from: 240, to: 290 }))
 
 } finally {
