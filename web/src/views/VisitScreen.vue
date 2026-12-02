@@ -69,6 +69,7 @@ const expiresText = computed(() => {
   })}`
 })
 
+// 加载当前公开登记页所需信息。
 async function loadInfo() {
   loading.value = true
   error.value = ''
@@ -84,6 +85,7 @@ async function loadInfo() {
 
 onMounted(loadInfo)
 
+// 校验来访人信息与人数后提交公开来访登记。
 async function submit() {
   if (busy.value) return
   const cleanName = name.value.trim()

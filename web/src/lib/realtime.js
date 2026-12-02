@@ -9,6 +9,7 @@ let onChange = null
 let onReady = null
 let connectedOnce = false
 
+// 保存实时变化回调并建立唯一的 SSE 连接。
 export function startRealtime(handler, readyHandler) {
   onChange = handler
   onReady = readyHandler
@@ -16,6 +17,7 @@ export function startRealtime(handler, readyHandler) {
   connect()
 }
 
+// 建立实时事件连接，并在异常断开时安排重连。
 function connect() {
   if (source || !onChange) return
   try {
@@ -48,6 +50,7 @@ function connect() {
   }
 }
 
+// 使用退避间隔安排下一次实时连接。
 function scheduleRetry() {
   retry = Math.min(retry + 1, 6)
   const delay = Math.min(1000 * 2 ** (retry - 1), 30000)
@@ -55,6 +58,7 @@ function scheduleRetry() {
   retryTimer = setTimeout(connect, delay)
 }
 
+// 停止实时连接，并清理重连计时器和回调状态。
 export function stopRealtime() {
   clearTimeout(retryTimer)
   source?.close()

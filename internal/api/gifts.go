@@ -54,6 +54,7 @@ func withinMinutes(at, clientAt, stamp string, minutes int) bool {
 	return diff <= int64(minutes*60)
 }
 
+// 判断账簿是否已结簿；已结簿账簿的所有写入接口都应拒绝。
 func isArchived(event map[string]any) bool {
 	value, _ := event["archived"].(bool)
 	return value
@@ -63,6 +64,7 @@ func isArchived(event map[string]any) bool {
 // 礼金写入通过 store.Tx 在一次读-改-写里完成；密码校验的节流和等待在事务外，
 // 事务内只用无等待摘要复核权限，避免一次输错密码阻塞其他家庭成员。
 
+// 返回当前家庭的礼金密文，并保持旧账簿的字段兼容。
 func (s *Server) handleGetGifts(w http.ResponseWriter, r *http.Request) {
 	family, familyOK := s.requireFamily(w, r)
 	if !familyOK {
@@ -119,6 +121,7 @@ func (s *Server) handleGetGifts(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, response{Success: true, Data: out})
 }
 
+// 在账簿写事务中创建礼金密文，并执行权限、重复提交和近邻重复校验。
 func (s *Server) handleCreateGift(w http.ResponseWriter, r *http.Request) {
 	family, familyOK := s.requireFamily(w, r)
 	if !familyOK {
@@ -259,6 +262,7 @@ func (s *Server) handleCreateGift(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, response{Success: true, Data: created, Warning: warning})
 }
 
+// 在账簿写事务中更新一条礼金密文，并阻止跨家庭或已结簿修改。
 func (s *Server) handleUpdateGift(w http.ResponseWriter, r *http.Request, giftID string) {
 	family, familyOK := s.requireFamily(w, r)
 	if !familyOK {
@@ -358,6 +362,7 @@ func (s *Server) handleUpdateGift(w http.ResponseWriter, r *http.Request, giftID
 	writeJSON(w, http.StatusOK, response{Success: true, Data: updated})
 }
 
+// 在账簿写事务中删除一条礼金，并同步审计与总数缓存。
 func (s *Server) handleDeleteGift(w http.ResponseWriter, r *http.Request, giftID string) {
 	family, familyOK := s.requireFamily(w, r)
 	if !familyOK {
@@ -432,6 +437,7 @@ func validateCipher(cipher string) error {
 	return nil
 }
 
+// 检查密文结构是否可被当前账簿密钥安全解密。
 func cipherUsable(value string) bool {
 	if value == "" {
 		return false

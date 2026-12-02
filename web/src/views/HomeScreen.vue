@@ -12,8 +12,10 @@
             :class="{ active: st.homeCategory === option.key }"
             role="tab"
             :aria-selected="st.homeCategory === option.key"
+            :tabindex="st.homeCategory === option.key ? 0 : -1"
             :data-cat="option.key"
             @click="onSwitchCategory(option.key)"
+            @keydown="onCategoryKeydown($event, option.key)"
           >
 {{ option.label }}
 </button>
@@ -171,9 +173,29 @@ import { readQueue } from '../lib/offline.js'
 import { preloadMainView } from '../lib/view-loader.js'
 
 const recentEl = ref(null)
+// 切换红事、白事或自定义分类，并在未保存时先确认。
 function onSwitchCategory(cat) {
   if (cat === st.homeCategory) return
   switchCategory(cat)
+}
+
+// 分类是单选标签组：Tab 只停在当前项，方向键在组内移动，
+// Enter / Space 再由原生按钮行为确认切换，避免方向键连续弹出确认框。
+// 用方向键在分类标签组内移动焦点，并支持 Home/End。
+function onCategoryKeydown(event, current) {
+  const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
+  if (!keys.includes(event.key)) return
+  event.preventDefault()
+  const options = categoryOptions.value
+  if (options.length < 2) return
+  const currentIndex = options.findIndex((option) => option.key === current)
+  if (currentIndex < 0) return
+  let nextIndex = currentIndex
+  if (event.key === 'Home') nextIndex = 0
+  else if (event.key === 'End') nextIndex = options.length - 1
+  else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + options.length) % options.length
+  else nextIndex = (currentIndex + 1) % options.length
+  document.querySelector(`#cat-switch [data-cat="${options[nextIndex].key}"]`)?.focus()
 }
 // 默认展示金额与人数；点眼睛才遮起来，隐私由用户自己控制
 const masked = reactive(new Set())
@@ -210,14 +232,19 @@ const pendingCounts = computed(() => {
   })
   return counts
 })
+// 读取指定账簿待确认的宾客登记数量。
 const pendingFor = (eventId) => pendingCounts.value.get(String(eventId)) || 0
 
+// 把账簿展示编号补齐为三位。
 const displayIdOf = (ev) => String(ev.displayId || '').padStart(3, '0').slice(-3)
 
+// 把账簿创建日期格式化为卡片使用的年/月/日。
 const createdText = (ev) => (ev.createdAt ? String(ev.createdAt).slice(0, 10).replace(/-/g, '/') : '')
 
 // 卡片优先显示「距今 N 天」；没填正期和结束日期时退回创建日期。
+// 优先显示距正日期的天数，没有正日期时退回创建日期。
 const cardDateText = (ev) => daysUntilText(ev) || createdText(ev)
+// 把朱事或白事的日期转换成首页卡片标题。
 const ceremonyTitle = (ev) => {
   const raw = ev?.ceremonyAt ? String(ev.ceremonyAt) : ev?.endDate ? String(ev.endDate) : ''
   if (!raw) return ''
@@ -228,6 +255,7 @@ const ceremonyTitle = (ev) => {
 }
 
 // 卡片标签显示创建时选的模板类型（婚宴/寿宴/满月酒…），老账簿没有模板时退回红事/白事
+// 返回账簿模板的友好名称，并为旧账簿回退到红事/白事。
 const templateLabel = (ev) => {
   const raw = String(ev.template || '').trim()
   if (!raw) return categoryLabel.value
@@ -235,11 +263,13 @@ const templateLabel = (ev) => {
   return hit ? hit.name : raw
 }
 
+// 把数量格式化为紧凑的界面文本。
 const countText = (ev) => {
   const value = Number(ev.giftCount ?? ev.totalGivers)
   return Number.isFinite(value) ? `${value.toLocaleString('zh-CN')} 人` : '— 人'
 }
 
+// 把金额格式化为带货币单位的展示文本。
 const amountText = (ev) => {
   const total = Number(ev.totalAmount)
   // 没有金额时也要有个像样的占位，别显示成一条破折号
@@ -247,10 +277,12 @@ const amountText = (ev) => {
   return `¥${total.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
+// 切换账簿卡片上的隐私金额显示。
 const toggleEye = (id) => (masked.has(id) ? masked.delete(id) : masked.add(id))
 
 const canPrev = ref(false)
 const canNext = ref(false)
+// 根据最近账簿横向滚动位置启用或禁用左右箭头。
 const syncArrows = () => {
   const el = recentEl.value
   if (!el) return
@@ -258,6 +290,7 @@ const syncArrows = () => {
   canNext.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
 }
 
+// 按一屏宽度滚动最近账簿列表。
 const scrollRecent = (direction) => {
   const el = recentEl.value
   if (!el) return
@@ -265,9 +298,11 @@ const scrollRecent = (direction) => {
   setTimeout(syncArrows, 320)
 }
 
+// 从首页进入新建账簿设置页。
 const createNew = () => showSetup()
 
 // 切换家庭：清掉当前家庭会话并回到家庭门，避免把上一家的账簿带过去。
+// 清除当前家庭会话并返回家庭门，避免带入上一家庭状态。
 const switchFamily = async () => {
   try {
     await api.familyLogout()

@@ -70,6 +70,7 @@ const password = ref('')
 const error = ref('')
 const busy = ref(false)
 
+// 调用弹窗内容自带的校验器，通过后关闭窗口并确认操作。
 async function submit() {
   if (busy.value) return
   busy.value = true
@@ -89,6 +90,7 @@ async function submit() {
   }
 }
 
+// 选择当前弹窗中的一个可选项并更新选中态。
 function pick(format) {
   closeModal()
   setTimeout(() => props.content.onPick?.(format), 80)

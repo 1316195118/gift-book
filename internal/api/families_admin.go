@@ -15,6 +15,7 @@ import (
 
 // ---- GET /api/family/me ----
 
+// 返回当前家庭会话信息；未选家庭或访问码失效时返回统一错误码。
 func (s *Server) handleFamilyMe(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.resolveFamily(r)
 	if !ok {
@@ -45,6 +46,7 @@ func (s *Server) handleFamilyMe(w http.ResponseWriter, r *http.Request) {
 
 // ---- POST /api/family/login ----
 
+// 校验家庭访问码、处理同名家庭歧义并签发家庭会话 Cookie。
 func (s *Server) handleFamilyLogin(w http.ResponseWriter, r *http.Request) {
 	var body map[string]any
 	if err := decodeJSON(w, r, &body); err != nil || body == nil {
@@ -165,6 +167,7 @@ func (s *Server) handleFamilyLogin(w http.ResponseWriter, r *http.Request) {
 
 // ---- POST /api/family/logout ----
 
+// 清除当前家庭会话 Cookie。
 func (s *Server) handleFamilyLogout(w http.ResponseWriter, r *http.Request) {
 	s.clearFamilyCookie(w, r)
 	writeJSON(w, http.StatusOK, response{Success: true})
@@ -172,6 +175,7 @@ func (s *Server) handleFamilyLogout(w http.ResponseWriter, r *http.Request) {
 
 // ---- GET /api/families（站点管理员） ----
 
+// 仅向站点管理员返回家庭汇总及其数据统计。
 func (s *Server) handleListFamilies(w http.ResponseWriter, r *http.Request) {
 	if !s.isSiteAdmin(r) {
 		fail(w, http.StatusForbidden, "只有站点管理员可以管理家庭")
@@ -374,6 +378,7 @@ func (s *Server) handleImportFamilyBackup(w http.ResponseWriter, r *http.Request
 
 // ---- POST /api/families（站点管理员） ----
 
+// 由站点管理员创建家庭，并校验名称和访问控制配置。
 func (s *Server) handleCreateFamily(w http.ResponseWriter, r *http.Request) {
 	if !s.isSiteAdmin(r) {
 		fail(w, http.StatusForbidden, "只有站点管理员可以管理家庭")
@@ -430,6 +435,7 @@ func (s *Server) handleCreateFamily(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, response{Success: true, Data: familyFromRecord(id, rec).public()})
 }
 
+// 从任意 JSON 值中安全读取字符串。
 func stringValue(value any) string {
 	text, _ := value.(string)
 	return text
@@ -437,6 +443,7 @@ func stringValue(value any) string {
 
 // ---- GET /api/families/open（家庭门用，只返回免访问码家庭） ----
 
+// 只返回免访问码家庭，供家庭门直接进入。
 func (s *Server) handleOpenFamilies(w http.ResponseWriter, r *http.Request) {
 	families, err := s.store.ReadFamilies()
 	if err != nil {
@@ -463,6 +470,7 @@ func (s *Server) handleOpenFamilies(w http.ResponseWriter, r *http.Request) {
 
 // ---- PUT /api/families/{id}（站点管理员：改名 / 重置访问码 / 改为开放家庭） ----
 
+// 由站点管理员改名、重置访问码或切换家庭开放状态。
 func (s *Server) handleUpdateFamily(w http.ResponseWriter, r *http.Request, id string) {
 	currentFamily, _ := s.resolveFamily(r)
 	if !s.isSiteAdmin(r) {
@@ -640,6 +648,7 @@ func (s *Server) handleDeleteFamily(w http.ResponseWriter, r *http.Request, id s
 
 // ---- PUT /api/family/self（家庭成员：改名 / 换访问码 / 改为开放家庭） ----
 
+// 让当前家庭成员修改本家庭名称、访问码或开放状态。
 func (s *Server) handleFamilySelfUpdate(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {
@@ -735,6 +744,7 @@ func (s *Server) handleFamilySelfUpdate(w http.ResponseWriter, r *http.Request) 
 
 // ---- POST /api/families/{id}/logout-all（站点管理员：让该家庭所有设备重新验证） ----
 
+// 仅向站点管理员开放家庭会话批量失效操作。
 func (s *Server) handleFamilyLogoutAll(w http.ResponseWriter, r *http.Request, id string) {
 	if !s.isSiteAdmin(r) {
 		fail(w, http.StatusForbidden, "只有站点管理员可以管理家庭")
@@ -765,6 +775,7 @@ func (s *Server) handleFamilyLogoutAll(w http.ResponseWriter, r *http.Request, i
 	writeJSON(w, http.StatusOK, response{Success: true, Data: familyFromRecord(id, updated).public()})
 }
 
+// 从已合并请求中提取规范化家庭名称。
 func updatedFamilyName(rec store.Record) string {
 	name, _ := rec["name"].(string)
 	return name

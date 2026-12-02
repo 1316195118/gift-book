@@ -6,6 +6,7 @@ import (
 	"strings"
 )
 
+// 输出站点爬虫规则，并指向动态生成的 sitemap。
 func (s *Server) handleRobots(w http.ResponseWriter, r *http.Request) {
 	origin := s.siteOrigin(r)
 	lines := []string{
@@ -20,6 +21,7 @@ func (s *Server) handleRobots(w http.ResponseWriter, r *http.Request) {
 	writeSEO(w, r, "text/plain; charset=utf-8", strings.Join(lines, "\n")+"\n")
 }
 
+// 输出公开页面的 sitemap；无法确定可信站点地址时返回 404。
 func (s *Server) handleSitemap(w http.ResponseWriter, r *http.Request) {
 	origin := s.siteOrigin(r)
 	if origin == "" {
@@ -36,6 +38,7 @@ func (s *Server) handleSitemap(w http.ResponseWriter, r *http.Request) {
 	writeSEO(w, r, "application/xml; charset=utf-8", body)
 }
 
+// 统一写入 SEO 响应的内容类型、缓存策略和 nosniff 安全头。
 func writeSEO(w http.ResponseWriter, r *http.Request, contentType, body string) {
 	w.Header().Set("Content-Type", contentType)
 	w.Header().Set("Cache-Control", "public, max-age=3600")

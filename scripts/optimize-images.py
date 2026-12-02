@@ -22,6 +22,7 @@ PROTECTED = {
 }
 
 
+# 解析批量转换命令参数，允许维护者先试运行再写入 WebP。
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="批量压缩静态图片并生成 WebP")
     parser.add_argument("roots", nargs="*", default=["web/public", "web/src"], help="要扫描的目录")
@@ -32,6 +33,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+# 展开文件或目录参数，收集需要检查的可转换位图并稳定排序。
 def targets(roots: list[str]) -> list[Path]:
     found: set[Path] = set()
     for raw in roots:
@@ -43,6 +45,7 @@ def targets(roots: list[str]) -> list[Path]:
     return sorted(found)
 
 
+# 按体积和保护名单筛选图片，压缩尺寸后写入 WebP 并汇总节省空间。
 def main() -> int:
     args = parse_args()
     minimum = args.min_kb * 1024

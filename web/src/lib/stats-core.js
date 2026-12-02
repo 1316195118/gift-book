@@ -3,11 +3,13 @@
 import { totalReturnedOf, hasReturned } from './return-gift.js'
 
 // 元 → 分（四舍五入到分），非数字返回 0。
+// 把人民币金额转换为整数分，避免浮点累计误差。
 export const toCents = (value) => {
   const n = Number(value)
   return Number.isFinite(n) ? Math.round(n * 100) : 0
 }
 
+// 计算礼金笔数、金额及分布统计。
 export function computeStats(gifts = []) {
   const byTypeCents = { 现金: 0, 支付宝: 0, 微信: 0, 其他: 0 }
   const byRelationCents = {}

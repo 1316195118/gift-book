@@ -198,6 +198,7 @@ const moreDetails = ref(null)
 const initialVoices = buildVoiceGroups()
 const voiceGroups = ref(initialVoices.groups)
 const voiceHintText = ref(voiceHint(initialVoices.usable))
+// 保存取消语音列表监听的清理函数，默认不执行任何操作。
 let stopVoiceObserver = () => {}
 
 const existingOptions = computed(() => {
@@ -229,6 +230,7 @@ const previewCover = computed(() =>
   ),
 )
 
+// 根据分类和模板选择封面资源。
 const coverFor = (styleId) =>
   renderCoverMarkup(
     {
@@ -244,11 +246,15 @@ watch(templateKey, (key) => {
   if (!selectedStyle.value) selectedStyle.value = TEMPLATE_DEFAULT_STYLE[key] || ''
 }, { immediate: true })
 
+// 按所选日期设置默认开始与结束时间。
 function setDefaultTimes() {
   const now = new Date()
   const end = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+  // 按固定宽度补零，保证日期和时间字符串格式一致。
   const pad = (num) => String(num).padStart(2, '0')
+  // 把日期值格式化为当前地区使用的日期文本。
   const fmtDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  // 把时间值格式化为当前地区使用的 24 小时时间文本。
   const fmtTime = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
   form.startDate = fmtDate(now)
   form.startTime = fmtTime(now)
@@ -256,6 +262,7 @@ function setDefaultTimes() {
   form.endTime = fmtTime(end)
 }
 
+// 用所选模板预填账簿名称和默认封面样式，自定义模板使用通用命名。
 function initFromTemplate() {
   const key = st.setupTemplate
   if (!key) return
@@ -265,6 +272,7 @@ function initFromTemplate() {
   selectedStyle.value = TEMPLATE_DEFAULT_STYLE[key] || ''
 }
 
+// 校验并读取用户上传的账簿封面图片。
 function onCoverFile(event) {
   const file = event.target.files?.[0]
   if (!file) {
@@ -283,6 +291,7 @@ function onCoverFile(event) {
   reader.readAsDataURL(file)
 }
 
+// 打开当前设置项的预览弹窗。
 function preview() {
   const match = resolveVoice(form.voiceName)
   if (match.status === 'unsupported') {
@@ -298,6 +307,7 @@ function preview() {
   }
 }
 
+// 从已有家庭列表进入指定家庭。
 async function enterExisting() {
   if (!selectedExisting.value) {
     showAlert('提示', '请先选择一本账簿。')
@@ -306,6 +316,7 @@ async function enterExisting() {
   await openEvent(selectedExisting.value)
 }
 
+// 校验账簿名称与起止时间，创建账簿并进入主页面。
 async function submit() {
   if (submitting.value) return
   const name = form.name.trim()
@@ -370,6 +381,7 @@ onMounted(() => {
   initFromTemplate()
   loadEvents()
   if ('speechSynthesis' in window) {
+    // 重新读取设备语音列表并保留仍可用的当前选择。
     const refreshVoices = () => {
       const next = buildVoiceGroups()
       voiceGroups.value = next.groups

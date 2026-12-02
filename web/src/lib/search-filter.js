@@ -1,9 +1,11 @@
 // 礼簿查找的纯过滤逻辑：抽出来便于单测，UI 层只负责收集条件。
 import { RELATION_OPTIONS } from './content.js'
 
+// 规范化姓名检索文本。
 export const normalizeName = (value) => String(value || '').replace(/[\s　​-‍﻿]/g, '')
 
 // 金额输入支持三种写法：空=不限、单个数字=精确、区间「100-500」或「100~500」。
+// 解析金额筛选表达式。
 export function parseAmountQuery(text) {
   const raw = String(text ?? '').trim()
   if (!raw) return { kind: 'any' }
@@ -21,6 +23,7 @@ export function parseAmountQuery(text) {
   return { kind: 'exact', value }
 }
 
+// 判断金额是否命中筛选条件。
 export function matchAmount(amount, query) {
   const value = Number(amount) || 0
   switch (query.kind) {
@@ -31,6 +34,7 @@ export function matchAmount(amount, query) {
 }
 
 // options: { unreturned, relation, type, hasReturned }
+// 按姓名、金额和附加条件筛选礼金记录。
 export function filterGifts(gifts, nameTerm, amountQuery, options = {}) {
   const term = normalizeName(nameTerm)
   return gifts

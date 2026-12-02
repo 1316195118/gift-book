@@ -43,6 +43,7 @@ for (const file of tracked) {
   }
 }
 
+// 把 Markdown 标题规范化为可比较的链接锚点。
 function slugifyHeading(text) {
   return text
     .trim()
@@ -57,6 +58,7 @@ function slugifyHeading(text) {
     .replace(/^-|-$/g, '')
 }
 
+// 收集文档内标题声明和显式 HTML 锚点。
 function anchorsIn(text, file) {
   const anchors = new Set()
   for (const match of text.matchAll(/\b(?:id|name)\s*=\s*["']([^"']+)["']/gi)) {
@@ -75,6 +77,7 @@ function anchorsIn(text, file) {
   return anchors
 }
 
+// 判断目标文档是否包含指定锚点。
 function hasAnchor(file, rawHash) {
   if (!rawHash) return true
   let decoded
@@ -87,6 +90,7 @@ function hasAnchor(file, rawHash) {
   return anchorsIn(readFileSync(file, 'utf8'), file).has(decoded)
 }
 
+// 把站内链接解析为可检查的本地文件目标。
 function staticTarget(pathname) {
   const clean = pathname.replace(/^\/+/, '')
   const candidates = [
@@ -97,6 +101,7 @@ function staticTarget(pathname) {
   return candidates.find((candidate) => existsSync(candidate))
 }
 
+// 请求外部链接并返回状态码或网络错误。
 async function externalStatus(url) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 9000)
@@ -123,9 +128,11 @@ async function externalStatus(url) {
   }
 }
 
+// 以有限并发执行异步映射，避免同时打开过多连接。
 async function mapLimit(items, limit, worker) {
   const output = new Array(items.length)
   let cursor = 0
+  // 从共享游标领取文档索引，直到所有链接检查任务完成。
   async function run() {
     while (cursor < items.length) {
       const index = cursor++

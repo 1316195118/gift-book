@@ -12,6 +12,7 @@ import { playStamp } from './sound.js'
 
 const DURATION = 1100
 
+// 绘制礼簿主题印章动效。
 export function stampSeal(glyph = '礼') {
   if (typeof document === 'undefined') return
 

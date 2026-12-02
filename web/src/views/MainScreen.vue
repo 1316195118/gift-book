@@ -7,19 +7,25 @@
           <div class="main-title-block">
             <div class="relative">
               <button
+                ref="eventSwitchButton"
                 type="button"
                 class="event-switch"
                 :aria-expanded="dropdownOpen"
+                :aria-label="`账簿操作：${st.currentEvent?.name || '当前账簿'}`"
                 aria-haspopup="menu"
-                @click.stop="dropdownOpen = !dropdownOpen"
+                aria-controls="event-menu"
+                @click.stop="toggleEventMenu"
+                @keydown.down.prevent="openEventMenu('first')"
+                @keydown.up.prevent="openEventMenu('last')"
               >
                 <span>{{ st.currentEvent?.name }}</span>
                 <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z" clip-rule="evenodd" /></svg>
               </button>
-              <div v-if="dropdownOpen" class="event-menu" role="menu">
-                <button type="button" role="menuitem" @click.prevent="menu('switch')">切换或新建账簿</button>
-                <button type="button" role="menuitem" @click.prevent="menu('edit')">账簿设置</button>
-                <button type="button" role="menuitem" @click.prevent="menu('delete')">删除账簿</button>
+              <div v-if="dropdownOpen" ref="eventMenu" id="event-menu" class="event-menu" role="menu" aria-label="账簿操作" @keydown="onEventMenuKeydown">
+                <button type="button" role="menuitem" tabindex="-1" @click.prevent="menu('switch')">切换或新建账簿</button>
+                <button type="button" role="menuitem" tabindex="-1" @click.prevent="menu('edit')">账簿设置</button>
+                <div class="event-menu-separator" role="separator"></div>
+                <button type="button" role="menuitem" tabindex="-1" class="is-danger" @click.prevent="menu('delete')">删除账簿</button>
               </div>
             </div>
             <p class="main-sub">{{ eventSub }}</p>
@@ -77,9 +83,18 @@
             </h2>
             <div class="entry-heading-meta">
               <p>{{ copy.entrySub }}</p>
-              <button type="button" class="operator-chip" title="切换本次录入与修改的操作人" @click="chooseOperator">
-                <span aria-hidden="true"></span>操作人 · {{ operatorName }}
-              </button>
+              <div class="entry-heading-actions">
+                <button type="button" class="operator-chip" title="切换本次录入与修改的操作人" @click="chooseOperator">
+                  <span aria-hidden="true"></span>操作人 · {{ operatorName }}
+                </button>
+                <span
+                  class="gb-hint entry-shortcuts-hint"
+                  data-hint="Enter 核对并提交 · 备注中 Shift + Enter 换行 · Alt + S 跳过 · Alt + N 回到姓名 · / 查找 · ←/→ 翻页"
+                  aria-label="查看录入快捷键"
+                  role="note"
+                  tabindex="0"
+                >?</span>
+              </div>
             </div>
           </div>
 
@@ -140,29 +155,28 @@
               <button type="submit" id="submit-gift-btn" :disabled="readOnly">确认录入</button>
               <button type="button" id="submit-blank-btn" class="gb-blank-btn" :disabled="readOnly" title="占位一行，之后可以原位补录（Alt+S）" @click="onBlank">空白 / 跳过</button>
             </div>
-            <p class="entry-hint">回车核对并提交 · Shift + 回车换行 · Alt + S 跳过 · Alt + N 回到姓名 · / 查找 · ←/→ 翻页</p>
           </form>
         </section>
 
         <section id="book-panel" class="book-panel" :aria-label="copy.bookTitle + '与汇总'">
-          <div class="book-search">
+          <form class="book-search" @submit.prevent="onSearch">
             <div class="search-field">
               <div class="field-shell">
                 <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
-                <input v-model="searchName" type="text" id="search-name" placeholder="按姓氏或全名查找" autocomplete="off" @keyup.enter="onSearch" />
+                <input v-model="searchName" type="text" id="search-name" aria-label="按姓名查找" placeholder="按姓氏或全名查找" autocomplete="off" />
               </div>
             </div>
             <div class="search-field search-field-amount">
               <div class="field-shell">
-                <input v-model="searchAmount" type="text" id="search-amount" placeholder="金额/区间" inputmode="decimal" @keyup.enter="onSearch" />
+                <input v-model="searchAmount" type="text" id="search-amount" aria-label="按金额或金额区间查找" placeholder="金额/区间" inputmode="decimal" />
                 <span class="field-suffix">元</span>
               </div>
             </div>
-            <button type="button" class="search-filter-toggle" :aria-expanded="searchFilterOpen" @click="searchFilterOpen = !searchFilterOpen">筛选</button>
-            <button id="search-top-btn" type="button" @click="onSearch">查找</button>
+            <button type="button" class="search-filter-toggle" aria-controls="search-filter-panel" :aria-expanded="searchFilterOpen" @click="searchFilterOpen = !searchFilterOpen">筛选</button>
+            <button id="search-top-btn" type="submit">查找</button>
             <button id="batch-note-btn" type="button" @click="batchNote">批量备注</button>
-          </div>
-          <div v-fold="searchFilterOpen" class="search-filter-panel">
+          </form>
+          <div v-fold="searchFilterOpen" id="search-filter-panel" class="search-filter-panel">
             <label>关系
               <select v-model="searchRelation">
                 <option value="">全部</option>
@@ -295,6 +309,8 @@ import { buildReviewQueue, filterReviewed } from '../lib/review-queue.js'
 import { currentOperator, openOperatorPicker } from '../lib/operator.js'
 
 const dropdownOpen = ref(false)
+const eventSwitchButton = ref(null)
+const eventMenu = ref(null)
 const searchName = ref('')
 const searchAmount = ref('')
 const searchRelation = ref('')
@@ -304,6 +320,7 @@ const searchUnreturned = ref(false)
 const operatorName = ref(currentOperator(st.family?.id))
 const reviewTick = ref(0)
 const ENTRY_SHOW_KEY = 'gb-entry-show'
+// 读取录入区各可选字段的显示偏好，损坏时回到全部显示。
 function readEntryShow() {
   try {
     const value = JSON.parse(localStorage.getItem(ENTRY_SHOW_KEY) || '{}')
@@ -321,6 +338,7 @@ const foldSummary = computed(() => {
   if (!entryShow.remarks) hidden.push('备注')
   return hidden.length === 3 ? '收款方式 · 关系 · 备注' : hidden.length ? `折叠：${hidden.join(' · ')}` : '全部常用'
 })
+// 打开录入常用字段选择器。
 function openFieldPicker() {
   const fields = [['type', '收款方式'], ['relation', '关系'], ['remarks', '备注']]
   const html = `
@@ -333,6 +351,7 @@ function openFieldPicker() {
     {
       text: '保存',
       class: 'modal-btn-primary',
+      // 保存用户勾选的常用字段并刷新录入区布局。
       handler: () => {
         document.querySelectorAll('[data-field]').forEach((box) => {
           const key = box.dataset.field
@@ -345,10 +364,12 @@ function openFieldPicker() {
 }
 
 const ENTRY_MORE_KEY = 'gb-entry-more'
+// 读取「更多字段」是否展开的本机偏好。
 function readEntryMorePref() {
   try { return localStorage.getItem(ENTRY_MORE_KEY) === '1' } catch { return false }
 }
 const entryMore = ref(readEntryMorePref())
+// 展开或收起录入区的更多字段。
 function toggleEntryMore() {
   entryMore.value = !entryMore.value
   try { localStorage.setItem(ENTRY_MORE_KEY, entryMore.value ? '1' : '0') } catch { /* 隐私模式忽略 */ }
@@ -411,6 +432,7 @@ watch(
     cancelAnimationFrame(totalRaf)
     const start = performance.now()
     const duration = 420
+    // 按缓动曲线刷新汇总数字动画。
     const tick = (now) => {
       const t = Math.min(1, (now - start) / duration)
       const eased = 1 - Math.pow(1 - t, 3)
@@ -434,6 +456,7 @@ const eventSub = computed(() => {
 })
 
 let pageTimer = 0
+// 按方向切换当前页，并在有效页码范围内保持状态。
 function pageBy(direction) {
   const next = st.currentPage + direction
   if (next >= 1 && next <= pages.value) {
@@ -458,21 +481,25 @@ watch(
   () => pulse(document.querySelector('.ledger-summary')),
 )
 
+// 拦截表单默认提交，校验后执行正式保存流程。
 function onSubmit() {
   submitGift({ ...entry }, resetEntry)
 }
 
 // 「跳过」占住纸簿里的一行，之后点那一格可以原位补录，后面的序号不会前移。
+// 跳过当前录入并保留一行空白占位。
 function onBlank() {
   submitBlank(resetEntry)
 }
 
+// 把录入区或礼簿区平滑滚动到视口顶部。
 function scrollToSection(which) {
   const target = document.getElementById(which === 'entry' ? 'entry-panel' : 'book-panel')
   target?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
 }
 
 // 「在礼簿中查看」：翻到那一页并把它滚到视野中间，闪一下做定位。
+// 关闭录入回执并定位到最近保存的礼金行。
 async function revealRecent() {
   receiptVisible.value = false
   if (recentEntry.index < 0) {
@@ -482,8 +509,11 @@ async function revealRecent() {
   await focusGiftRow(recentEntry.index)
 }
 
+// 使用当前姓名、金额和高级筛选条件执行礼金查找。
 const onSearch = () => runSearch(searchName.value, searchAmount.value, { unreturned: searchUnreturned.value, relation: searchRelation.value, type: searchType.value })
+// 返回家庭首页并清理当前账簿视图。
 const goHome = () => showHome()
+// 锁定或解锁当前账簿页面。
 const onToggleLock = () => toggleLedgerLock()
 
 // 锁定遮罩里的解锁表单
@@ -492,6 +522,7 @@ const unlockError = ref('')
 const unlocking = ref(false)
 const currentEvent = computed(() => st.currentEvent)
 
+// 校验账簿密码并解除当前页面的锁定遮罩。
 async function onUnlockSubmit() {
   if (unlocking.value) return
   unlocking.value = true
@@ -512,15 +543,20 @@ async function onUnlockSubmit() {
   }
 }
 
+// 切换大字号显示偏好。
 const onToggleLargeText = () => toggleLargeText()
+// 手动重试同步当前账簿汇总。
 const onRetrySync = async () => {
   await syncEventTotal()
 }
+// 打开当前账簿的二维码浮层。
 const showQr = () => showQrDialog()
+// 打开操作人选择器并记录本次录入的操作人。
 const chooseOperator = () => openOperatorPicker(st.family?.id, (name) => {
   operatorName.value = name
 })
 
+// 执行账簿菜单中的切换、设置或删除操作。
 function menu(action) {
   dropdownOpen.value = false
   if (action === 'switch') return showHome()
@@ -528,6 +564,53 @@ function menu(action) {
   if (action === 'delete') return openSettings({ section: 'delete' })
 }
 
+// 展开账簿菜单并把焦点移到指定菜单项。
+async function openEventMenu(position = 'first') {
+  dropdownOpen.value = true
+  await nextTick()
+  const items = [...(eventMenu.value?.querySelectorAll('[role="menuitem"]') || [])]
+  if (!items.length) return
+  items[position === 'last' ? items.length - 1 : 0].focus()
+}
+
+// 关闭账簿菜单，并可选择把焦点返回触发按钮。
+function closeEventMenu(restoreFocus = false) {
+  dropdownOpen.value = false
+  if (restoreFocus) eventSwitchButton.value?.focus({ preventScroll: true })
+}
+
+// 展开或关闭账簿操作菜单。
+function toggleEventMenu() {
+  if (dropdownOpen.value) closeEventMenu()
+  else void openEventMenu('first')
+}
+
+// 为账簿菜单实现方向键、Home/End、Escape 和 Tab 行为。
+function onEventMenuKeydown(event) {
+  const items = [...(eventMenu.value?.querySelectorAll('[role="menuitem"]') || [])]
+  if (!items.length) return
+  const activeIndex = items.indexOf(document.activeElement)
+  let nextIndex = activeIndex
+  if (event.key === 'ArrowDown') nextIndex = activeIndex < 0 ? 0 : (activeIndex + 1) % items.length
+  else if (event.key === 'ArrowUp') nextIndex = activeIndex < 0 ? items.length - 1 : (activeIndex - 1 + items.length) % items.length
+  else if (event.key === 'Home') nextIndex = 0
+  else if (event.key === 'End') nextIndex = items.length - 1
+  else if (event.key === 'Escape') {
+    event.preventDefault()
+    event.stopPropagation()
+    closeEventMenu(true)
+    return
+  } else if (event.key === 'Tab') {
+    closeEventMenu(true)
+    return
+  } else {
+    return
+  }
+  event.preventDefault()
+  items[nextIndex]?.focus()
+}
+
+// 处理礼金行点击，并关闭账簿菜单的外部点击区域。
 function onDocClick(event) {
   const cell = event.target.closest?.('[data-gift-index]')
   if (cell && cell.classList.contains('name-cell')) {
@@ -535,7 +618,7 @@ function onDocClick(event) {
     if (Number.isFinite(index)) openGiftDetails(index)
   }
   if (dropdownOpen.value && !event.target.closest?.('.event-switch') && !event.target.closest?.('.event-menu')) {
-    dropdownOpen.value = false
+    closeEventMenu()
   }
 }
 
@@ -543,6 +626,7 @@ const pageInput = ref(1)
 const pageEditing = ref(false)
 const pageJumpInput = ref(null)
 
+// 进入页码原地编辑，并聚焦全选当前页码。
 async function startPageEdit() {
   pageInput.value = st.currentPage
   pageEditing.value = true
@@ -551,10 +635,12 @@ async function startPageEdit() {
   pageJumpInput.value?.select()
 }
 
+// 结束页码输入并恢复普通分页控件。
 function finishPageEdit() {
   pageEditing.value = false
 }
 
+// 取消页码编辑且不跳转页面。
 function cancelPageEdit() {
   pageEditing.value = false
 }
@@ -569,6 +655,7 @@ watch(pages, (value) => {
 
 const pageRange = computed(() => pageRangeFor(st.currentPage, st.gifts.length))
 
+// 把用户输入限制在有效页码后跳转。
 function jumpPage(target) {
   pageEditing.value = false
   const value = Math.min(Math.max(1, Number(target) || 1), pages.value)
@@ -580,14 +667,16 @@ function jumpPage(target) {
   pageInput.value = value
 }
 
+// 提交页码输入框中的值并退出编辑状态。
 function jumpToInput() {
   jumpPage(pageInput.value)
   pageEditing.value = false
 }
 
+// 处理键盘事件，并保持文本输入与无障碍操作可用。
 function onKeydown(event) {
   if (event.key === 'Escape' && dropdownOpen.value) {
-    dropdownOpen.value = false
+    closeEventMenu(eventMenu.value?.contains(document.activeElement))
     return
   }
   // Alt+N 回到姓名框：手机外接键盘和桌面录入都常用。
@@ -627,6 +716,7 @@ let giftRefreshing = false
 let giftRefreshPending = false
 let screenUnmounted = false
 
+// 从服务端刷新当前账簿密文，并在并发刷新时合并为一次后续请求。
 async function refreshGiftsFromRemote() {
   if (st.locked) return
   if (giftRefreshing) {
@@ -656,6 +746,7 @@ async function refreshGiftsFromRemote() {
 }
 
 let eventSyncing = false
+// 同步当前账簿的音效、声音和分类设置。
 async function syncEventSettings(eventId) {
   if (eventSyncing) return
   eventSyncing = true
@@ -673,6 +764,7 @@ async function syncEventSettings(eventId) {
   }
 }
 
+// 响应其他客户端的实时变更；恢复类事件会强制重新加载。
 function onRemoteChange(payload) {
   if (payload.type === 'restore' || payload.type === 'family-restore') {
     clearTimeout(remoteTimer)
@@ -707,6 +799,7 @@ function onRemoteChange(payload) {
 let resyncRequest = null
 let stopNetworkWatch = null
 
+// 对当前账簿发起去重的后台重新同步。
 function resyncCurrent() {
   if (resyncRequest || screenUnmounted || !st.currentEvent) return resyncRequest
   const eventId = st.currentEvent.id
@@ -737,6 +830,7 @@ function resyncCurrent() {
   return request
 }
 
+// 页面重新可见时关闭旧菜单并刷新可能过期的数据。
 function handleVisible() {
   if (document.visibilityState === 'visible') {
     // 关闭菜单先于网络请求：切回前台时不给用户留下一个卡住的旧菜单。
@@ -745,6 +839,7 @@ function handleVisible() {
   }
 }
 
+// 触发待复核队列重新计算。
 function onReviewChanged() {
   reviewTick.value += 1
 }

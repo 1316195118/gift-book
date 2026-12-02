@@ -11,12 +11,14 @@ const PAGE = 40
 
 export const exportScope = reactive({ mode: 'all', ids: [] })
 
+// 清空导出范围筛选条件。
 export function resetExportScope() {
   exportScope.mode = 'all'
   exportScope.ids = []
 }
 
 // 每次导出都重新取一次，避免选中某条后礼簿刷新导致引用失效。
+// 按当前导出范围筛选礼金记录。
 export function scopeGifts() {
   const all = Array.isArray(st.gifts) ? st.gifts : []
   if (exportScope.mode !== 'selected') return all
@@ -24,6 +26,7 @@ export function scopeGifts() {
   return all.filter((gift) => chosen.has(String(gift.id)))
 }
 
+// 汇总当前导出范围的筛选说明。
 export function scopeInfo() {
   const total = Array.isArray(st.gifts) ? st.gifts.length : 0
   const count = scopeGifts().length
@@ -35,10 +38,12 @@ export function scopeInfo() {
   }
 }
 
+// 返回当前导出范围为空时的提示。
 export function scopeEmptyMessage() {
   return '当前导出范围内没有记录。请回到「导出 → 选择记录」重新勾选，或改用整本账簿。'
 }
 
+// 打开导出范围选择面板。
 export function openScopePicker(onDone) {
   const ev = st.currentEvent
   if (!ev) return
@@ -68,11 +73,13 @@ export function openScopePicker(onDone) {
       <div id="gb-scope-error" class="gb-inline-error" role="alert"></div>
     </div>`
 
+  // 显示导出范围校验错误，传入空文本时清除。
   const setError = (text) => {
     const el = document.getElementById('gb-scope-error')
     if (el) el.textContent = text || ''
   }
 
+  // 按关键词、关系和回礼状态筛选可导出的礼金记录。
   const visible = () => {
     const keyword = filter.keyword.trim().toLowerCase()
     return all.filter((gift) => {
@@ -86,11 +93,13 @@ export function openScopePicker(onDone) {
   }
 
   // 勾选时只更新计数，不重建整张列表，避免输入框失焦、长列表滚动位置丢失。
+  // 更新导出范围面板的已选、筛选和全本数量。
   const updateCounter = (matchedCount) => {
     const counter = document.getElementById('gb-scope-count')
     if (counter) counter.textContent = `已选 ${selected.size} 条 · 筛选 ${matchedCount} 条 · 全本 ${all.length} 条`
   }
 
+  // 按当前筛选和显示数量重绘导出范围列表。
   const render = () => {
     const list = document.getElementById('gb-scope-list')
     if (!list) return
@@ -116,6 +125,7 @@ export function openScopePicker(onDone) {
     updateCounter(matched.length)
   }
 
+  // 返回导出范围选择的上一步或关闭当前面板。
   const back = () => {
     onDone?.()
   }
@@ -129,6 +139,7 @@ export function openScopePicker(onDone) {
         text: '使用整本',
         class: 'modal-btn-ghost',
         keepOpen: true,
+        // 取消设置导出范围。
         handler: () => {
           resetExportScope()
           back()
@@ -138,6 +149,7 @@ export function openScopePicker(onDone) {
         text: '确定',
         class: 'modal-btn-primary',
         keepOpen: true,
+        // 确认当前勾选的导出范围。
         handler: () => {
           if (!selected.size) {
             setError('请至少勾选一条记录，或点「使用整本」。')

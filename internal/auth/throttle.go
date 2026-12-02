@@ -89,6 +89,7 @@ func (m *Manager) writeThrottle(data map[string]thrustRow) error {
 	return nil
 }
 
+// 锁定登录限流状态文件，保证并发更新一致。
 func (m *Manager) lockThrottleStorage() {
 	until := time.Now().Unix() + throttleStorageLock
 	if until > m.throttleFailureUntil {
@@ -96,6 +97,7 @@ func (m *Manager) lockThrottleStorage() {
 	}
 }
 
+// 读取当前来源的登录失败次数与锁定状态。
 func (m *Manager) throttleStatus(ip string) thrustRow {
 	now := time.Now().Unix()
 	if m.throttleFailureUntil > now {
@@ -108,6 +110,7 @@ func (m *Manager) throttleStatus(ip string) thrustRow {
 	return row
 }
 
+// 记录一次登录失败，并在达到阈值时触发锁定。
 func (m *Manager) throttleFail(ip, attempt string) thrustRow {
 	data := m.readThrottle()
 	row := data[ip]
@@ -156,6 +159,7 @@ func (m *Manager) throttleFail(ip, attempt string) thrustRow {
 	return row
 }
 
+// 根据登录尝试上下文生成不可逆的限流指纹。
 func (m *Manager) attemptFingerprint(attempt string) string {
 	if attempt == "" || len(m.throttleAttemptKey) == 0 {
 		return ""
@@ -165,6 +169,7 @@ func (m *Manager) attemptFingerprint(attempt string) string {
 	return hexString(mac.Sum(nil))
 }
 
+// 把二进制摘要编码为小写十六进制字符串。
 func hexString(raw []byte) string {
 	const digits = "0123456789abcdef"
 	out := make([]byte, len(raw)*2)
@@ -192,6 +197,7 @@ func (m *Manager) pruneThrottle(data map[string]thrustRow) {
 	}
 }
 
+// 登录成功后清除当前来源的失败与锁定状态。
 func (m *Manager) throttleClear(ip string) {
 	data := m.readThrottle()
 	if _, ok := data[ip]; ok {

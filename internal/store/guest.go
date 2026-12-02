@@ -25,10 +25,12 @@ type GuestEntry struct {
 
 type guestInbox map[string][]GuestEntry
 
+// 构造指定账簿宾客登记收件箱的受控路径。
 func (s *Store) guestInboxPath() string {
 	return filepath.Join(s.dir, "guest-inbox.json")
 }
 
+// 在持锁状态下读取宾客待确认队列，调用方负责持有数据锁。
 func (s *Store) readGuestInboxLocked() (guestInbox, error) {
 	data, err := os.ReadFile(s.guestInboxPath())
 	if err != nil {
@@ -136,6 +138,7 @@ func (s *Store) ClearGuestInbox(eventID string) error {
 	return writeJSONMode(s.guestInboxPath(), items, 0o600)
 }
 
+// 生成不可预测的宾客登记标识。
 func RandomGuestID() string {
 	buf := make([]byte, 12)
 	if _, err := rand.Read(buf); err != nil {

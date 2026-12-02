@@ -5,6 +5,7 @@ import { state as st } from '../store.js'
 
 let loadedBuild = ''
 
+// 读取当前前端构建信息。
 async function readBuild() {
   try {
     const res = await fetch('/build.json', { cache: 'no-store' })
@@ -16,6 +17,7 @@ async function readBuild() {
   }
 }
 
+// 启动版本更新轮询检查。
 export async function initVersionWatch() {
   // 启动信息探测已经会读取 build.json。等它落进全局状态，避免同一构建重复请求。
   for (let i = 0; i < 12 && !st.build; i += 1) {
@@ -24,6 +26,7 @@ export async function initVersionWatch() {
   loadedBuild = st.build || await readBuild()
   if (!loadedBuild) return
 
+  // 页面可见时重新读取记录构建号，发生变化就提示用户刷新。
   const check = async () => {
     if (document.visibilityState !== 'visible') return
     const next = await readBuild()

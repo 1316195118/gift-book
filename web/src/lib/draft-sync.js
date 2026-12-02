@@ -10,10 +10,12 @@ import { state as st } from '../store.js'
 let pushing = false
 let restoreTask = null
 
+// 读取或规范化当前家庭标识。
 function familyId() {
   return st.family?.id || ''
 }
 
+// 把待补传记录转换为服务端草稿格式。
 function draftOf(entry) {
   return {
     qid: entry.qid,
@@ -26,12 +28,14 @@ function draftOf(entry) {
 }
 
 // 入队时立即同步（失败不影响本机录入，网络恢复后会再同步一次）。
+// 将一条本地待同步草稿写入服务端。
 export function syncDraftToServer(entry) {
   if (!familyId() || !entry?.qid) return
   api.savePendingDrafts([draftOf(entry)]).catch(() => { /* 离线时留待下次同步 */ })
 }
 
 // 补传成功后删除服务端副本。
+// 从服务端删除一条已同步或放弃的草稿。
 export function removeDraftFromServer(qid) {
   if (!familyId() || !qid) return
   api.deletePendingDrafts([qid]).catch(() => { /* 下次会重试 */ })
@@ -39,6 +43,7 @@ export function removeDraftFromServer(qid) {
 
 // 启动时把服务端草稿与本地队列合并：按 qid 去重，服务端内容优先（它是权威副本）。
 // 返回恢复的条数。
+// 从服务端恢复本机刷新前尚未落库的草稿。
 export function restoreDraftsFromServer() {
   if (restoreTask) return restoreTask
   if (!familyId()) return Promise.resolve(0)
@@ -75,11 +80,13 @@ export function restoreDraftsFromServer() {
 }
 
 // 自动补传前先等恢复完成，避免「刚恢复的草稿」还没进队列就被判为空。
+// 等待启动阶段的服务端草稿恢复完成。
 export function waitDraftRestore() {
   return restoreTask || Promise.resolve(0)
 }
 
 // 网络恢复/下拉刷新时，把本地队列全量补同步到服务端（覆盖草稿端点的间歇失败）。
+// 把当前全部可同步草稿批量写入服务端。
 export async function syncAllDrafts() {
   if (!familyId() || pushing) return
   const list = readQueue()
@@ -96,6 +103,7 @@ export async function syncAllDrafts() {
 
 // 只在这里挂一次事件：入队/出队由 offline.js 广播，避免三处录入入口各自接线。
 let started = false
+// 监听草稿队列变化与网络恢复，并启动服务端草稿补偿同步。
 export function initDraftSync() {
   if (started) return
   started = true

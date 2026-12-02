@@ -15,6 +15,7 @@ const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, is
 const page = await ctx.newPage()
 
 const results = []
+// 记录一条测试断言结果，并输出可定位失败的用例名称。
 const check = (name, ok, extra = '') => {
   results.push({ name, ok })
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${extra ? '｜' + extra : ''}`)

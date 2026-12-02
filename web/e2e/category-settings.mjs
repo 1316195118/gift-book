@@ -18,11 +18,13 @@ if (!browserPath) throw new Error('找不到浏览器：请设置 E2E_BROWSER')
 
 const browser = await chromium.launch({ executablePath: browserPath, headless: true })
 const failures = []
+// 记录一条测试断言结果，并输出可定位失败的用例名称。
 const check = (label, ok, detail = '') => {
   console.log(`${ok ? '✓' : '✗'} ${label}${detail ? ` — ${detail}` : ''}`)
   if (!ok) failures.push(`${label}: ${detail}`)
 }
 
+// 关闭测试启动时的轻量提示，避免遮挡后续操作。
 async function dismissLightModals(page) {
   for (let index = 0; index < 3; index += 1) {
     const skip = page.getByText('暂不开启', { exact: true }).first()
@@ -37,6 +39,7 @@ async function dismissLightModals(page) {
   }
 }
 
+// 从首页打开家庭分类设置面板。
 async function openCategorySettings(page) {
   await page.locator('#home-settings-btn').click()
   await page.locator('[data-settings-act="categories"]').waitFor({ state: 'visible' })

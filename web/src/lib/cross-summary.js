@@ -11,6 +11,7 @@ import { openModal, alert as showAlert } from './modal.js'
 import { escapeHtml, formatCurrency } from './crypto.js'
 import { isHumanLedgerEvent } from './content.js'
 
+// 汇总跨账簿往来记录并展示。
 export async function openCrossSummary() {
   let events = []
   try {
@@ -88,6 +89,7 @@ export async function openCrossSummary() {
   renderSummary(rows, skipped, { scannedEvents, scannedGifts, totalEvents: withGifts.length })
 }
 
+// 渲染跨账簿汇总结果和跳过项说明。
 function renderSummary(rows, skipped, meta) {
   const head = `<div class="modal-notice modal-notice-warn" style="margin-bottom:10px"><strong>范围：</strong>已汇总 ${meta.scannedEvents} / ${meta.totalEvents} 本账簿、${meta.scannedGifts} 条记录。跨账簿只统计本会话可解密的账簿（无密码、同密码或已解锁）。</div>`
   const table = rows.length

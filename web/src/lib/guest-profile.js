@@ -2,10 +2,12 @@
 import { toCents } from './stats-core.js'
 import { returnRecordsOf, totalReturnedOf } from './return-gift.js'
 
+// 规范化宾客姓名，用于检索和去重。
 export function normalizeGuestName(value) {
   return String(value || '').normalize('NFKC').replace(/\s+/g, ' ').trim()
 }
 
+// 按规范姓名聚合礼金、回礼、关系、账簿和操作人，生成宾客档案列表。
 export function buildGuestProfiles(records = []) {
   const people = new Map()
   records.forEach((record) => {
@@ -89,6 +91,7 @@ export function buildGuestProfiles(records = []) {
   }).sort((a, b) => b.totalAmount - a.totalAmount || a.name.localeCompare(b.name, 'zh-CN'))
 }
 
+// 按姓名和往来信息筛选宾客档案。
 export function searchGuestProfiles(profiles = [], query = '') {
   const term = normalizeGuestName(query).toLocaleLowerCase('zh-CN')
   if (!term) return profiles

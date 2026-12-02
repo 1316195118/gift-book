@@ -9,6 +9,7 @@ const BASE = process.argv[2] || 'http://localhost:5173/'
 const OUT = process.argv[3] || '.shots/smoke'
 const CDP = Number(process.env.CDP_PORT || 9334)
 mkdirSync(OUT, { recursive: true })
+// 返回在指定毫秒后完成的 Promise，用于等待页面加载和渲染。
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const pg = await (await fetch(`http://127.0.0.1:${CDP}/json/new?about:blank`, { method: 'PUT' })).json()
@@ -26,8 +27,11 @@ ws.addEventListener('message', (e) => {
     errs.push(m.params.args.map((a) => a.value ?? a.description ?? '').join(' '))
   }
 })
+// 发送 CDP 命令，并按消息 ID 等待对应的响应。
 const send = (method, params = {}) => new Promise((res) => { const i = id++; pend.set(i, { res }); ws.send(JSON.stringify({ id: i, method, params })) })
+// 在页面内执行表达式并返回其值。
 const ev = async (x) => (await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true, userGesture: true }))?.result?.value
+// 截取完整页面并保存为输出目录下指定名称的 PNG。
 const shot = async (n) => {
   const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true })
   writeFileSync(join(OUT, n + '.png'), Buffer.from(data, 'base64'))
@@ -36,11 +40,13 @@ await send('Page.enable'); await send('Runtime.enable')
 
 let pass = 0
 let fail = 0
+// 记录一条测试断言结果，并输出可定位失败的用例名称。
 const check = (label, ok, detail = '') => {
   console.log(`  ${ok ? '✓' : '✗'} ${label}${detail ? '  ' + detail : ''}`)
   ok ? pass++ : fail++
 }
 
+// 重新加载站点并等待首页渲染，供每条冒烟场景重新开始。
 async function freshHome() {
   await send('Page.navigate', { url: BASE })
   await sleep(2500)

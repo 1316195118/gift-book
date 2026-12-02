@@ -8,6 +8,7 @@ const PROMPT_KEY = 'giftbook-backup-prompted'
 const DEFAULT_INTERVAL_HOURS = 24
 const DEFAULT_KEEP = 7
 
+// 在满足条件时提醒用户启用自动备份。
 export async function maybePromptAutoBackup() {
   try {
     if (localStorage.getItem(PROMPT_KEY)) return
@@ -34,6 +35,7 @@ export async function maybePromptAutoBackup() {
         {
           text: '开启自动备份',
           class: 'modal-btn-primary',
+          // 用户确认后启用默认周期的自动备份。
           handler: async () => {
             try {
               await api.autobackupSave({ enabled: true, intervalHours, keep })

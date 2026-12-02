@@ -39,6 +39,7 @@ describe('收款码保存状态', () => {
     const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
     Object.defineProperty(globalThis, 'localStorage', {
       configurable: true,
+      // 模拟浏览器存储读取并返回预设值。
       get() {
         throw new DOMException('storage disabled', 'SecurityError')
       },

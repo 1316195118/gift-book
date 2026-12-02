@@ -10,6 +10,7 @@ import (
 	"time"
 )
 
+// 创建临时数据存储，供测试隔离使用。
 func newStore(t *testing.T) *Store {
 	t.Helper()
 	s, err := Open(t.TempDir())
@@ -19,6 +20,7 @@ func newStore(t *testing.T) *Store {
 	return s
 }
 
+// 验证数据文件不存在时读取返回空集合而不是错误。
 func TestReadMissingReturnsEmpty(t *testing.T) {
 	s := newStore(t)
 	events, err := s.ReadEvents()
@@ -31,6 +33,7 @@ func TestReadMissingReturnsEmpty(t *testing.T) {
 	}
 }
 
+// 验证修改账簿集合后数据会原子写回磁盘。
 func TestWithEventsPersists(t *testing.T) {
 	s := newStore(t)
 	err := s.WithEvents(func(events map[string]Record) (bool, error) {
@@ -46,6 +49,7 @@ func TestWithEventsPersists(t *testing.T) {
 	}
 }
 
+// 验证账簿内容未变化时跳过磁盘写入，避免无意义落盘。
 func TestWithEventsNoChangeSkipsWrite(t *testing.T) {
 	s := newStore(t)
 	_ = s.WithEvents(func(events map[string]Record) (bool, error) {
@@ -61,6 +65,7 @@ func TestWithEventsNoChangeSkipsWrite(t *testing.T) {
 	}
 }
 
+// 验证损坏的持久化文件会报错，不会被当成空数据覆盖。
 func TestCorruptFileIsRejected(t *testing.T) {
 	s := newStore(t)
 	if err := os.WriteFile(filepath.Join(s.Dir(), "events.json"), []byte("{oops"), 0o644); err != nil {
@@ -80,6 +85,7 @@ func TestCorruptFileIsRejected(t *testing.T) {
 	}
 }
 
+// 验证事务同时更新账簿和礼金文件时，两份数据都成功写入。
 func TestTxWritesBothFiles(t *testing.T) {
 	s := newStore(t)
 	err := s.Tx("e1", true, func(events, gifts map[string]Record) (bool, bool, error) {
@@ -99,6 +105,7 @@ func TestTxWritesBothFiles(t *testing.T) {
 	}
 }
 
+// 验证只读事务在回调执行前释放读锁，允许回调内继续读写。
 func TestViewTxReleasesReadLockBeforeCallback(t *testing.T) {
 	s := newStore(t)
 	if err := s.Tx("e1", true, func(events, gifts map[string]Record) (bool, bool, error) {
@@ -143,6 +150,7 @@ func TestViewTxReleasesReadLockBeforeCallback(t *testing.T) {
 	}
 }
 
+// 验证多个并发只读事务可以同时执行。
 func TestViewTxConcurrentReaders(t *testing.T) {
 	s := newStore(t)
 	if err := s.Tx("e1", true, func(events, gifts map[string]Record) (bool, bool, error) {
@@ -186,6 +194,7 @@ func TestViewTxConcurrentReaders(t *testing.T) {
 	}
 }
 
+// 验证并发读取与写入不会产生半更新或互相覆盖的数据。
 func TestConcurrentViewTxAndWritesRemainConsistent(t *testing.T) {
 	s := newStore(t)
 	if err := s.Tx("e1", true, func(events, gifts map[string]Record) (bool, bool, error) {
@@ -257,6 +266,7 @@ func TestConcurrentViewTxAndWritesRemainConsistent(t *testing.T) {
 	}
 }
 
+// 验证删除账簿时同步归档礼金，且两步在同一事务中完成。
 func TestDeleteEventIsAtomicAndArchivesGifts(t *testing.T) {
 	s := newStore(t)
 	if err := s.Tx("e1", true, func(events, gifts map[string]Record) (bool, bool, error) {
@@ -296,6 +306,7 @@ func TestDeleteEventIsAtomicAndArchivesGifts(t *testing.T) {
 	}
 }
 
+// 验证事务回调报错后不修改任何持久化文件。
 func TestTxErrorWritesNothing(t *testing.T) {
 	s := newStore(t)
 	_ = s.Tx("e1", true, func(events, gifts map[string]Record) (bool, bool, error) {
@@ -315,6 +326,7 @@ func TestTxErrorWritesNothing(t *testing.T) {
 	}
 }
 
+// 验证移入回收站会保留可恢复的账簿与礼金副本。
 func TestTrashEventKeepsCopy(t *testing.T) {
 	s := newStore(t)
 	_ = s.WithEvents(func(events map[string]Record) (bool, error) {
@@ -341,6 +353,7 @@ func TestTrashEventKeepsCopy(t *testing.T) {
 	}
 }
 
+// 验证从回收站恢复账簿时不会覆盖当前已有的同账簿礼金。
 func TestRestoreTrashKeepsExistingGifts(t *testing.T) {
 	s := newStore(t)
 	event := Record{"id": "ev1", "name": "原账簿"}
@@ -378,6 +391,7 @@ func TestRestoreTrashKeepsExistingGifts(t *testing.T) {
 	}
 }
 
+// 验证整站备份后替换全部数据，可以恢复备份中的集合。
 func TestBackupAndReplaceAll(t *testing.T) {
 	s := newStore(t)
 	_ = s.WithEvents(func(events map[string]Record) (bool, error) {
@@ -408,6 +422,7 @@ func TestBackupAndReplaceAll(t *testing.T) {
 	}
 }
 
+// 验证礼金计数缓存命中准确，并能识别外部写入造成的文件变化。
 func TestCountGiftsManyCachesAndTracksExternalChanges(t *testing.T) {
 	s := newStore(t)
 	_ = s.WithGifts("e1", func(gifts map[string]Record) (bool, error) {
@@ -475,6 +490,7 @@ func TestCountGiftsManyCachesAndTracksExternalChanges(t *testing.T) {
 	}
 }
 
+// 验证包含路径字符的非法标识被存储层拒绝。
 func TestInvalidIDRejected(t *testing.T) {
 	for _, id := range []string{"", "../x", "a/b", "a b", string(make([]byte, 70))} {
 		if ValidID(id) {
@@ -488,6 +504,7 @@ func TestInvalidIDRejected(t *testing.T) {
 	}
 }
 
+// 验证 JSON 往返会保留当前版本未声明的未来字段。
 func TestJSONRoundTripPreservesUnknownFields(t *testing.T) {
 	s := newStore(t)
 	raw := `{"e1":{"id":"e1","custom":{"nested":[1,2]},"empty":{}}}`

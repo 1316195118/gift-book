@@ -212,6 +212,7 @@ func (s *Server) Handler() http.Handler {
 	return s.securityHeaders(s.sameOriginWrites(s.httpsRedirect(mux)))
 }
 
+// 拒绝跨站写请求，集中保护所有变更接口。
 func (s *Server) sameOriginWrites(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !s.sameOrigin(r) {
@@ -235,6 +236,7 @@ func (s *Server) middle(w http.ResponseWriter, r *http.Request) bool {
 	return true
 }
 
+// 校验站点访问保护后执行目标处理器。
 func (s *Server) protected(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !s.middle(w, r) {
@@ -257,6 +259,7 @@ func (s *Server) open(next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
+// 执行同源检查、读取路径 ID 并调用需要 ID 的公开处理器。
 func (s *Server) openID(next func(http.ResponseWriter, *http.Request, string)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !s.sameOrigin(r) {
@@ -272,6 +275,7 @@ func (s *Server) openID(next func(http.ResponseWriter, *http.Request, string)) h
 	}
 }
 
+// 解析礼金路径 ID 与 eventId 查询参数，再交给受保护的礼金处理器。
 func (s *Server) openGiftID(next func(http.ResponseWriter, *http.Request, string)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !s.sameOrigin(r) {
@@ -287,6 +291,7 @@ func (s *Server) openGiftID(next func(http.ResponseWriter, *http.Request, string
 	}
 }
 
+// 校验站点访问保护并解析受保护的路径 ID。
 func (s *Server) protectedID(next func(http.ResponseWriter, *http.Request, string)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !s.middle(w, r) {
@@ -301,6 +306,7 @@ func (s *Server) protectedID(next func(http.ResponseWriter, *http.Request, strin
 	}
 }
 
+// 校验站点访问保护并解析礼金 ID 与账簿参数。
 func (s *Server) protectedGiftID(next func(http.ResponseWriter, *http.Request, string)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !s.middle(w, r) {
@@ -315,6 +321,7 @@ func (s *Server) protectedGiftID(next func(http.ResponseWriter, *http.Request, s
 	}
 }
 
+// 返回无需认证的构建号与版本，供更新检查和探针使用。
 func (s *Server) handleBuild(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusOK, response{Success: true, Data: map[string]string{
@@ -376,13 +383,16 @@ func (s *Server) handleCapabilities(w http.ResponseWriter, r *http.Request) {
 	}})
 }
 
+// 组合当前构建号和版本信息。
 func (s *Server) buildLabel() string { return s.build }
 
+// 返回当前更新管理器实例，供状态、检查和执行接口复用。
 func (s *Server) updateManager() *update.Manager { return s.updater }
 
 // RestartChannel 返回一个在更新完成被触发时关闭的通道，供 main 做优雅退出。
 func (s *Server) RestartChannel() <-chan struct{} { return s.restartCh }
 
+// 在确保响应可返回后请求受控重启服务。
 func (s *Server) requestRestart() {
 	s.restartOnce.Do(func() { close(s.restartCh) })
 }
@@ -416,6 +426,7 @@ func (s *Server) securityHeaders(next http.Handler) http.Handler {
 	})
 }
 
+// 按部署配置把不安全的请求重定向到 HTTPS。
 func (s *Server) httpsRedirect(next http.Handler) http.Handler {
 	if !s.forceHTTPS {
 		return next
@@ -430,6 +441,7 @@ func (s *Server) httpsRedirect(next http.Handler) http.Handler {
 	})
 }
 
+// 判断 TCP 对端地址是否为 IPv4 或 IPv6 回环地址。
 func isLoopbackRequest(r *http.Request) bool {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
@@ -439,10 +451,12 @@ func isLoopbackRequest(r *http.Request) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
+// 结合可信代理配置判断当前请求是否通过 HTTPS 到达。
 func (s *Server) isHTTPS(r *http.Request) bool {
 	return s.auth != nil && s.auth.IsHTTPS(r)
 }
 
+// 解析当前请求可信的站点来源。
 func (s *Server) siteOrigin(r *http.Request) string {
 	if s.publicURL != "" {
 		return s.publicURL
@@ -465,11 +479,13 @@ func (s *Server) siteOrigin(r *http.Request) string {
 	return scheme + "://" + host
 }
 
+// 读取代理请求头中的第一个有效转发值。
 func firstForwardedValue(raw string) string {
 	value, _, _ := strings.Cut(strings.TrimSpace(raw), ",")
 	return strings.ToLower(strings.TrimSpace(value))
 }
 
+// 规范化公开站点地址并拒绝不安全协议。
 func normalizePublicURL(raw string) string {
 	value := strings.TrimSpace(raw)
 	if value == "" {
@@ -483,6 +499,7 @@ func normalizePublicURL(raw string) string {
 	return parsed.Scheme + "://" + parsed.Host
 }
 
+// 校验请求 Host 是否属于允许访问的站点。
 func validRequestHost(host string) bool {
 	if host == "" || strings.ContainsAny(host, "/\\?#@ \t\r\n") {
 		return false

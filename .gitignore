@@ -27,6 +27,8 @@
 *.log
 
 # ---- 本地调试产物 ----
+__pycache__/
+*.py[cod]
 /.shots*/
 /.edge-profile/
 # 无头浏览器的用户数据目录，动辄几百 MB，且含 Cookie
@@ -40,7 +42,6 @@
 # 清单与分发注意事项见 ocr/THIRD_PARTY.md。
 /ocr/models/
 /ocr/venv/
-/ocr/__pycache__/
 /ocr/*.onnx
 /ocr/*.tgz
 /ocr/*.whl

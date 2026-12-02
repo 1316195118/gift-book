@@ -12,6 +12,7 @@ import (
 
 // ---- GET /api/family/archives（站点管理员） ----
 
+// 仅向站点管理员列出可恢复的家庭归档。
 func (s *Server) handleListFamilyArchives(w http.ResponseWriter, r *http.Request) {
 	if !s.isSiteAdmin(r) {
 		fail(w, http.StatusForbidden, "只有站点管理员可以管理家庭归档")
@@ -27,6 +28,7 @@ func (s *Server) handleListFamilyArchives(w http.ResponseWriter, r *http.Request
 
 // ---- POST /api/family/archives/restore/{name}（站点管理员） ----
 
+// 校验管理员权限和归档名后恢复指定家庭。
 func (s *Server) handleRestoreFamilyArchive(w http.ResponseWriter, r *http.Request) {
 	if !s.isSiteAdmin(r) {
 		fail(w, http.StatusForbidden, "只有站点管理员可以恢复家庭归档")

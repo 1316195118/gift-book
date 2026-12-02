@@ -12,6 +12,7 @@ let info = null
 let visits = []
 let currentEvent = null
 
+// 返回当前账簿的来访登记公开链接。
 function visitLink() {
   if (!info?.url) return ''
   const target = new URL(info.url, window.location.origin)
@@ -21,6 +22,7 @@ function visitLink() {
   return base.href
 }
 
+// 把来访链接过期时间转换为提示文字。
 function expiryText() {
   if (!info?.expiresAt) return '长期有效，关闭来访签到时失效'
   const at = new Date(info.expiresAt)
@@ -31,12 +33,14 @@ function expiryText() {
   })}`
 }
 
+// 汇总来访登记人数、状态和有效期。
 function summary() {
   const households = visits.length
   const people = visits.reduce((sum, v) => sum + (Number(v.count) || 0), 0)
   return { households, people }
 }
 
+// 并行刷新来访登记开关状态与已登记名单。
 async function refresh(ev) {
   const [status, list] = await Promise.all([
     api.visitToggle(ev.id, true),
@@ -46,6 +50,7 @@ async function refresh(ev) {
   visits = Array.isArray(list.data) ? list.data : []
 }
 
+// 生成来访登记面板的完整 HTML。
 function bodyHtml() {
   const link = visitLink()
   const { households, people } = summary()
@@ -83,6 +88,7 @@ function bodyHtml() {
     </div>`
 }
 
+// 显示当前来访登记链接的二维码。
 async function showQr(ev) {
   try {
     const { default: QRCode } = await import('qrcode')
@@ -109,15 +115,18 @@ async function showQr(ev) {
   }
 }
 
+// 重新打开来访登记面板并刷新列表。
 async function reopen() {
   await refresh(currentEvent)
   closeModal()
   show(currentEvent)
 }
 
+// 打开来访签到面板并绑定关闭、复制和登记操作。
 function show(ev) {
   currentEvent = ev
   openModal('来访签到登记', { type: 'html', html: bodyHtml() }, [
+    // 关闭来访登记并停止接收新的公开登记。
     { text: '关闭签到', class: 'modal-btn-ghost', handler: async () => {
       try {
         const ok = await showConfirm('关闭来访签到', '关闭后链接立即失效，已登记的名单会保留。确定关闭吗？')
@@ -131,6 +140,7 @@ function show(ev) {
     } },
     {
       text: '重新生成二维码', class: 'modal-btn-ghost', keepOpen: true,
+    // 确认关闭当前公开来访登记。
       handler: async () => {
         try {
           await api.visitToggle(ev.id, true, { regenerate: true })
@@ -179,6 +189,7 @@ function show(ev) {
   })
 }
 
+// 打开来访登记开关和名单面板。
 export async function openVisitPanel(ev) {
   try {
     await refresh(ev)

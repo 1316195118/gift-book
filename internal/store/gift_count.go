@@ -133,6 +133,7 @@ func (s *Store) invalidateGiftCache() {
 	s.cacheMu.Unlock()
 }
 
+// 复制礼金记录切片，避免调用方修改共享数据。
 func cloneRecords(src map[string]Record) map[string]Record {
 	out := make(map[string]Record, len(src))
 	for k, v := range src {

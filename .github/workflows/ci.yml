@@ -27,15 +27,32 @@ jobs:
         working-directory: web
         run: npm ci
 
+      - name: Frontend maintenance gates
+        working-directory: web
+        run: |
+          npm run check:comments
+          npm run check:fonts
+          npm run license:report
+          npm run security:secrets
+
       # 先构建前端产物（embed 需要 webapp/dist 存在），再跑后端检查。
       - name: Build frontend + binary
         run: node scripts/build.mjs
+
+      # 只构建前端阶段，提前验证 Docker COPY、字体门禁、许可证书和 Vite 产物路径。
+      - name: Validate container frontend stages
+        run: |
+          docker build --target web -t giftbook-web:test -f Dockerfile .
+          docker build --target web -t giftbook-web-ocr:test -f Dockerfile.ocr .
 
       - name: Go vet
         run: go vet ./...
 
       - name: Go vulnerability scan
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+
+      - name: Source dependency vulnerability scan
+        run: go run github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.7.1 scan source -r .
 
       - name: Go test
         run: go test ./...

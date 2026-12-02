@@ -2,11 +2,13 @@
 import { state as st } from '../store.js'
 import { alert as showAlert } from './modal.js'
 
+// 判断账簿是否处于结簿只读状态。
 export function isArchived() {
   return st.currentEvent?.archived === true
 }
 
 // 所有写操作前先过这一关；返回 false 表示已给出提示、调用方应直接停止。
+// 检查当前账簿仍可写入，并在业务限制不满足时抛出明确错误。
 export function ensureWritable() {
   if (!isArchived()) return true
   showAlert('账簿已结簿', '这本账簿已结簿并设为只读。需要继续录入或修改，请先到「设置 → 结簿归档」解除结簿。')

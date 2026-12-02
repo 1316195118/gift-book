@@ -4,6 +4,7 @@ import { netState, computeHealth } from './network.js'
 
 let flushing = false
 
+// 在网络可用时依次补传离线队列。
 export async function flushQueueIfOnline() {
   if (flushing) return
   // 先把服务端草稿合并回本机队列：浏览器数据被清过时，服务器那份才是唯一线索。
@@ -30,6 +31,7 @@ export async function flushQueueIfOnline() {
   }
 }
 
+// 启动离线队列自动补传。
 export function startAutoFlush() {
   setInterval(() => {
     if (document.hidden) return
@@ -41,6 +43,7 @@ export function startAutoFlush() {
   })
 }
 
+// 读取当前账单待补传记录数量。
 export function pendingCount(eventId) {
   return eventId ? queueFor(eventId).length : readQueue().length
 }

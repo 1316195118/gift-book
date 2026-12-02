@@ -26,6 +26,7 @@ import (
 
 var registry = "https://ghcr.io"
 
+// 读取文件与仓库参数，获取 GHCR 令牌并上传 OCI 自更新包。
 func main() {
 	file := flag.String("file", "", "要推送的二进制文件")
 	tag := flag.String("tag", "", "OCI 标签，如 update-v2.4.33-amd64")
@@ -60,6 +61,7 @@ func main() {
 	fmt.Printf("已推送 %s (%d bytes)\n", *tag, len(data))
 }
 
+// 计算镜像层摘要，并用于 OCI 清单与上传校验。
 func digest(data []byte) string {
 	sum := sha256.Sum256(data)
 	return "sha256:" + hex.EncodeToString(sum[:])
@@ -101,6 +103,7 @@ func exchangeToken(client *http.Client, repo, pat string) (string, error) {
 	return out.Token, nil
 }
 
+// 上传镜像清单或数据块，并校验服务端响应。
 func put(client *http.Client, repo, path, contentType string, body []byte, tok string) error {
 	u := registry + "/v2/" + repo + path
 	req, err := http.NewRequest(http.MethodPut, u, bytes.NewReader(body))
@@ -175,6 +178,7 @@ func uploadBlob(client *http.Client, repo, contentType string, data []byte, tok 
 	return nil
 }
 
+// 上传二进制、空配置和 manifest，把指定标签写入 OCI Registry。
 func push(client *http.Client, repo, tag, tok string, binary []byte) error {
 	// 1. 上传二进制 blob
 	if err := uploadBlob(client, repo, "application/octet-stream", binary, tok); err != nil {

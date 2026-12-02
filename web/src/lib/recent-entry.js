@@ -13,6 +13,7 @@ export const recentEntry = reactive({
 const FLASH_MS = 6000
 let flashTimer = 0
 
+// 记录最近录入项，支持快速续录。
 export function markRecentEntry({ index, name, amount }) {
   recentEntry.index = Number.isInteger(index) && index >= 0 ? index : -1
   recentEntry.name = name || ''
@@ -26,6 +27,7 @@ export function markRecentEntry({ index, name, amount }) {
   }, FLASH_MS)
 }
 
+// 清除最近录入定位信息。
 export function clearRecentEntry() {
   clearTimeout(flashTimer)
   recentEntry.index = -1

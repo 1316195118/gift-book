@@ -7,6 +7,7 @@ import { escapeHtml } from './crypto.js'
 import { qrStorageKey } from './prefs.js'
 import { showQrImage } from './qr.js'
 
+// 读取当前账簿已保存的二维码数据。
 export function currentQr() {
   if (st.currentEvent?.qrcode) return st.currentEvent.qrcode
   try {
@@ -16,6 +17,7 @@ export function currentQr() {
   }
 }
 
+// 打开二维码设置与展示对话框。
 export function showQrDialog() {
   const ev = st.currentEvent
   const copy = copyOf(ev, st.homeCategory)
@@ -28,6 +30,7 @@ export function showQrDialog() {
     actions.push({
       text: '删除',
       class: 'border border-red-300 text-red-600 px-4 py-2 rounded',
+      // 下载或分享当前二维码。
       handler: () => saveQr(null),
     })
   }
@@ -35,6 +38,7 @@ export function showQrDialog() {
     text: '上传/更换',
     class: 'themed-button-primary px-4 py-2 rounded',
     keepOpen: true,
+    // 复制当前二维码链接。
     handler: () => uploadQr(),
   })
   openModal('收款码', { type: 'html', html }, actions)
@@ -48,6 +52,7 @@ export function showQrDialog() {
   })
 }
 
+// 读取用户上传的二维码图片并交给识别流程。
 function uploadQr() {
   const file = document.getElementById('qr-file')?.files?.[0]
   if (!file) return showAlert('提示', '请先选择一张图片。')
@@ -75,6 +80,7 @@ function uploadQr() {
   reader.readAsDataURL(file)
 }
 
+// 校验并保存账簿二维码图片。
 export async function saveQr(dataUrl) {
   const ev = st.currentEvent
   if (!ev) {
@@ -104,6 +110,7 @@ export async function saveQr(dataUrl) {
   showAlert('已保存', localCached ? action : `${action} 当前浏览器禁用本地存储，因此仅保存在服务器。`)
 }
 
+// 展示可拖动的二维码浮层。
 export function showQrFloat() {
   const qr = currentQr()
   if (!qr) return showQrDialog()

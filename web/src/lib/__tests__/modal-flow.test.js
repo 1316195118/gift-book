@@ -18,7 +18,9 @@ describe('弹窗动作关闭顺序', () => {
 
     await runModalAction({
       text: '确定',
+      // 模拟模态框关闭前钩子并返回是否放行。
       beforeClose: () => order.push(`read:${input.value}:${modal.open}`),
+      // 模拟模态框按钮处理函数并记录调用结果。
       handler: async () => order.push(`run:${modal.open}`),
     })
 
@@ -32,6 +34,7 @@ describe('弹窗动作关闭顺序', () => {
 
     await runModalAction({
       text: '确定',
+      // 模拟模态框关闭前钩子并返回是否放行。
       beforeClose: () => { throw new Error('DOM 已卸载') },
       handler,
     })
@@ -47,6 +50,7 @@ describe('弹窗动作关闭顺序', () => {
     await runModalAction({
       text: '同步',
       keepOpen: true,
+      // 模拟模态框按钮处理函数并记录调用结果。
       handler: () => { openWhenRunning = modal.open },
     })
 

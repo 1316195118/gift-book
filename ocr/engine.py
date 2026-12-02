@@ -9,6 +9,7 @@ MODEL_DIR = ROOT / "models"
 MANIFEST = MODEL_DIR / "manifest.json"
 
 
+# 生成只使用本地模型、单线程 CPU 的 RapidOCR 参数。
 def parameters():
     from rapidocr import ModelType, OCRVersion
     return {
@@ -28,6 +29,7 @@ def parameters():
     }
 
 
+# 构建期允许下载模型；运行期校验模型清单并彻底关闭 requests 网络出口。
 def make_engine(build=False):
     # Never let a missing model trigger RapidOCR's automatic network download.
     # Explicit paths + blocking download calls also protect an accidentally
@@ -44,6 +46,7 @@ def make_engine(build=False):
                 raise RuntimeError("OCR model integrity check failed")
             params[f"{task}.model_path"] = str(path)
         import requests
+        # 拦截任何意外的模型下载或远程请求，让缺失模型直接失败。
         def offline(*args, **kwargs):
             raise RuntimeError("Network disabled for local OCR")
         requests.sessions.Session.request = offline
@@ -51,6 +54,7 @@ def make_engine(build=False):
     return RapidOCR(params=params)
 
 
+# 构建阶段加载三类模型并写入文件名与 SHA256，供运行期做完整性校验。
 def prepare():
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     engine = make_engine(build=True)

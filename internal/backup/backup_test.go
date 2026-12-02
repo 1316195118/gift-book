@@ -11,6 +11,7 @@ import (
 	"giftbook/internal/store"
 )
 
+// 创建临时数据存储，供测试隔离使用。
 func newStore(t *testing.T) *store.Store {
 	t.Helper()
 	s, err := store.Open(t.TempDir())
@@ -32,6 +33,7 @@ func newStore(t *testing.T) *store.Store {
 	return s
 }
 
+// 验证整站备份包含账簿、礼金和配置等全部持久化数据。
 func TestBuildIncludesAllData(t *testing.T) {
 	s := newStore(t)
 	data, manifest, err := Build(s, "test-build", true, []byte(`{"enabled":true}`))
@@ -56,6 +58,7 @@ func TestBuildIncludesAllData(t *testing.T) {
 	}
 }
 
+// 验证不存在认证状态文件时仍可生成可用备份。
 func TestBuildWithoutAuthState(t *testing.T) {
 	s := newStore(t)
 	data, _, err := Build(s, "b", false, nil)
@@ -70,6 +73,7 @@ func TestBuildWithoutAuthState(t *testing.T) {
 	}
 }
 
+// 验证备份列表按时间识别文件，并按保留数量删除最旧备份。
 func TestListAndPrune(t *testing.T) {
 	s := newStore(t)
 	dir := s.Dir()
@@ -99,6 +103,7 @@ func TestListAndPrune(t *testing.T) {
 	}
 }
 
+// 验证保留数量为零时清理所有自动备份文件。
 func TestPruneKeepsNothingWhenZero(t *testing.T) {
 	s := newStore(t)
 	dir := s.Dir()
@@ -109,6 +114,7 @@ func TestPruneKeepsNothingWhenZero(t *testing.T) {
 	}
 }
 
+// 验证备份清单是结构完整且可解析的 JSON。
 func TestManifestIsValidJSON(t *testing.T) {
 	s := newStore(t)
 	data, _, _ := Build(s, "b", false, nil)
@@ -172,13 +178,21 @@ func TestWriteStreamsSameEntries(t *testing.T) {
 	}
 }
 
+// 封装 path/filepath.Join，跨平台拼接备份测试路径。
 func filepathJoin(parts ...string) string { return filepath.Join(parts...) }
-func filepathDir(path string) string      { return filepath.Dir(path) }
-func mkdirAll(path string) error          { return os.MkdirAll(path, 0o775) }
+
+// 封装 path/filepath.Dir，跨平台取得备份测试目录。
+func filepathDir(path string) string { return filepath.Dir(path) }
+
+// 按测试固定权限递归创建备份目录。
+func mkdirAll(path string) error { return os.MkdirAll(path, 0o775) }
+
+// 按测试固定权限写入备份文件。
 func writeFile(path string, data []byte) error {
 	return os.WriteFile(path, data, 0o600)
 }
 
+// 验证整站备份包含宾客登记收件箱及其附件数据。
 func TestBackupIncludesGuestInbox(t *testing.T) {
 	dir := t.TempDir()
 	st, err := store.Open(dir)

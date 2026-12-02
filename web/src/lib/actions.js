@@ -13,12 +13,15 @@ import { playTheme } from './sound.js'
 
 export { showTemplates, showSetup, showHome }
 
+// 返回当前构建号和发布版本的可读标签。
 export const versionLabel = () => st.version || '--'
 
+// 切换大字号并立即更新根页面样式。
 export function toggleLargeText() {
   applyLargeText(!st.largeText)
 }
 
+// 切换家庭分类，并在有未保存内容时先确认。
 export function switchCategory(next) {
   if (next === st.homeCategory) return
   if (!st.enabledCategories?.includes(next)) return
@@ -37,6 +40,7 @@ export function switchCategory(next) {
   )
 }
 
+// 打开快捷键与操作帮助弹窗。
 export function showHelpDialog() {
   const copy = copyOf(null, st.homeCategory)
   openModal(
@@ -66,6 +70,7 @@ export function showHelpDialog() {
   )
 }
 
+// 打开版本更新日志。
 export function showChangelog() {
   // 旧页面在新版本部署后 import 旧 chunk 会 404；safeImport 会提示刷新而不是静默失败。
   safeImport(() => import('./changelog.js'), '更新说明').then((mod) => {
@@ -77,6 +82,7 @@ export function showChangelog() {
 }
 
 // 首页版权行：展示许可要点；完整许可见仓库根目录 LICENSE。
+// 打开 MIT 许可证和第三方组件说明。
 export function showLicense() {
   openModal(
     '开源许可与版权',
@@ -93,6 +99,7 @@ export function showLicense() {
   )
 }
 
+// 打开管理员访问控制设置。
 export async function showAccessModal() {
   const mod = await safeImport(() => import('../components/dialogs.js'), '访问保护面板')
   if (!mod) return
@@ -101,6 +108,7 @@ export async function showAccessModal() {
   openModal('管理员密码', { type: 'component', component: AccessPanel, props: { enabled: st.authEnabled } }, [])
 }
 
+// 打开自动备份管理面板。
 export async function showAutoBackupModal() {
   const mod = await safeImport(() => import('../components/dialogs.js'), '自动备份面板')
   if (!mod) return
@@ -108,6 +116,7 @@ export async function showAutoBackupModal() {
   openModal('自动备份', { type: 'component', component: AutoBackupPanel }, [])
 }
 
+// 退出管理员或家庭会话并清理本机当前状态。
 export async function logout() {
   try {
     await api.logout()
@@ -124,6 +133,7 @@ export async function logout() {
   endSession()
   location.reload()
 }
+// 打开网络与补传队列详情。
 export async function showNetworkDetails() {
   const mod = await safeImport(() => import('../components/dialogs.js'), '网络状态面板')
   if (!mod) return
@@ -135,6 +145,7 @@ export async function showNetworkDetails() {
 let openEventGeneration = 0
 
 // 打开一本账簿：无密码直接进入，有密码弹解锁窗。
+// 加载指定账簿及其礼金并进入主屏。
 export async function openEvent(eventOrId) {
   const id = typeof eventOrId === 'string' ? eventOrId : eventOrId?.id
   if (!id) return
@@ -167,7 +178,9 @@ export async function openEvent(eventOrId) {
     {
       type: 'unlock',
       eventName: event.name,
+      // 校验离线缓存的账簿密码摘要是否匹配输入。
       verifier: (password) => verifyLedgerPassword(event.id, password),
+      // 离线校验成功后恢复当前账簿并进入主屏。
       onSuccess: (password) => {
         if (generation !== openEventGeneration) return
         st.currentEvent = event
@@ -182,6 +195,7 @@ export async function openEvent(eventOrId) {
 }
 
 /** 向服务端校验管理密码（含错误次数限制）；返回 { ok, message }。 */
+// 在线或离线校验账簿密码并返回是否可用。
 export async function verifyLedgerPassword(eventId, password) {
   try {
     await api.verifyEvent(eventId, ledgerKeyOf(password))
@@ -199,9 +213,11 @@ export async function verifyLedgerPassword(eventId, password) {
   }
 }
 
+// 读取指定账簿保存在内存中的解密密钥。
 export const ledgerKeyOf = (password) =>
   !password || password === NO_PASSWORD_KEY ? NO_PASSWORD_HASH : hashPassword(password)
 
+// 使用本机缓存的校验值验证离线输入的账簿密码。
 function offlineVerify(eventId, password) {
   const entry = readCache().ledgers?.[eventId]
   const params = readCache().events?.[eventId]?.kdf || st.currentEvent?.kdf

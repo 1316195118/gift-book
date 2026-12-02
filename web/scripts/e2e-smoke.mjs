@@ -6,6 +6,7 @@ const BASE = process.env.E2E_BASE || 'http://127.0.0.1:18299'
 const results = []
 const pageErrors = []
 
+// 记录一条测试断言结果，并输出可定位失败的用例名称。
 function check(name, ok, detail = '') {
   results.push({ name, ok, detail })
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`)

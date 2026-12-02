@@ -3,6 +3,7 @@ import { duplicateGroups } from '../stats.js'
 
 // duplicateGroups 是统计面板「同名核对」的数据来源：纯函数，不碰 DOM。
 // 这里只测聚合规则，界面部分交给 e2e。
+// 构造满足测试约束的礼金记录。
 const gift = (name, amount, remarks = '', extra = {}) => ({
   data: { name, amount, remarks, type: '现金', ...extra },
 })

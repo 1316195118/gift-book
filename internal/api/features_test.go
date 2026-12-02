@@ -10,6 +10,7 @@ import (
 	"giftbook/internal/auth"
 )
 
+// 验证可信代理确认原始请求为 HTTPS 时，家庭 Cookie 带 Secure 属性。
 func TestFamilyCookieSecureBehindTrustedHTTPSProxy(t *testing.T) {
 	authMgr, err := auth.NewWithOptions(t.TempDir(), auth.Options{TrustProxy: true})
 	if err != nil {
@@ -279,6 +280,7 @@ func TestFamilyIsolation(t *testing.T) {
 	}
 }
 
+// 验证站点管理员在只有一个家庭时可不提交访问码直接进入。
 func TestAdminCanEnterSingleFamilyWithoutSubmittingAccessCode(t *testing.T) {
 	env := newEnv(t)
 	adminCookie := env.enableAdminPassword(t, "adminpass123")
@@ -318,6 +320,7 @@ func TestFamilyGateAndDefaultFallback(t *testing.T) {
 	}
 }
 
+// 登录指定家庭并返回可复用的测试会话 Cookie。
 func (e *testEnv) loginFamily(t *testing.T, code, familyID string) string {
 	t.Helper()
 	body := map[string]any{"accessCode": code}
@@ -477,6 +480,7 @@ func TestAdminPasswordDoesNotBlockFamilyAccess(t *testing.T) {
 	}
 }
 
+// 验证输入一次错误后立即使用正确家庭码，会清除这次限流记录。
 func TestFamilyCorrectCodeClearsSingleMistake(t *testing.T) {
 	env := newEnv(t)
 	adminCookie := env.enableAdminPassword(t, "adminpass123")
@@ -529,6 +533,7 @@ func TestMultiFamilyRequiresAdminPassword(t *testing.T) {
 	}
 }
 
+// 为测试环境启用管理员密码并返回新会话 Cookie。
 func (e *testEnv) enableAdminPassword(t *testing.T, password string) string {
 	t.Helper()
 	res, payload := e.do(t, "PUT", "/api/auth", map[string]any{"enabled": true, "password": password}, nil)

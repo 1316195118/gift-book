@@ -67,6 +67,7 @@ func normalizePageRules(value any) []map[string]int {
 	return kept
 }
 
+// 从任意 JSON 值中安全读取有限数值。
 func numberValue(value any) float64 {
 	switch v := value.(type) {
 	case float64:
@@ -100,6 +101,7 @@ func familyEvents(events map[string]store.Record, familyID string) map[string]st
 	return mine
 }
 
+// 只返回当前家庭的账簿摘要，并补齐缺失的展示编号。
 func (s *Server) handleListEvents(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {
@@ -198,6 +200,7 @@ func (s *Server) backfillDisplayIDs(events map[string]store.Record) bool {
 	return changed
 }
 
+// 判断字符串非空且全部由 ASCII 数字组成。
 func isDigits(text string) bool {
 	for _, r := range text {
 		if r < '0' || r > '9' {
@@ -207,6 +210,7 @@ func isDigits(text string) bool {
 	return text != ""
 }
 
+// 把账簿展示编号补齐为三位。
 func pad3(n int) string {
 	text := strconv.Itoa(n)
 	for len(text) < 3 {
@@ -217,6 +221,7 @@ func pad3(n int) string {
 
 // ---- GET /api/events/{id} ----
 
+// 返回当前家庭内指定账簿的完整公开字段。
 func (s *Server) handleGetEvent(w http.ResponseWriter, r *http.Request, id string) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {
@@ -237,6 +242,7 @@ func (s *Server) handleGetEvent(w http.ResponseWriter, r *http.Request, id strin
 
 // ---- POST /api/events ----
 
+// 为当前家庭创建账簿，并校验名称、日期和分页规则。
 func (s *Server) handleCreateEvent(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {
@@ -325,6 +331,7 @@ func (s *Server) handleCreateEvent(w http.ResponseWriter, r *http.Request) {
 
 // ---- PUT /api/events/{id} ----
 
+// 保存账簿设置，并确保家庭归属与访问保护状态不被越权修改。
 func (s *Server) handleUpdateEvent(w http.ResponseWriter, r *http.Request, id string) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {
@@ -467,6 +474,7 @@ func (s *Server) handleMoveEvent(w http.ResponseWriter, r *http.Request, id stri
 
 // ---- DELETE /api/events/{id} ----
 
+// 将账簿及其礼金移入回收站，而不是直接物理删除。
 func (s *Server) handleDeleteEvent(w http.ResponseWriter, r *http.Request, id string) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {
@@ -508,6 +516,7 @@ func (s *Server) handleDeleteEvent(w http.ResponseWriter, r *http.Request, id st
 
 // ---- POST /api/events/{id}/verify ----
 
+// 校验账簿密钥能否解锁当前账簿，用于前端解锁和会话恢复。
 func (s *Server) handleVerifyEvent(w http.ResponseWriter, r *http.Request, id string) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {
@@ -536,6 +545,7 @@ type inputError struct {
 	message string
 }
 
+// 返回可供调用方识别的业务错误文本。
 func (e inputError) Error() string { return e.message }
 
 // preflightLedgerAccess 在进入写事务前完成账簿存在性、家庭归属和密码校验。
@@ -558,6 +568,7 @@ func (s *Server) preflightLedgerAccess(w http.ResponseWriter, r *http.Request, e
 	return event, true
 }
 
+// 校验请求凭据仍对应当前账簿和会话版本。
 func ledgerRequestStillMatches(r *http.Request, event map[string]any) bool {
 	key := r.Header.Get("X-Ledger-Key")
 	if !ledger.ValidKey(key) {

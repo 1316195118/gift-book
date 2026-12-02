@@ -39,6 +39,7 @@ const timers = new Map()
 const left = new Map()
 const since = new Map()
 
+// 关闭提示后执行其中的撤销或快捷动作。
 function runAction(item) {
   const { action } = item
   dismiss(item.id)
@@ -51,6 +52,7 @@ function runAction(item) {
   }
 }
 
+// 清除指定提示的计时器、剩余时间和队列条目。
 function dismiss(id) {
   const timer = timers.get(id)
   if (timer) clearTimeout(timer)
@@ -58,12 +60,14 @@ function dismiss(id) {
   items.value = items.value.filter((it) => it.id !== id)
 }
 
+// 为提示启动自动关闭计时器。
 function arm(item) {
   left.set(item.id, item.duration)
   since.set(item.id, Date.now())
   timers.set(item.id, setTimeout(() => dismiss(item.id), item.duration))
 }
 
+// 指针悬停时暂停提示计时并保存剩余时间。
 function pause(item) {
   const timer = timers.get(item.id)
   if (!timer) return
@@ -73,6 +77,7 @@ function pause(item) {
   item.paused = true
 }
 
+// 指针离开后按剩余时间恢复提示计时。
 function resume(item) {
   if (!item.paused) return
   item.paused = false
@@ -80,6 +85,7 @@ function resume(item) {
   timers.set(item.id, setTimeout(() => dismiss(item.id), left.get(item.id)))
 }
 
+// 接收提示推送和手动关闭事件，并最多保留三条。
 function onEvent(ev) {
   if (ev.type === 'dismiss') return dismiss(ev.id)
   if (ev.type !== 'push') return

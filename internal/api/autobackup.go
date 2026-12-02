@@ -22,6 +22,7 @@ type autoBackupConfig struct {
 	FamilyKeep    int  `json:"familyKeep"`    // 每个家庭保留最近 N 份
 }
 
+// 构造自动备份目录的受控路径。
 func (s *Server) autoBackupPath() string {
 	dir := s.configDir
 	if dir == "" {
@@ -51,6 +52,7 @@ func (s *Server) familyBackupsDir() string {
 	return filepath.Join(s.backupsRoot(), "family-backups")
 }
 
+// 读取自动备份配置，缺失或损坏时返回安全默认值。
 func (s *Server) loadAutoBackup() autoBackupConfig {
 	cfg := autoBackupConfig{Enabled: false, IntervalH: 24, Keep: 14, FamilyEnabled: true, FamilyKeep: 7}
 	raw, err := os.ReadFile(s.autoBackupPath())
@@ -76,6 +78,7 @@ func (s *Server) loadAutoBackup() autoBackupConfig {
 	return cfg
 }
 
+// 校验配置范围后原子保存自动备份设置。
 func (s *Server) saveAutoBackup(cfg autoBackupConfig) error {
 	payload, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {
@@ -205,6 +208,7 @@ func (s *Server) sleepOrStop(d time.Duration) bool {
 	}
 }
 
+// 记录最近一次自动备份失败的原因。
 func (s *Server) setLastBackupErr(msg string) {
 	s.lastBackupMu.Lock()
 	s.lastBackupErr = msg
@@ -255,6 +259,7 @@ func dirSize(path string) int64 {
 	return total
 }
 
+// 读取最近一次成功备份时间。
 func (s *Server) lastBackupTime() time.Time {
 	s.lastBackupMu.Lock()
 	at := s.lastBackupAt
@@ -272,6 +277,7 @@ func (s *Server) lastBackupTime() time.Time {
 
 // ---- 接口 ----
 
+// 返回整站自动备份配置及最近一次运行状态。
 func (s *Server) handleAutoBackupGet(w http.ResponseWriter, r *http.Request) {
 	if !s.requireGlobalBackup(w, r) {
 		return
@@ -324,6 +330,7 @@ func (s *Server) handleAutoBackupGet(w http.ResponseWriter, r *http.Request) {
 	}})
 }
 
+// 校验并保存整站自动备份设置，同时重启后台定时任务。
 func (s *Server) handleAutoBackupSave(w http.ResponseWriter, r *http.Request) {
 	if !s.requireGlobalBackup(w, r) {
 		return
@@ -377,6 +384,7 @@ func (s *Server) handleAutoBackupSave(w http.ResponseWriter, r *http.Request) {
 	}})
 }
 
+// 立即执行一次整站自动备份并返回生成的备份名。
 func (s *Server) handleAutoBackupRun(w http.ResponseWriter, r *http.Request) {
 	if !s.requireGlobalBackup(w, r) {
 		return
@@ -388,6 +396,7 @@ func (s *Server) handleAutoBackupRun(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, response{Success: true})
 }
 
+// 校验备份文件名后下载指定整站自动备份。
 func (s *Server) handleAutoBackupDownload(w http.ResponseWriter, r *http.Request) {
 	if !s.requireGlobalBackup(w, r) {
 		return
@@ -515,6 +524,7 @@ func (s *Server) runFamilyAutoBackups(keep int) error {
 	return firstErr
 }
 
+// 为单个家庭生成自动备份并按保留策略清理旧文件。
 func (s *Server) writeFamilyAutoBackup(family familyInfo, keep int) error {
 	dir := filepath.Join(s.familyBackupsDir(), family.ID)
 	if err := os.MkdirAll(dir, 0o775); err != nil {

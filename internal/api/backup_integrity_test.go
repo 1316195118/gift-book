@@ -8,6 +8,7 @@ import (
 	"testing"
 )
 
+// 构造包含指定文件的测试备份 ZIP。
 func buildBackupZip(t *testing.T, files [][2][]byte) []byte {
 	t.Helper()
 	var buf bytes.Buffer
@@ -27,6 +28,7 @@ func buildBackupZip(t *testing.T, files [][2][]byte) []byte {
 	return buf.Bytes()
 }
 
+// 生成带事件数、礼金数和校验值的备份清单 JSON。
 func manifestJSON(t *testing.T, events, gifts int, checksums map[string]string) []byte {
 	t.Helper()
 	m := map[string]any{"format": backupFormat, "version": backupVersion, "events": events, "gifts": gifts}
@@ -40,6 +42,7 @@ func manifestJSON(t *testing.T, events, gifts int, checksums map[string]string) 
 	return payload
 }
 
+// 生成备份完整性测试所需的账簿与礼金 JSON。
 func sampleBackupData(t *testing.T) (events, gifts []byte) {
 	t.Helper()
 	raw := append([]byte("GBv2"), bytes.Repeat([]byte{1}, 16)...)
@@ -50,6 +53,7 @@ func sampleBackupData(t *testing.T) (events, gifts []byte) {
 	return
 }
 
+// 验证内容与校验值一致的备份包可以正常解析。
 func TestParseBackupAcceptsIntactPackage(t *testing.T) {
 	events, gifts := sampleBackupData(t)
 	sums := map[string]string{
@@ -66,6 +70,7 @@ func TestParseBackupAcceptsIntactPackage(t *testing.T) {
 	}
 }
 
+// 验证备份条目内容被篡改后，校验值不匹配并拒绝解析。
 func TestParseBackupRejectsTamperedContent(t *testing.T) {
 	events, gifts := sampleBackupData(t)
 	sums := map[string]string{
@@ -83,6 +88,7 @@ func TestParseBackupRejectsTamperedContent(t *testing.T) {
 	}
 }
 
+// 验证缺少必要条目的备份包被拒绝，不会按部分数据恢复。
 func TestParseBackupRejectsIncompletePackage(t *testing.T) {
 	events, _ := sampleBackupData(t)
 	// manifest 声明 1 本 1 条，但包内缺少礼金文件（模拟截断/丢文件）。
@@ -95,6 +101,7 @@ func TestParseBackupRejectsIncompletePackage(t *testing.T) {
 	}
 }
 
+// 验证不含校验清单的旧版备份仍可解析，以保持升级兼容。
 func TestParseBackupAcceptsLegacyWithoutChecksums(t *testing.T) {
 	events, gifts := sampleBackupData(t)
 	data := buildBackupZip(t, [][2][]byte{

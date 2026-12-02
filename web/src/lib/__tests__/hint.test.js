@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { initHints } from '../hint.js'
 
+// 创建帮助提示气泡测试节点。
 const bubble = () => document.getElementById('gb-hint-bubble')
 
 describe('问号提示', () => {

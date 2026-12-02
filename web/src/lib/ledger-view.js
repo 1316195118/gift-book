@@ -20,6 +20,7 @@ export { RELATION_OPTIONS, RELATION_FALLBACK } from './content.js'
 // 录入表单状态放在模块级 reactive 里，切换页面后仍保留半填内容。
 export const entry = reactive({ name: '', amount: '', type: '现金', remarks: '', relation: '' })
 
+// 清空录入表单并恢复默认收款方式。
 export function resetEntry() {
   entry.name = ''
   entry.amount = ''
@@ -31,18 +32,21 @@ export function resetEntry() {
 export const PAYMENT_OPTIONS = PAYMENT_TYPES
 export { ITEMS_PER_PAGE }
 
+// 返回指定页对应的礼金切片。
 export function pageItems(gifts = st.gifts, page = st.currentPage) {
   const offset = pageOffsetFor(page, gifts.length)
   const size = pageSizeAt(page)
   return gifts.slice(offset, offset + size)
 }
 
+// 根据礼金总数和每页行数计算总页数。
 export function totalPages(gifts = st.gifts) {
   return totalPagesFor(gifts.length)
 }
 
 // computeStats 统一由 stats-core.js 提供（主界面与统计弹窗共用同一口径）。
 
+// 把金额输入转换为中文大写预览，非法输入返回空文本。
 export function amountPreview(value) {
   const text = String(value ?? '').trim()
   const amount = Number(text)
@@ -50,6 +54,7 @@ export function amountPreview(value) {
   return !text || !Number.isFinite(amount) ? '输入金额后显示大写' : `大写：${amountToChinese(amount)}`
 }
 
+// 判断礼金记录的录入时间是否晚于账簿结束时间。
 export function isLateGift(gift) {
   const data = gift?.data
   if (!data) return false
@@ -65,10 +70,12 @@ export function isLateGift(gift) {
 }
 
 // 刚录入的那一格加一次高亮，让「记进去了」在礼簿上看得见。
+// 为最近录入的礼金行返回高亮样式类。
 function newCls(index) {
   return recentEntry.index >= 0 && recentEntry.index === index ? ' is-new' : ''
 }
 
+// 渲染礼簿中的姓名单元格及空白占位状态。
 function nameCell(gift, index) {
   if (!gift?.data) return `<div class="book-cell name-cell is-empty" data-gift-index="${index}"></div>`
   const data = gift.data
@@ -95,6 +102,7 @@ function nameCell(gift, index) {
   return `<div class="book-cell name-cell${newCls(index)}" data-gift-index="${index}" title="${escapeHtml(tip)}">${late}<div class="name${String(data.name).length > 4 ? ' scale' : ''}" data-len="${len}" style="--name-chars:${shown.length + (chars.length > shown.length ? 1 : 0)}">${nameHtml}</div>${marks}</div>`
 }
 
+// 渲染礼簿中的金额单元格及回礼状态。
 function amountCell(gift, index) {
   if (!gift?.data) return `<div class="book-cell amount-cell is-empty" data-gift-index="${index}"></div>`
   if (gift.data.kind === 'blank') {
@@ -108,6 +116,7 @@ function amountCell(gift, index) {
   return `<div class="book-cell amount-cell${newCls(index)}" data-gift-index="${index}"><div class="amount-chinese${cnClass}" style="--amount-chars:${chinese.length}">${chinese}</div><div class="amount-numeric${numClass}">${numeric}</div></div>`
 }
 
+// 生成当前页礼簿的表格行和封面信息 HTML。
 export function bookMarkup(currentItems = null) {
   const copy = copyOf(st.currentEvent, st.homeCategory)
   // 整本簿子还没有任何记录时，不铺满一屏空网格——只留一行提示，等第一笔录入。

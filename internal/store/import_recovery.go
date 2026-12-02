@@ -22,6 +22,7 @@ type importMove struct {
 	To   string `json:"to"`   // 原文件路径
 }
 
+// 构造中断导入恢复记录的固定路径。
 func (s *Store) pendingImportPath() string {
 	return filepath.Join(s.dir, ".import-pending.json")
 }
@@ -35,6 +36,7 @@ func (s *Store) writePendingImport(p pendingImport) error {
 	return writeRawFile(s.pendingImportPath(), raw)
 }
 
+// 清除已完成的导入恢复标记，避免下次启动重复处理。
 func (s *Store) clearPendingImport() {
 	_ = os.Remove(s.pendingImportPath())
 }

@@ -15,6 +15,7 @@ import (
 	"giftbook/internal/oci"
 )
 
+// 启动返回固定标签和镜像层的模拟 OCI Registry。
 func registryForTest(t *testing.T, tags []string, blob []byte) *httptest.Server {
 	t.Helper()
 	sum := sha256.Sum256(blob)
@@ -38,6 +39,7 @@ func registryForTest(t *testing.T, tags []string, blob []byte) *httptest.Server 
 	}))
 }
 
+// 验证版本检查从多个可用版本中选择最高的新版本。
 func TestCheckPicksHighestNewerVersion(t *testing.T) {
 	tags := []string{
 		"update-v2.4.32-amd64", // 当前版本，不算
@@ -60,6 +62,7 @@ func TestCheckPicksHighestNewerVersion(t *testing.T) {
 	}
 }
 
+// 验证没有更高版本时不报告更新。
 func TestCheckNoUpdate(t *testing.T) {
 	srv := registryForTest(t, []string{"update-v2.4.32-amd64"}, []byte("binary"))
 	defer srv.Close()
@@ -74,6 +77,7 @@ func TestCheckNoUpdate(t *testing.T) {
 	}
 }
 
+// 验证更新包会安全写入并替换目标可执行文件。
 func TestApplyWritesExecutableBinary(t *testing.T) {
 	blob := []byte("#!/bin/sh\necho new binary\n")
 	tags := []string{"update-v2.4.33-amd64"}
@@ -109,6 +113,7 @@ func TestApplyWritesExecutableBinary(t *testing.T) {
 	}
 }
 
+// 验证更新下载过程按已接收字节持续上报进度。
 func TestApplyReportsDownloadProgress(t *testing.T) {
 	blob := []byte(strings.Repeat("x", 600<<10))
 	srv := registryForTest(t, []string{"update-v2.4.33-amd64"}, blob)
@@ -143,6 +148,7 @@ func TestApplyReportsDownloadProgress(t *testing.T) {
 	}
 }
 
+// 验证架构不匹配的更新包被拒绝，不会替换当前程序。
 func TestApplyRejectsWrongArchTag(t *testing.T) {
 	m := New(t.TempDir(), "2.4.32")
 	avail := &Available{Version: "v2.4.33", Tag: "update-v2.4.33-arm64"}
@@ -151,6 +157,7 @@ func TestApplyRejectsWrongArchTag(t *testing.T) {
 	}
 }
 
+// 验证语义化版本比较正确处理主次修订号和预发布后缀。
 func TestVersionCompare(t *testing.T) {
 	newer := Version{Major: 2, Minor: 4, Patch: 10}
 	older := Version{Major: 2, Minor: 4, Patch: 9}

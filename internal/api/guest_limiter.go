@@ -28,6 +28,7 @@ type guestRateLimiter struct {
 	lastSweep time.Time
 }
 
+// 创建宾客公开接口的来源限流器。
 func newGuestRateLimiter() *guestRateLimiter {
 	return &guestRateLimiter{
 		hits:      make(map[string][]time.Time),
@@ -76,6 +77,7 @@ func (l *guestRateLimiter) sweep(cutoff time.Time) {
 	}
 }
 
+// 生成宾客登记维度的限流键。
 func (s *Server) guestRateKey(r *http.Request, kind string) string {
 	clientIP := s.guestClientIP(r)
 	token := ""
@@ -86,10 +88,12 @@ func (s *Server) guestRateKey(r *http.Request, kind string) string {
 	return kind + ":" + clientIP + ":" + hex.EncodeToString(sum[:12])
 }
 
+// 生成宾客来源 IP 维度的限流键。
 func (s *Server) guestIPRateKey(r *http.Request, kind string) string {
 	return kind + ":" + s.guestClientIP(r)
 }
 
+// 从可信代理头或连接地址解析宾客来源 IP。
 func (s *Server) guestClientIP(r *http.Request) string {
 	if r == nil {
 		return ""
@@ -100,6 +104,7 @@ func (s *Server) guestClientIP(r *http.Request) string {
 	return r.RemoteAddr
 }
 
+// 返回 429 响应并附带客户端可等待的重试秒数。
 func writeGuestRateLimit(w http.ResponseWriter, retry time.Duration, message string) {
 	seconds := int(retry.Seconds()) + 1
 	if seconds < 1 {

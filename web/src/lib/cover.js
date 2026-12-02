@@ -3,6 +3,7 @@ import { BLESSINGS, COVER_CORNERS, COVER_MOTIFS, COVER_TASSEL, getCoverTemplate,
 import { escapeHtml } from './crypto.js'
 import { coverArtworkFor } from './cover-art.js'
 
+// 格式化封面使用的日期文本。
 function coverDate(value) {
   if (!value) return ''
   const date = new Date(value)
@@ -10,6 +11,7 @@ function coverDate(value) {
   return date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
+// 生成礼簿封面所需的 HTML 标记。
 export function renderCoverMarkup(event = {}, compact = false, homeCategory = 'red') {
   const t = getCoverTemplate(event, homeCategory)
   const solemn = isSolemnEvent(event, homeCategory)

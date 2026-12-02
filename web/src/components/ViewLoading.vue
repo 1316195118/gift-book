@@ -29,5 +29,6 @@ const routeLabel = computed(() => ({
   guest: '来宾登记页',
 }[st.route] || '页面'))
 
+// 重新加载当前页面以恢复异常视图。
 const reload = () => window.location.reload()
 </script>

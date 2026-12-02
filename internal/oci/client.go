@@ -31,6 +31,7 @@ type Client struct {
 	tokExpires time.Time
 }
 
+// 创建服务实例，并初始化依赖、目录和默认数据。
 func New(repo string) *Client {
 	return &Client{
 		registry: defaultRegistry,
@@ -65,6 +66,7 @@ func (c *Client) SetProxy(raw string) error {
 	return nil
 }
 
+// 测试环境覆盖 OCI 注册表地址。
 func (c *Client) setRegistryForTest(reg string) { c.registry = strings.TrimRight(reg, "/") }
 
 // NewFromRegistryForTest 供上层模块注入本地 registry 做集成测试。
@@ -122,6 +124,7 @@ func (c *Client) token() (string, error) {
 	return tr.Token, nil
 }
 
+// 发起带认证与错误归一化的 OCI 注册表 GET 请求。
 func (c *Client) get(path string) (*http.Response, error) {
 	tok, err := c.token()
 	if err != nil {
@@ -251,6 +254,7 @@ func (c *Client) DownloadLayerWithProgress(digest string, maxBytes int64, onProg
 	return nil, lastErr
 }
 
+// 执行一次受限的 OCI 层下载并返回读取器。
 func (c *Client) downloadOnce(digest, want string, maxBytes int64, onProgress func(downloaded, total int64)) ([]byte, error) {
 	resp, err := c.get("/v2/" + c.repo + "/blobs/" + url.PathEscape(digest))
 	if err != nil {
@@ -301,6 +305,7 @@ func (c *Client) downloadOnce(digest, want string, maxBytes int64, onProgress fu
 	return raw, nil
 }
 
+// 判断字符串由偶数个 ASCII 十六进制字符组成。
 func isHex(s string) bool {
 	if len(s) != 64 {
 		return false

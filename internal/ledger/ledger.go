@@ -127,12 +127,14 @@ func Public(event map[string]any) map[string]any {
 	return out
 }
 
+// 计算 HMAC 摘要并编码为十六进制文本。
 func hmacHex(key, salt string) string {
 	mac := hmac.New(sha256.New, []byte(salt))
 	mac.Write([]byte(key))
 	return hex.EncodeToString(mac.Sum(nil))
 }
 
+// 生成指定字节数的安全随机十六进制值。
 func randomHex(n int) string {
 	buf := make([]byte, n)
 	if _, err := rand.Read(buf); err != nil {

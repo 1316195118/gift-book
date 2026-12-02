@@ -56,6 +56,7 @@ type familyPublic struct {
 	BackupAlert string `json:"backupAlert,omitempty"`
 }
 
+// 读取家庭权限版本号，用于使旧会话失效。
 func familyEpoch(rec store.Record) int {
 	switch value := rec["sessionEpoch"].(type) {
 	case float64:
@@ -69,10 +70,12 @@ func familyEpoch(rec store.Record) int {
 	return 0
 }
 
+// 递增家庭权限版本，撤销旧访问凭据。
 func bumpFamilyEpoch(rec store.Record) {
 	rec["sessionEpoch"] = familyEpoch(rec) + 1
 }
 
+// 把持久化家庭记录转换为 API 安全视图。
 func familyFromRecord(id string, rec store.Record) familyInfo {
 	name, _ := rec["name"].(string)
 	hash, _ := rec["accessHash"].(string)
@@ -88,6 +91,7 @@ func familyFromRecord(id string, rec store.Record) familyInfo {
 	}
 }
 
+// 生成不包含访问码哈希等敏感字段的公开家庭信息。
 func (f familyInfo) public() familyPublic {
 	return familyPublic{
 		ID:               f.ID,
@@ -100,6 +104,7 @@ func (f familyInfo) public() familyPublic {
 	}
 }
 
+// 生成家庭标识或访问码所需的安全随机值。
 func randomFamilyHex(n int) string {
 	buf := make([]byte, n)
 	if _, err := rand.Read(buf); err != nil {
@@ -108,6 +113,7 @@ func randomFamilyHex(n int) string {
 	return hex.EncodeToString(buf)
 }
 
+// 对家庭访问码执行带盐的不可逆哈希。
 func hashFamilyCode(code, salt string) string {
 	derived, err := pbkdf2.Key(sha256.New, code, []byte(salt), familyCodeRounds, 32)
 	if err != nil {
@@ -116,6 +122,7 @@ func hashFamilyCode(code, salt string) string {
 	return hex.EncodeToString(derived)
 }
 
+// 以恒定时间比较家庭访问码哈希。
 func familyCodeMatches(f familyInfo, code string) bool {
 	if f.AccessHash == "" {
 		return true
@@ -227,6 +234,7 @@ func (s *Server) familySecret() []byte {
 	return s.familySecretKeyBytes
 }
 
+// 生成家庭会话 Cookie 的签名值。
 func (s *Server) familyCookieValue(id string, epoch int) string {
 	exp := time.Now().Add(familyCookieMaxAge * time.Second).Unix()
 	payload := id + "." + strconv.Itoa(epoch) + "." + strconv.FormatInt(exp, 10)
@@ -235,6 +243,7 @@ func (s *Server) familyCookieValue(id string, epoch int) string {
 	return base64.RawURLEncoding.EncodeToString([]byte(payload)) + "." + hex.EncodeToString(mac.Sum(nil))
 }
 
+// 校验家庭会话 Cookie 的签名、家庭 ID 和会话版本。
 func (s *Server) verifyFamilyCookie(value string) (string, int, bool) {
 	parts := strings.Split(value, ".")
 	if len(parts) != 2 {
@@ -270,6 +279,7 @@ func (s *Server) verifyFamilyCookie(value string) (string, int, bool) {
 	return fields[0], epoch, true
 }
 
+// 签发家庭会话 Cookie，并设置与 HTTPS 配置一致的安全属性。
 func (s *Server) setFamilyCookie(w http.ResponseWriter, r *http.Request, id string, epoch int) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     familyCookieName,
@@ -330,6 +340,7 @@ func (s *Server) resolveFamily(r *http.Request) (familyInfo, bool) {
 	return familyInfo{}, false
 }
 
+// 从当前会话解析家庭身份，失败时返回鉴权错误。
 func (s *Server) requireFamily(w http.ResponseWriter, r *http.Request) (familyInfo, bool) {
 	family, ok := s.resolveFamily(r)
 	if !ok {
@@ -339,6 +350,7 @@ func (s *Server) requireFamily(w http.ResponseWriter, r *http.Request) (familyIn
 	return family, true
 }
 
+// 从请求或会话中读取唯一家庭标识。
 func familyIDOf(event map[string]any) string {
 	id, _ := event["familyId"].(string)
 	return id
@@ -353,6 +365,7 @@ func eventBelongsTo(event map[string]any, familyID string) bool {
 	return id == familyID
 }
 
+// 返回当前实例中的家庭数量。
 func (s *Server) familyCount() int {
 	families, err := s.store.ReadFamilies()
 	if err != nil {

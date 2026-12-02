@@ -50,6 +50,7 @@ const healthText = computed(() => {
   return health.level === 'good' ? '通畅' : health.level === 'warn' ? '偏慢' : '异常'
 })
 
+// 重新探测网络和后端连通性。
 async function retest() {
   busy.value = true
   try {

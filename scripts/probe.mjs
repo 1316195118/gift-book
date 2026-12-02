@@ -8,6 +8,7 @@ const shotPrefix = process.argv[4] || ''
 if (shotPrefix) mkdirSync('.shots/probe', { recursive: true })
 const BASE = process.env.BASE || 'http://localhost:5173/'
 const CDP = Number(process.env.CDP_PORT || 9334)
+// 返回在指定毫秒后完成的 Promise，用于等待页面加载和交互。
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const page = await (await fetch(`http://127.0.0.1:${CDP}/json/new?about:blank`, { method: 'PUT' })).json()
@@ -19,7 +20,9 @@ ws.addEventListener('message', (e) => {
   const m = JSON.parse(e.data)
   if (m.id && pend.has(m.id)) { const { res, rej } = pend.get(m.id); pend.delete(m.id); m.error ? rej(new Error(m.error.message)) : res(m.result) }
 })
+// 发送 CDP 命令，并按消息 ID 等待对应的响应或错误。
 const send = (method, params = {}) => new Promise((res, rej) => { const i = id++; pend.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })) })
+// 在页面内执行表达式；脚本异常时返回可打印的错误文本。
 const ev = async (x) => {
   const r = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true, userGesture: true })
   if (r.exceptionDetails) return 'ERR: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text)
@@ -54,6 +57,7 @@ for (const w of widths) {
   // 新建一本无密码账簿，保证一定能进到记账页（点最近账簿可能撞上要密码的）
   await ev(`document.querySelector('#home-main-card')?.click()`); await sleep(850)
   await ev(`document.querySelector('.tpl-card')?.click()`); await sleep(1000)
+  // 写入目标页面状态，供后续公开探针检查使用。
   const set = (id2, v) => ev(`
     (() => { const el=document.getElementById(${JSON.stringify(id2)}); if(!el) return 0;
       const pr = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;

@@ -2,18 +2,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const originalDescriptors = new Map()
 
+// 模拟浏览器禁用本地存储。
 function denyStorage(name) {
   if (!originalDescriptors.has(name)) {
     originalDescriptors.set(name, Object.getOwnPropertyDescriptor(globalThis, name))
   }
   Object.defineProperty(globalThis, name, {
     configurable: true,
+    // 模拟浏览器存储读取并返回预设值。
     get() {
       throw new DOMException('storage disabled', 'SecurityError')
     },
   })
 }
 
+// 恢复测试前的浏览器存储实现。
 function restoreStorage() {
   for (const [name, descriptor] of originalDescriptors) {
     if (descriptor) Object.defineProperty(globalThis, name, descriptor)

@@ -18,11 +18,13 @@ const failures = []
 const browserErrors = []
 page.on('pageerror', (error) => browserErrors.push((error.stack || error.message).split('\n')[0]))
 
+// 记录一条测试断言结果，并输出可定位失败的用例名称。
 function check(label, ok, detail = '') {
   console.log(`${ok ? '✓' : '✗'} ${label}${detail ? ` — ${detail}` : ''}`)
   if (!ok) failures.push(`${label}: ${detail}`)
 }
 
+// 创建隔离的测试 API 客户端。
 async function api(path, method = 'GET', body = null) {
   return page.evaluate(async ({ path, method, body }) => {
     const response = await fetch(path, {

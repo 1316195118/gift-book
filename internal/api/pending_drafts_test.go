@@ -8,6 +8,7 @@ import (
 	"giftbook/internal/store"
 )
 
+// 验证待同步草稿写入后可完整读取，并保持家庭隔离字段。
 func TestPendingDraftsRoundTrip(t *testing.T) {
 	env := newEnv(t)
 	cookie := env.loginFamily(t, "", store.DefaultFamilyID)
@@ -38,6 +39,7 @@ func TestPendingDraftsRoundTrip(t *testing.T) {
 	}
 }
 
+// 验证非法标识或超限载荷不能写入待同步草稿。
 func TestPendingDraftsRejectsInvalid(t *testing.T) {
 	env := newEnv(t)
 	cookie := env.loginFamily(t, "", store.DefaultFamilyID)

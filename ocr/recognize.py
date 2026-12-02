@@ -8,6 +8,7 @@ import warnings
 os.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
 
 
+# 读取单张临时图片，限制尺寸与格式后执行本地 OCR，并只向标准输出返回 JSON。
 def main():
     import numpy as np
     from PIL import Image, ImageOps

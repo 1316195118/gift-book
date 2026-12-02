@@ -31,19 +31,23 @@ const viewports = wanted.size ? allViewports.filter(([name]) => wanted.has(name)
 const results = []
 const failures = []
 
+// 把日期对象转换为日期输入框使用的值。
 function dateInput(offsetDays = 0) {
   const date = new Date()
   date.setDate(date.getDate() + offsetDays)
+  // 按固定宽度补零，保证日期和时间字符串格式一致。
   const pad = (value) => String(value).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
+// 记录一条测试断言结果，并输出可定位失败的用例名称。
 function check(label, ok, detail = '') {
   results.push({ label, ok, detail })
   console.log(`${ok ? '✓' : '✗'} ${label}${detail ? ` — ${detail}` : ''}`)
   if (!ok) failures.push(`${label}: ${detail}`)
 }
 
+// 关闭测试启动时的轻量提示，避免遮挡后续操作。
 async function dismissLightModals(page) {
   for (let i = 0; i < 3; i += 1) {
     if (!(await page.locator('#modal-container').count())) return
@@ -58,6 +62,7 @@ async function dismissLightModals(page) {
   }
 }
 
+// 检测页面或容器是否产生横向溢出。
 async function horizontalOverflow(page) {
   return page.evaluate(() => {
     const de = document.documentElement
@@ -65,6 +70,7 @@ async function horizontalOverflow(page) {
   })
 }
 
+// 按需创建账簿并确保进入设置页。
 async function ensureSetupScreen(page) {
   const setup = page.locator('#setup-screen')
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -84,6 +90,7 @@ async function ensureSetupScreen(page) {
   }
 }
 
+// 按需返回并确认模板选择页已显示。
 async function ensureTemplateScreen(page) {
   const template = page.locator('.tpl-card').first()
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -96,6 +103,7 @@ async function ensureTemplateScreen(page) {
   }
 }
 
+// 检查可交互元素的触控尺寸和遮挡情况。
 async function auditInteractiveTargets(page) {
   return page.evaluate(() => {
     const seen = []
@@ -113,6 +121,7 @@ async function auditInteractiveTargets(page) {
   })
 }
 
+// 检查图片加载、可见状态和自然尺寸。
 async function auditImages(page) {
   return page.evaluate(() => {
     const issues = []
@@ -127,6 +136,7 @@ async function auditImages(page) {
   })
 }
 
+// 记录当前测试中遮挡元素的层级和样式信息。
 function blockerInfo(el) {
   const rect = el.getBoundingClientRect()
   const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
@@ -181,6 +191,28 @@ for (const [name, width, height] of viewports) {
     const homeImages = await auditImages(page)
     check(`${name} 首页图片语义完整`, homeImages.length === 0, homeImages.join(' | '))
     await page.screenshot({ path: join(OUT, `${name}-01-home.png`), fullPage: true })
+
+    const categoryTabs = page.locator('#cat-switch [role="tab"]')
+    const categoryCount = await categoryTabs.count()
+    if (categoryCount > 1) {
+      const tabStops = await categoryTabs.evaluateAll((nodes) => nodes.map((node) => ({
+        key: node.dataset.cat,
+        selected: node.getAttribute('aria-selected') === 'true',
+        tabIndex: node.tabIndex,
+      })))
+      check(
+        `${name} 分类标签只有一个 Tab 停靠点`,
+        tabStops.filter((tab) => tab.selected).length === 1
+          && tabStops.filter((tab) => tab.tabIndex === 0).length === 1,
+        JSON.stringify(tabStops),
+      )
+      const selectedTab = tabStops.find((tab) => tab.selected)
+      await page.locator(`#cat-switch [data-cat="${selectedTab.key}"]`).focus()
+      await page.keyboard.press('ArrowRight')
+      const focusedKey = await page.evaluate(() => document.activeElement?.dataset?.cat || '')
+      check(`${name} 分类标签可用方向键移动焦点`, focusedKey && focusedKey !== selectedTab.key, focusedKey)
+      await page.locator(`#cat-switch [data-cat="${selectedTab.key}"]`).focus()
+    }
 
     await ensureTemplateScreen(page)
     check(`${name} 模板页可见`, await page.locator('.tpl-card').first().isVisible())
@@ -300,16 +332,70 @@ for (const [name, width, height] of viewports) {
     check(`${name} 首页与记账页无横向溢出`, (await horizontalOverflow(page)) <= 1, String(await horizontalOverflow(page)))
     const mainTargets = await auditInteractiveTargets(page)
     check(`${name} 记账页触控目标不小于 44px`, mainTargets.length === 0, mainTargets.join(' | '))
+    const shouldHideShortcutHint = await page.evaluate(() => (
+      window.innerWidth <= 720 || window.matchMedia('(hover: none) and (pointer: coarse)').matches
+    ))
+    check(
+      `${name} 快捷键提示按输入方式显示`,
+      (await page.locator('.entry-shortcuts-hint').isVisible()) === !shouldHideShortcutHint
+        && (await page.locator('.entry-hint').count()) === 0,
+    )
     check(
       `${name} 空账簿不同时显示页码与空白明细`,
       (await page.locator('.book-empty').isVisible())
         && !(await page.locator('.book-navigation').isVisible())
         && !(await page.locator('.book-scroll').isVisible()),
     )
+    await page.locator('.event-switch').click()
+    await page.locator('#event-menu').waitFor({ state: 'visible' })
+    const menuState = await page.locator('#event-menu').evaluate((menu) => {
+      const items = [...menu.querySelectorAll('[role="menuitem"]')]
+      return {
+        heights: items.map((item) => Math.round(item.getBoundingClientRect().height)),
+        tabIndexes: items.map((item) => item.tabIndex),
+        activeText: document.activeElement?.textContent?.trim() || '',
+        hasSeparator: Boolean(menu.querySelector('[role="separator"]')),
+        dangerText: menu.querySelector('.is-danger')?.textContent?.trim() || '',
+      }
+    })
+    check(
+      `${name} 账簿菜单触控与焦点结构完整`,
+      menuState.heights.every((height) => height >= 44)
+        && menuState.tabIndexes.every((value) => value === -1)
+        && menuState.activeText === '切换或新建账簿'
+        && menuState.hasSeparator
+        && menuState.dangerText === '删除账簿',
+      JSON.stringify(menuState),
+    )
+    await page.keyboard.press('ArrowDown')
+    const secondMenuText = await page.evaluate(() => document.activeElement?.textContent?.trim() || '')
+    await page.keyboard.press('End')
+    const lastMenuText = await page.evaluate(() => document.activeElement?.textContent?.trim() || '')
+    await page.keyboard.press('Home')
+    const firstMenuText = await page.evaluate(() => document.activeElement?.textContent?.trim() || '')
+    await page.keyboard.press('Escape')
+    const menuClosed = await page.locator('#event-menu').count() === 0
+    const menuFocusRestored = await page.evaluate(() => document.activeElement?.classList?.contains('event-switch'))
+    check(
+      `${name} 账簿菜单方向键与 Esc 可用`,
+      secondMenuText === '账簿设置'
+        && lastMenuText === '删除账簿'
+        && firstMenuText === '切换或新建账簿'
+        && menuClosed
+        && menuFocusRestored,
+      `${secondMenuText} → ${lastMenuText} → ${firstMenuText}，closed=${menuClosed}，focus=${menuFocusRestored}`,
+    )
+    await page.locator('.event-switch').click()
+    await page.locator('#event-menu').waitFor({ state: 'visible' })
+    await page.keyboard.press('Tab')
+    await page.locator('#event-menu').waitFor({ state: 'detached' })
+    const tabFocusInsideMenu = await page.evaluate(() => Boolean(document.activeElement?.closest?.('#event-menu')))
+    check(`${name} 账簿菜单 Tab 退出后焦点离开菜单`, !tabFocusInsideMenu)
     const submit = page.locator('#submit-gift-btn')
     // 底部固定浮条（跳转条、回执条）压在页面最下方。scrollIntoViewIfNeeded 只要
     // 认为按钮「可见」就不再滚，按钮恰好落在浮条底下时这条检查会假失败；
     // 直接滚到页面底部，才是用户把表单拖到眼前时的样子。
+    // 逐屏滚动到页面底部并等待内容稳定。
     const scrollToPageBottom = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     await scrollToPageBottom()
     const blocker = await submit.evaluate(blockerInfo)
@@ -333,6 +419,16 @@ for (const [name, width, height] of viewports) {
     await page.locator('#gift-book-content .name-cell .name').first().waitFor({ state: 'visible', timeout: 15000 })
     check(`${name} 录入后无横向溢出`, (await horizontalOverflow(page)) <= 1, String(await horizontalOverflow(page)))
     await page.screenshot({ path: join(OUT, `${name}-04-filled.png`), fullPage: true })
+
+    const searchForm = page.locator('.book-search')
+    check(`${name} 查找使用原生表单提交`, (await searchForm.evaluate((form) => form.tagName)) === 'FORM')
+    await page.locator('#search-name').fill('测试来宾')
+    await page.locator('#search-name').press('Enter')
+    await page.locator('#modal').waitFor({ state: 'visible', timeout: 5000 })
+    const searchText = (await page.locator('#modal').innerText()).replace(/\s+/g, ' ').trim()
+    check(`${name} 姓名框回车可查找`, /测试来宾/.test(searchText), searchText.slice(0, 120))
+    await page.locator('#modal-close').click()
+    await page.locator('#modal').waitFor({ state: 'hidden' })
 
     await page.locator('#export-btn').click()
     await page.locator('#modal').waitFor({ state: 'visible' })

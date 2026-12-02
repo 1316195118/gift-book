@@ -55,10 +55,12 @@ const setupToken = ref('')
 const error = ref('')
 const busy = ref(false)
 
+// 取消当前访问控制编辑并关闭面板。
 function cancel() {
   closeModal()
 }
 
+// 校验管理员密码设置，保存认证开关并反馈成功或错误。
 async function save() {
   error.value = ''
   if (busy.value) return

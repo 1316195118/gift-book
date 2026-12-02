@@ -30,6 +30,7 @@ await b.locator('.recent-item').first().click()
 await b.waitForTimeout(1800)
 console.log('B in main =', await b.locator('.main-tools').count())
 
+// 通过测试接口写入一条礼金记录。
 async function addGift(page, name, amount) {
   await page.fill('#guest-name', name)
   await page.fill('#gift-amount', amount)

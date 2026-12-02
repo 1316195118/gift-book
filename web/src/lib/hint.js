@@ -6,6 +6,7 @@ const MARGIN = 10
 let bubble = null
 let anchor = null
 
+// 创建或复用帮助提示浮层。
 function ensureBubble() {
   if (bubble && document.body.contains(bubble)) return bubble
   bubble = document.createElement('div')
@@ -16,6 +17,7 @@ function ensureBubble() {
   return bubble
 }
 
+// 根据目标控件位置摆放提示浮层。
 function place() {
   if (!anchor) return
   const el = ensureBubble()
@@ -31,6 +33,7 @@ function place() {
   el.style.top = `${Math.round(top)}px`
 }
 
+// 在目标元素旁显示说明气泡；再次操作同一目标时关闭。
 function show(target) {
   const text = target?.dataset?.hint
   if (!text) return
@@ -46,12 +49,14 @@ function show(target) {
   place()
 }
 
+// 隐藏帮助气泡并移除触发元素的展开状态。
 function hide() {
   if (bubble) bubble.hidden = true
   if (anchor) anchor.removeAttribute('aria-expanded')
   anchor = null
 }
 
+// 初始化帮助提示浮层与事件委托。
 export function initHints() {
   document.addEventListener('click', (event) => {
     const target = event.target.closest?.('.gb-hint')

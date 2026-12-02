@@ -6,9 +6,11 @@ import { createHash } from 'node:crypto'
 const BASE = process.env.BASE || 'http://127.0.0.1:18099'
 const WRITES = Number(process.env.STRESS_WRITES || 200)
 const READS = Number(process.env.STRESS_READS || 100)
+// 计算输入的 SHA-256 摘要。
 const sha256 = (text) => createHash('sha256').update(text).digest('hex')
 const noPass = sha256('')
 
+// 发送压力测试请求，并记录状态码、响应体和耗时。
 async function call(path, { method = 'GET', body } = {}) {
   const started = performance.now()
   const response = await fetch(BASE + path, {
@@ -26,6 +28,7 @@ async function call(path, { method = 'GET', body } = {}) {
   return { status: response.status, payload, ms: performance.now() - started }
 }
 
+// 生成结构合法但不含真实数据的测试密文。
 function fakeCipher(seed) {
   const body = Buffer.concat([
     Buffer.from('GBv2'),
@@ -35,6 +38,7 @@ function fakeCipher(seed) {
   return body.toString('base64')
 }
 
+// 计算压力测试样本的指定分位值。
 function percentile(values, ratio) {
   const sorted = [...values].sort((a, b) => a - b)
   return sorted[Math.max(0, Math.ceil(sorted.length * ratio) - 1)]

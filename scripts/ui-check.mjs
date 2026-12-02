@@ -8,8 +8,10 @@ const OUT = process.argv[3] || '.shots'
 const CDP_PORT = Number(process.env.CDP_PORT || 9334)
 mkdirSync(OUT, { recursive: true })
 
+// 返回在指定毫秒后完成的 Promise，用于等待页面加载和交互。
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
+// 在浏览器中打开待检查页面并等待基础资源就绪。
 async function openPage() {
   const res = await fetch(`http://127.0.0.1:${CDP_PORT}/json/new?about:blank`, { method: 'PUT' })
   return res.json()
@@ -47,6 +49,7 @@ ws.addEventListener('message', (ev) => {
   }
 })
 
+// 发送 CDP 命令，并按消息 ID 等待对应的响应或错误。
 const send = (method, params = {}) =>
   new Promise((resolve, reject) => {
     const id = nextId++
@@ -54,6 +57,7 @@ const send = (method, params = {}) =>
     ws.send(JSON.stringify({ id, method, params }))
   })
 
+// 在页面内执行只读检查，并返回结构化结果。
 async function evaluate(expression) {
   const res = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true })
   if (res.exceptionDetails) {
@@ -62,10 +66,12 @@ async function evaluate(expression) {
   return res.result.value
 }
 
+// 设置并校验自动化测试使用的浏览器视口。
 async function viewport(width, height) {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 700 })
 }
 
+// 截取当前视口并保存为输出目录下指定名称的 PNG。
 async function shot(name) {
   const { data } = await send('Page.captureScreenshot', { format: 'png' })
   writeFileSync(join(OUT, name + '.png'), Buffer.from(data, 'base64'))
@@ -77,11 +83,13 @@ await send('Log.enable')
 await send('Network.enable')
 
 const results = []
+// 记录一条测试断言结果，并输出可定位失败的用例名称。
 const check = (name, ok, detail = '') => {
   results.push({ name, ok, detail })
   console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ' — ' + detail : ''}`)
 }
 
+// 启动无头浏览器，逐项检查首页、录入、菜单和移动端界面。
 async function main() {
   await viewport(1440, 1000)
   await send('Page.navigate', { url: BASE })

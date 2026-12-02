@@ -7,10 +7,12 @@ import "path/filepath"
 // 避免用户清掉浏览器数据后丢失尚未写入账簿的礼金。
 // 内容仍是 encryptedContent 密文；qid 由客户端生成，作为幂等键。
 
+// 构造待补传草稿文件的固定路径。
 func (s *Store) pendingDraftsPath() string {
 	return filepath.Join(s.dir, "pending-drafts.json")
 }
 
+// 读取当前家庭的待补传草稿列表。
 func (s *Store) ReadPendingDrafts() (map[string]Record, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()

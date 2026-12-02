@@ -50,6 +50,7 @@ const supportsGutter = typeof CSS !== 'undefined' && CSS.supports && CSS.support
 
 // 内容超出可视区时给弹窗加标记，用底部渐隐提示「下面还有内容」；
 // 滚到底自动消失，避免用户以为按钮栏截断了内容。
+// 根据内容滚动位置更新「下方还有内容」提示。
 function updateOverflow() {
   const el = rootEl.value?.querySelector('#modal-content')
   if (!el) {
@@ -59,10 +60,12 @@ function updateOverflow() {
   hasOverflow.value = el.scrollTop + el.clientHeight < el.scrollHeight - 4
 }
 
+// 弹窗内容滚动时重新计算底部渐隐状态。
 function onModalScroll(event) {
   if (event.target?.id === 'modal-content') updateOverflow()
 }
 
+// 锁定背景页面滚动，并为不支持稳定滚动条的浏览器补偿宽度。
 function lockBodyScroll() {
   document.body.style.overflow = 'hidden'
   if (supportsGutter) return
@@ -70,16 +73,19 @@ function lockBodyScroll() {
   if (pad > 0) document.body.style.paddingRight = `${pad}px`
 }
 
+// 恢复背景页面滚动和此前补偿的滚动条宽度。
 function unlockBodyScroll() {
   document.body.style.overflow = ''
   document.body.style.paddingRight = ''
 }
 
+// 仅对允许关闭的弹窗处理遮罩点击。
 function onBackdropClick(event) {
   // 只有允许关闭的弹窗（提示/确认）点遮罩才关闭；密码、表单类防误触。
   if (modal.dismissable && event.target === rootEl.value) closeModal()
 }
 
+// 执行弹窗动作并捕获同步错误，防止全局未处理异常。
 async function runAction(action) {
   try {
     await runModalAction(action)
@@ -88,6 +94,7 @@ async function runAction(action) {
   }
 }
 
+// 收集弹窗内可见且可聚焦的元素，用于焦点环。
 function focusables() {
   const root = rootEl.value
   if (!root) return []
@@ -95,6 +102,7 @@ function focusables() {
     .filter((el) => !el.disabled && el.getClientRects().length)
 }
 
+// 处理键盘事件，并保持文本输入与无障碍操作可用。
 function onKeydown(event) {
   if (!modal.open) return
   if (event.key === 'Escape') {

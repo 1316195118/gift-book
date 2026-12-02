@@ -2,13 +2,14 @@
 // v1.0.x 的旧版记录（history）按原样存档，不再改写。
 import history from './changelog-history.json'
 
-export const APP_VERSION = '2.4.79'
+export const APP_VERSION = '2.4.80'
 
 const LOG_TAG = { feat: '新增', fix: '修复', sec: '安全', opt: '优化' }
 
 const CURRENT = []
 export const CHANGELOG = [...CURRENT, ...history]
 
+// 把版本记录渲染为可读的更新日志。
 export function renderLogEntries(entries) {
   return entries
     .map(
@@ -26,6 +27,7 @@ export function renderLogEntries(entries) {
     .join('')
 }
 
+// 读取版本历史并渲染更新日志入口。
 export function renderChangelog() {
   return `
     <div class="log-wrap">${renderLogEntries(CHANGELOG)}</div>

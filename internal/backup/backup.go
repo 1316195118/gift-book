@@ -43,6 +43,7 @@ type Manifest struct {
 	Checksums map[string]string `json:"checksums,omitempty"`
 }
 
+// 计算输入的 SHA-256 摘要并编码为十六进制。
 func sha256Hex(payload []byte) string {
 	sum := sha256.Sum256(payload)
 	return hex.EncodeToString(sum[:])
@@ -77,6 +78,7 @@ func eventFamilyMatches(event store.Record, familyID string) bool {
 	return id == familyID
 }
 
+// 将备份清单和数据文件写入归档，并用临时文件保证完整性。
 func writeArchive(w io.Writer, events map[string]store.Record, gifts map[string]map[string]store.Record, families map[string]store.Record, buildLabel string, authEnabled bool, authState []byte, scope, familyID, familyName string, inbox ...map[string][]store.GuestEntry) (Manifest, error) {
 	total := 0
 	for _, items := range gifts {

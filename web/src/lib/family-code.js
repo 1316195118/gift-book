@@ -7,6 +7,7 @@ const WEAK_CODES = new Set([
 ])
 
 // familyCodeProblem 返回不合规的原因，空字符串表示可用（空码 = 开放家庭）。
+// 校验家庭访问码并返回可读问题。
 export function familyCodeProblem(code) {
   const value = String(code || '')
   if (!value) return ''
@@ -36,6 +37,7 @@ export function familyCodeProblem(code) {
 }
 
 // familyCodeHint 给出「弱 / 一般 / 强」的即时提示，不拦截输入。
+// 根据输入进度给出家庭访问码提示。
 export function familyCodeHint(code) {
   const value = String(code || '').trim()
   if (!value) return { level: '', text: '' }

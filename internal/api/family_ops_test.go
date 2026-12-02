@@ -71,6 +71,7 @@ func (e *testEnv) postFile(t *testing.T, path, cookie, name string, data []byte,
 	return res, payload
 }
 
+// 读取测试 ZIP 的全部文件并建立名称到内容的映射。
 func readZipFiles(t *testing.T, raw []byte) map[string][]byte {
 	t.Helper()
 	reader, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))

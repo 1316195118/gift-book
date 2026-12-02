@@ -11,6 +11,7 @@ import (
 	"testing"
 )
 
+// 验证客户端声明 gzip 时，大 JSON 响应会压缩并正确解压。
 func TestWriteJSONCompressesLargeResponseWhenAccepted(t *testing.T) {
 	rec := httptest.NewRecorder()
 	writeJSON(jsonCompressionWriter{ResponseWriter: rec}, 200, response{
@@ -42,6 +43,7 @@ func TestWriteJSONCompressesLargeResponseWhenAccepted(t *testing.T) {
 	}
 }
 
+// 验证小 JSON 响应即使接受 gzip 也保持明文，避免压缩开销。
 func TestWriteJSONKeepsSmallResponsePlain(t *testing.T) {
 	rec := httptest.NewRecorder()
 	writeJSON(jsonCompressionWriter{ResponseWriter: rec}, 200, response{Success: true})
@@ -58,6 +60,7 @@ func TestWriteJSONKeepsSmallResponsePlain(t *testing.T) {
 	}
 }
 
+// 验证安全头与 JSON 压缩只在客户端接受 gzip 时共同生效。
 func TestSecurityHeadersEnableJSONCompressionOnlyWhenAccepted(t *testing.T) {
 	server := &Server{}
 	body := response{Success: true, Data: map[string]string{"payload": strings.Repeat("账簿", 1024)}}

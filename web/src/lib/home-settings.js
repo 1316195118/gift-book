@@ -23,14 +23,17 @@ const ICONS = {
   about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/>',
 }
 
+// 为首页设置项生成图标标记。
 function icon(name) {
   return `<span class="gb-settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.about}</svg></span>`
 }
 
+// 渲染一个首页设置入口。
 function item(act, title, desc, iconName, danger = false) {
   return { act, title, desc, iconName, danger }
 }
 
+// 生成首页备份状态摘要。
 function backupStatus(value) {
   if (!value) return { text: '本家庭还未备份', warn: true }
   const time = new Date(String(value).replace(' ', 'T')).getTime()
@@ -41,6 +44,7 @@ function backupStatus(value) {
   return { text: `已 ${days} 天未备份`, warn: true }
 }
 
+// 打开首页显示和分类设置。
 export function showHomeSettings() {
   const family = st.family || {}
   const isAdmin = Boolean(family.admin)

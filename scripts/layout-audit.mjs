@@ -17,6 +17,7 @@ const OUT = process.argv[3] || '.shots/audit'
 const CDP_PORT = Number(process.env.CDP_PORT || 9334)
 mkdirSync(OUT, { recursive: true })
 
+// 返回在指定毫秒后完成的 Promise，用于等待页面加载或动画。
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const page = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/new?about:blank`, { method: 'PUT' })).json()
@@ -36,6 +37,7 @@ ws.addEventListener('message', (ev) => {
     msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result)
   }
 })
+// 发送 CDP 命令，并按消息 ID 等待对应的响应或错误。
 const send = (method, params = {}) =>
   new Promise((resolve, reject) => {
     const id = nextId++
@@ -43,12 +45,15 @@ const send = (method, params = {}) =>
     ws.send(JSON.stringify({ id, method, params }))
   })
 
+// 在页面内执行只读检查，并返回结构化结果。
 async function evaluate(expression) {
   const res = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true })
   if (res.exceptionDetails) throw new Error('evaluate: ' + (res.exceptionDetails.exception?.description || res.exceptionDetails.text))
   return res.result.value
 }
+// 在页面中查找可见元素并模拟点击。
 const click = (sel) => evaluate(`document.querySelector(${JSON.stringify(sel)})?.click(), 1`)
+// 写入输入框的值并触发界面同步。
 const setVal = (id, value) => evaluate(`
   (() => {
     const el = document.getElementById(${JSON.stringify(id)});
@@ -59,10 +64,12 @@ const setVal = (id, value) => evaluate(`
     return 1;
   })()`)
 
+// 设置并校验自动化测试使用的浏览器视口。
 async function viewport(width, height) {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 700 })
   await sleep(450)
 }
+// 截取完整页面并保存为输出目录下指定名称的 PNG。
 async function shot(name) {
   const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true })
   writeFileSync(join(OUT, name + '.png'), Buffer.from(data, 'base64'))
@@ -406,6 +413,7 @@ if (process.env.MOTION === 'no-preference') {
 }
 
 const report = []
+// 运行页面版面探针，并按问题类型汇总当前页面的结果。
 async function audit(label) {
   // 查页面时先等弹窗彻底退场：正在淡出的弹窗会让一整棵子树量出 0×0
   if (!label.includes('窗')) {
@@ -422,6 +430,7 @@ async function audit(label) {
   console.log(`${found.length ? '!' : '✓'} ${label}${sum ? '   ' + sum : ''}`)
 }
 
+// 重新载入站点、退出账簿页并切换到指定首页分类。
 async function gotoHome(category) {
   await send('Page.navigate', { url: BASE })
   await sleep(1900)
@@ -453,6 +462,7 @@ async function gotoHome(category) {
   }
 }
 
+// 在一个分类和视口组合中依次检查首页、模板、设置和主账簿布局。
 async function run(category, w, h, vp) {
   const tag = `${category}-${vp}`
   await viewport(w, h)

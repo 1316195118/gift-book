@@ -16,6 +16,7 @@ mkdirSync(SHOT_DIR, { recursive: true })
 // ---- 从 tokens.css 解析三套主题的色板 ----
 const tokensCss = await readFile(resolve(import.meta.dirname, '../src/styles/tokens.css'), 'utf8')
 
+// 解析主题 CSS 中的选择器与声明块。
 function parseThemeBlocks(css) {
   const blocks = []
   const re = /([^{}]+)\{([^{}]*)\}/g
@@ -24,6 +25,7 @@ function parseThemeBlocks(css) {
   return blocks
 }
 
+// 从 CSS 声明块提取自定义颜色变量。
 function colorsFromBlock(body) {
   const out = []
   for (const line of body.split(';')) {
@@ -53,6 +55,7 @@ for (const [theme, marker] of [
 }
 
 // ---- 颜色工具：解析 → sRGB → Lab → ΔE ----
+// 把 HEX、RGB 或 RGBA 文本解析为数值颜色。
 function parseColor(str) {
   const s = str.trim()
   let m
@@ -70,7 +73,9 @@ function parseColor(str) {
   return null
 }
 
+// 把 sRGB 颜色转换为 CIELAB 色彩空间。
 function toLab([r, g, b]) {
+  // 对单个 sRGB 通道执行线性化。
   const f = (c) => {
     c /= 255
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
@@ -79,17 +84,20 @@ function toLab([r, g, b]) {
   const X = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047
   const Y = R * 0.2126 + G * 0.7152 + B * 0.0722
   const Z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883
+  // 对 CIELAB 归一化坐标执行伽马映射。
   const g2 = (t) => (t > 0.008856 ? t ** (1 / 3) : 7.787 * t + 16 / 116)
   const [x, y, z] = [g2(X), g2(Y), g2(Z)]
   return [116 * y - 16, 500 * (x - y), 200 * (y - z)]
 }
 
+// 用欧氏距离计算两种颜色的 Lab 色差。
 const deltaE = (a, b) => {
   const A = toLab(a)
   const B = toLab(b)
   return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2])
 }
 
+// 把 RGB 数组格式化为两位十六进制颜色文本。
 function hexOf(rgb) {
   const [r, g, b] = rgb
   return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')
@@ -107,13 +115,16 @@ const browser = await chromium.launch({ executablePath: browserPath, headless: t
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 const page = await context.newPage()
 
+// 把日期对象转换为日期输入框使用的值。
 const dateInput = (offsetDays = 0) => {
   const date = new Date()
   date.setDate(date.getDate() + offsetDays)
+  // 按固定宽度补零，保证日期和时间字符串格式一致。
   const pad = (v) => String(v).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
+// 循环关闭测试启动时出现的模态提示。
 const dismissModals = async () => {
   for (let round = 0; round < 10; round += 1) {
     await page.waitForTimeout(round === 0 ? 350 : 200)
@@ -124,12 +135,15 @@ const dismissModals = async () => {
 }
 
 // 在页面里跑的审计：收集可见元素的三类颜色，与色板比对。
+// 收集页面可见元素的实际颜色并排除封面和打印视图。
 async function auditColors() {
   return page.evaluate(() => {
-    const SKIP_ROOTS = ['.ledger-cover', '.ocr-cam', '#print-view', '.cover-thumb-canvas']
+    const SKIP_ROOTS = ['.ledger-cover', '#print-view', '.cover-thumb-canvas']
+    // 判断元素是否位于颜色审计的忽略区域。
     const inSkip = (el) => SKIP_ROOTS.some((sel) => el.closest(sel))
     const tags = new Set(['SVG', 'PATH', 'CIRCLE', 'RECT', 'LINE', 'G', 'USE', 'DEFS'])
     const seen = new Map()
+    // 合并同类颜色样本，并记录元素路径供审计报告定位。
     const push = (kind, el, value) => {
       if (!value || value === 'none' || value === 'transparent') return
       if (!value.includes('rgb')) return
@@ -160,6 +174,7 @@ async function auditColors() {
   })
 }
 
+// 按最近主题色和色差阈值分类颜色样本。
 function classify(records, palette) {
   const report = []
   for (const rec of records) {
@@ -179,6 +194,7 @@ function classify(records, palette) {
 }
 
 const summary = []
+// 截取当前页面并输出颜色审计结果。
 const auditPageNow = async (label, theme) => {
   await page.waitForTimeout(450) // 等入场动画与懒加载
   const shot = join(SHOT_DIR, `${label}.png`)
@@ -195,6 +211,7 @@ const auditPageNow = async (label, theme) => {
   }
 }
 
+// 通过家庭偏好 API 切换测试分类。
 const setCategory = async (cat) => {
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' })
   const status = await page.evaluate(async (c) => {

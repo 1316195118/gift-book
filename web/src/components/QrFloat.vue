@@ -32,12 +32,15 @@ const classes = computed(() => ({
 
 const style = computed(() => (state.positioned ? { left: `${state.left}px`, top: `${state.top}px` } : {}))
 
+// 切换二维码浮层的放大状态。
 function toggleZoom() {
   state.zoomed = !state.zoomed
 }
+// 收起或展开二维码浮层。
 function toggleCollapse() {
   state.collapsed = !state.collapsed
 }
+// 隐藏拖拽式二维码浮层。
 function hide() {
   state.visible = false
 }
@@ -50,15 +53,18 @@ let originY = 0
 let boxW = 290
 let boxH = 320
 
+// 用首个触点坐标开始拖动二维码浮层。
 function startTouch(event) {
   const touch = event.touches[0]
   begin(touch.clientX, touch.clientY)
 }
 
+// 用鼠标坐标开始拖动二维码浮层。
 function startDrag(event) {
   begin(event.clientX, event.clientY)
 }
 
+// 记录二维码浮层拖动起点和初始位置。
 function begin(x, y) {
   dragging = true
   const el = document.getElementById('qr-float')
@@ -76,11 +82,13 @@ function begin(x, y) {
   window.addEventListener('touchend', end)
 }
 
+// 更新触摸拖动中的二维码浮层位置。
 function moveTouch(event) {
   const touch = event.touches[0]
   move(touch)
 }
 
+// 更新鼠标拖动中的二维码浮层位置。
 function move(event) {
   if (!dragging) return
   const maxLeft = Math.max(0, window.innerWidth - boxW)
@@ -89,6 +97,7 @@ function move(event) {
   state.top = Math.max(0, Math.min(originY + (event.clientY - startY), maxTop))
 }
 
+// 结束拖动并保存二维码浮层位置。
 function end() {
   dragging = false
   window.removeEventListener('mousemove', move)

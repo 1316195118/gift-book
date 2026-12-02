@@ -53,31 +53,37 @@ import { isIOS, isStandalone, requestInstall, INSTALL_COPY } from '../lib/instal
 
 const soundOn = ref(soundEnabled())
 
+// 关闭关于面板并打开网络诊断。
 function network() {
   closeModal()
   showNetworkDetails()
 }
 
+// 关闭关于面板并打开版本日志。
 function changelog() {
   closeModal()
   showChangelog()
 }
 
+// 关闭关于面板并打开应用更新设置。
 function appUpdate() {
   closeModal()
   showAppUpdate()
 }
 
+// 关闭关于面板并启动安装到主屏流程。
 function installApp() {
   closeModal()
   requestInstall()
 }
 
+// 关闭关于面板并打开许可证说明。
 function license() {
   closeModal()
   showLicense()
 }
 
+// 切换界面提示音并保存偏好。
 function toggleSound() {
   const next = !soundOn.value
   setSoundEnabled(next)

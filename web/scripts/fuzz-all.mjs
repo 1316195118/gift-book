@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 
 const BASE = process.env.FUZZ_BASE || 'http://127.0.0.1:18299'
 const results = []
+// 把当前用例步骤写入模糊测试轨迹。
 const rec = (level, name, detail = '') => {
   results.push({ level, name, detail })
   console.log(`${level}  ${name}${detail ? ` — ${detail}` : ''}`)
@@ -14,6 +15,7 @@ const XSS = '<img src=x onerror=window.__xss=1>'
 // 空字符串的哈希 = 无密码账簿，测试才能直接进入。
 const NO_PASS = createHash('sha256').update('').digest('hex')
 
+// 发送模糊测试请求，并返回状态码和可解析的 JSON 响应。
 async function call(path, { method = 'GET', body, raw } = {}) {
   const res = await fetch(BASE + path, {
     method,

@@ -2,6 +2,7 @@
 import { state as st } from '../store.js'
 import { readQueue } from './offline.js'
 
+// 更新待补传记录数量徽标。
 export function paintQueueCount() {
   const list = readQueue()
   st.queueCount = st.currentEvent ? list.filter((item) => String(item.eventId) === String(st.currentEvent.id)).length : list.length

@@ -78,12 +78,14 @@ const report = computed(() => buildRelationshipReport(st.gifts, year.value))
 const maxMonth = computed(() => Math.max(1, ...report.value.monthly.map((month) => month.amount)))
 const maxRelation = computed(() => Math.max(1, ...report.value.relations.map((relation) => relation.cents)))
 
+// 把较大数值压缩成带中文单位的展示文本。
 function formatCompact(value) {
   const amount = Number(value) || 0
   if (amount >= 10000) return `${(amount / 10000).toFixed(amount >= 100000 ? 0 : 1)}万`
   return amount ? `¥${Math.round(amount).toLocaleString('zh-CN')}` : ''
 }
 
+// 准备并打开年度报告打印视图。
 function printReport() {
   const rows = report.value.relations.map((item) => `<tr><td>${escape(item.relation)}</td><td>${item.people} 人 / ${item.count} 笔</td><td>${formatCurrency(item.cents / 100)}</td></tr>`).join('')
   const people = report.value.topPeople.map((person, index) => `<tr><td>${index + 1}</td><td>${escape(person.name)}</td><td>${person.count} 笔</td><td>${formatCurrency(person.cents / 100)}</td></tr>`).join('')
@@ -102,6 +104,7 @@ function printReport() {
   printWindow.focus()
 }
 
+// 转义动态文本，避免其被当作 HTML 解释。
 function escape(value) {
   return String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]))
 }

@@ -49,13 +49,18 @@ const publicPolicy = normalizedPath === '/privacy' || normalizedPath === '/terms
   : ''
 
 const viewLoaders = {
+  // 按需加载宾客公开页。
   guest: () => import('./views/GuestScreen.vue'),
+  // 按需加载来访公开页。
   visit: () => import('./views/VisitScreen.vue'),
+  // 按需加载账簿模板选择页。
   template: () => import('./views/TemplateScreen.vue'),
+  // 按需加载新账簿设置页。
   setup: () => import('./views/SetupScreen.vue'),
   main: loadMainView,
 }
 
+// 创建带加载和错误状态的异步视图组件。
 function asyncView(loader) {
   return defineAsyncComponent({
     loader,
@@ -124,6 +129,7 @@ onMounted(() => {
   scheduleViewPrefetch()
 })
 
+// 执行启动参数指定的初始页面动作。
 function runInitialAction() {
   const action = new URLSearchParams(window.location.search).get('action')
   if (!['create', 'help', 'settings'].includes(action)) return
@@ -134,6 +140,7 @@ function runInitialAction() {
 }
 
 let prefetchStarted = false
+// 根据网络和页面状态安排视图预取。
 function scheduleViewPrefetch() {
   if (prefetchStarted) return
   prefetchStarted = true
@@ -142,7 +149,9 @@ function scheduleViewPrefetch() {
     /(^|-)[23]g$/.test(String(connection?.effectiveType || '')) ||
     (Number.isFinite(connection?.downlink) && connection.downlink < 2)
   if (slowNetwork) return
+  // 在空闲时间逐个预取页面模块，网络失败时静默忽略。
   const prefetch = (loaders) => {
+    // 在浏览器空闲或延迟计时器中并行加载首批页面模块。
     const run = () => loaders.forEach((loader) => loader().catch(() => {}))
     if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 2600 })
     else window.setTimeout(run, 700)
@@ -154,6 +163,7 @@ function scheduleViewPrefetch() {
   }, 900)
 }
 
+// 管理员登录成功后关闭登录门并刷新家庭会话。
 const onAuthSuccess = () => {
   st.authGate = false
   // 管理员登录后整页重载：家庭门要重新拉取「全部家庭」列表，普通家庭状态也一起刷新。

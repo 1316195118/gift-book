@@ -1898,11 +1898,6 @@
     padding: 10px 14px;
   }
 
-  .entry-hint {
-    margin-top: 4px;
-    font-size: var(--fs-2xs);
-    line-height: 1.4;
-  }
 }
 
 /* 字段显示设置 */
@@ -2469,6 +2464,25 @@
 
 .entry-heading-meta p {
   min-width: 0;
+}
+
+.entry-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.entry-heading-actions .entry-shortcuts-hint {
+  margin-left: 0;
+  flex: none;
+}
+
+/* 键盘快捷键只对键盘操作者有用。手机上收起，把表单空间留给录入。 */
+@media (max-width: 720px), (hover: none) and (pointer: coarse) {
+  .entry-shortcuts-hint {
+    display: none;
+  }
 }
 
 .operator-chip {

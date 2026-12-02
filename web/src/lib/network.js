@@ -17,6 +17,7 @@ const samples = new Map()
 let refreshing = null
 let monitorStarted = false
 
+// 对单个服务地址执行带超时的健康探测。
 async function probe(target) {
   const started = performance.now()
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
@@ -33,6 +34,7 @@ async function probe(target) {
   }
 }
 
+// 汇总单个服务地址最近的延迟和失败统计。
 export function statsFor(key) {
   const list = samples.get(key) || []
   const good = list.filter((item) => item.ok && Number.isFinite(item.ms))
@@ -44,6 +46,7 @@ export function statsFor(key) {
   return { ok: true, avg: mid, min: values[0], max: values[values.length - 1], rate: Math.round((good.length / list.length) * 100) }
 }
 
+// 根据探测结果计算在线、降级或离线状态。
 export function computeHealth() {
   if (navigator.onLine === false) return { level: 'bad', text: '离线' }
   const stats = TARGETS.map((t) => statsFor(t.key))
@@ -55,6 +58,7 @@ export function computeHealth() {
   return { level, text: `${avg} ms`, avg }
 }
 
+// 并行刷新所有服务地址并广播网络状态。
 export async function refreshNetwork() {
   if (refreshing) return refreshing
   refreshing = (async () => {
@@ -76,6 +80,7 @@ export async function refreshNetwork() {
   }
 }
 
+// 探测页面中声明的全部网络链路。
 export async function probeAllLinks() {
   const results = await Promise.all(TARGETS.map(async (target) => {
     const result = await probe(target)
@@ -90,6 +95,7 @@ export async function probeAllLinks() {
   return results
 }
 
+// 启动在线状态监听和每 30 秒一次的页面可见网络探测。
 export function startNetworkMonitor() {
   if (monitorStarted) return
   monitorStarted = true

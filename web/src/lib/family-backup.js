@@ -2,6 +2,7 @@
 import { openModal } from './modal.js'
 import { safeImport } from './lazy.js'
 
+// 打开家庭备份管理界面。
 export async function showFamilyBackup() {
   const mod = await safeImport(() => import('../components/dialogs.js'), '家庭备份')
   if (!mod) return

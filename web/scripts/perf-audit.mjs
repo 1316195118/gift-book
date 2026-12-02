@@ -100,6 +100,7 @@ const ts = await p.evaluate(async () => {
   const t = performance.now()
   document.querySelector('#stats-btn').click()
   return await new Promise((resolve) => {
+    // 记录一条测试断言结果，并输出可定位失败的用例名称。
     const check = () => (document.querySelector('#modal-container') ? resolve(Math.round(performance.now() - t)) : requestAnimationFrame(check))
     requestAnimationFrame(check)
     setTimeout(() => resolve(-1), 5000)

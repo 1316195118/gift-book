@@ -116,11 +116,13 @@
   });
 
   /** 名字里带云/康的多半是男声，带晓/慧/瑶的多半是女声。 */
+  // 根据语音名称和音色特征粗略判断是否为男声。
   function looksMale(name) {
     return /yun|kang|云|康|男/i.test(name);
   }
 
   /** 命中的条目性别不符时，换成同语言的另一份。 */
+  // 为语音条目附加推断出的性别标签。
   function withGender(item, male, lang) {
     if (!item) return null;
     var other = null;
@@ -134,6 +136,7 @@
    * 顺序：完整方言标签（zh-CN-sichuan）→ 名称关键字（Huihui / Yunxi…）→ zh-CN / zh-HK / zh-TW。
    * 这样 Huihui、Kangkang、Yaoyao 这类系统音色不会被统统归成「晓晓」。
    */
+  // 按规范化名称查找语音目录条目。
   function lookup(voice) {
     if (!voice) return null;
     var lang = String(voice.lang || "").toLowerCase();

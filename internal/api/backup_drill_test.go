@@ -136,6 +136,7 @@ func TestBackupRestoreRejectsTampered(t *testing.T) {
 	}
 }
 
+// 读取并关闭 ZIP 条目，返回完整文件字节。
 func readZipEntry(entry *zip.File) ([]byte, error) {
 	rc, err := entry.Open()
 	if err != nil {

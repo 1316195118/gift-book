@@ -16,6 +16,7 @@ import { state } from '../../store.js'
 import { modal } from '../modal.js'
 import { openEvent, switchCategory } from '../actions.js'
 
+// 创建可手动完成或拒绝的异步测试控制器。
 function deferred() {
   let resolve
   const promise = new Promise((ok) => { resolve = ok })

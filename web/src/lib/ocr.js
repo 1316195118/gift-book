@@ -3,9 +3,12 @@
   "use strict";
   const digits = { 零: 0, 〇: 0, 一: 1, 壹: 1, 二: 2, 贰: 2, 貳: 2, 两: 2, 兩: 2, 三: 3, 叁: 3, 參: 3, 四: 4, 肆: 4, 五: 5, 伍: 5, 六: 6, 陆: 6, 陸: 6, 七: 7, 柒: 7, 八: 8, 捌: 8, 九: 9, 玖: 9 };
   const units = { 十: 10, 拾: 10, 百: 100, 佰: 100, 千: 1000, 仟: 1000 };
+  // 转义动态文本，避免其被当作 HTML 解释。
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  // 做 Unicode 兼容归一化并去掉空白，便于比较 OCR 文本。
   const clean = value => String(value ?? "").normalize("NFKC").replace(/\s/g, "");
 
+  // 把万以内的中文数字转换为整数，非法字符返回 null。
   function chineseInteger(text) {
     if (!text) return 0;
     if (![...text].every(c => c in digits || c in units || "万萬".includes(c))) return null;
@@ -32,6 +35,7 @@
     return total + section + (number ?? 0);
   }
 
+  // 把 OCR 金额文本解析为有限数值，无效输入返回 null。
   function parseAmount(value) {
     let s = clean(value).replace(/^(?:人民币|RMB|金额[:：]?|礼金[:：]?|奠仪[:：]?)/i, "").replace(/^[¥￥]/, "");
     if (/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?(?:元(?:整|正)?)?$/.test(s)) {
@@ -48,13 +52,16 @@
     return Math.round((integer + (digits[match[2]] ?? 0) / 10 + (digits[match[3]] ?? 0) / 100) * 100) / 100;
   }
 
+  // 由四点包围盒计算矩形边界、宽高和中心点。
   function rect(line) {
     const xs = line.box.map(p => p[0]), ys = line.box.map(p => p[1]);
     const x = Math.min(...xs), y = Math.min(...ys), right = Math.max(...xs), bottom = Math.max(...ys);
     return { x, y, right, bottom, w: right - x, h: bottom - y, cx: (x + right) / 2, cy: (y + bottom) / 2 };
   }
+  // 识别表头、合计和固定栏目等不应当作宾客姓名的文本。
   const header = s => /(?:礼簿|禮簿|贺礼|奠仪登记|礼金登记|合计|总计|小计|经办|登记人|收款人|第.+页)/.test(s)
     || /^(?:姓名|名字|金额|礼金|奠仪|备注|收款方式|现金|微信|支付宝|其他|元|贺|礼|奠|仪)$/.test(s);
+  // 判断文本长度像姓名且不是表头。
   const isName = s => !header(s) && /^[\p{L}\p{M}·•]{2,20}$/u.test(s);
 
   /**
@@ -62,6 +69,7 @@
    * 竖排礼簿里同一列的字共线，对每一列做最小二乘拟合，取斜率中位数。
    * 列太短（<3 字）不参与，避免噪声。
    */
+  // 根据单字中心位置估计竖排文本的倾斜角。
   function estimateSkew(lines) {
     const glyphs = lines.filter(l => /^\p{Script=Han}$/u.test(l.text));
     if (glyphs.length < 6) return 0;
@@ -94,6 +102,7 @@
     return -Math.atan(median);
   }
 
+  // 把 OCR 单字和文本行整理成姓名与金额配对记录。
   function extractRows(input, layout = "auto") {
     let lines = input.filter(l => l && typeof l.text === "string" && Array.isArray(l.box) && l.box.length === 4)
       .map(l => ({ ...l, text: clean(l.text), r: rect(l) })).filter(l => l.text);
@@ -113,6 +122,7 @@
       const avgW = glyphs.reduce((sum, l) => sum + l.r.w, 0) / glyphs.length
 
       // 用倾斜角把每个字投影到「列的横坐标」上：x 随 y 漂移的部分被扣掉
+      // 把字中心投影到去除倾斜后的横坐标。
       const projX = l => l.r.cx - tanSkew * l.r.cy
       const ordered = [...glyphs].sort((a, b) => projX(a) - projX(b))
       // 列间距通常 >= 1.5 个字宽；容差取 0.55 字宽，既容忍倾斜漂移又不会把相邻列并掉
@@ -139,6 +149,7 @@
         const medianStep = sortedSteps[Math.floor(sortedSteps.length / 2)] || avgH
         const cut = Math.max(avgH * 1.6, medianStep * 1.35)
         let run = []
+        // 把当前字符段合并为一条可供姓名匹配的文本行。
         const flush = () => {
           if (!run.length) return
           run.forEach(l => joined.add(l))
@@ -176,7 +187,9 @@
     // 竖排配对：一张礼簿的每一行通常独立成条，姓名与金额在同一水平带内。
     // 不能比中心点——「伍佰元」三字比「王强」两字长得多，中心会错开一整行。
     // 改用纵向重叠比例 + 列间距，只要处在同一条横带里就算匹配。
+    // 计算两个纵向区间重叠的长度。
     const overlap = (a1, a2, b1, b2) => Math.max(0, Math.min(a2, b2) - Math.max(a1, b1));
+    // 计算姓名与金额在当前排版方向下的位置代价。
     const cost = (name, money, mode) => {
       const a = name.r, b = money.line.r;
       if (mode === "horizontal") {
@@ -198,6 +211,7 @@
       return Infinity;
     };
     if (layout === "auto") {
+      // 返回当前集合中的有效条目数量。
       const count = mode => names.filter(n => amounts.some(a => Number.isFinite(cost(n, a, mode)))).length;
       layout = count("vertical") > count("horizontal") ? "vertical" : "horizontal";
     }
@@ -206,6 +220,7 @@
     // 避免倾斜/错行时整列金额被丢弃，同时保留提示让用户核对。
     const used = new Set()
     const pairs = [] // { row, sortKey }
+    // 把一对姓名与金额整理成待核对记录，缺金额时保留警告。
     const rowFor = (name, money, warning) => {
       if (!money) {
         return { name: name.text, amount: "", score: name.score, box: name.box, raw: name.text, warning: "未匹配金额，请补全或排除" }
@@ -221,6 +236,7 @@
         warning,
       }
     }
+    // 按横排或竖排规则生成记录排序键。
     const sortKeyOf = (rec) => {
       const r = rec.line ? rec.line.r : rec.r
       return layout === "vertical" ? [-r.cx, r.cy] : [r.cy, r.cx]
@@ -264,6 +280,7 @@
     })
   }
 
+  // 创建纸质礼簿扫描对话框，并绑定上传、识别、核对和加密导入流程。
   function open(options) {
     if (typeof document === "undefined" || document.querySelector("#paper-ocr-dialog")) return;
     const opener = document.activeElement, previousOverflow = document.body.style.overflow;
@@ -297,16 +314,22 @@
       <footer class="ocr-footer"><div><p id="ocr-status" role="status" aria-live="polite">上传礼簿后开始识别；无需外部识别服务。</p><label class="ocr-reviewed"><input type="checkbox" id="ocr-reviewed">我已对照原图，逐笔核对所选姓名、金额和重复提示</label></div><button type="button" id="ocr-import" disabled>确认导入所选记录</button></footer>`;
     document.body.append(dialog);
     document.body.style.overflow = "hidden";
-    const scan = root.GiftBookScan || null;
-    let preparing = false, stopCamera = null;
     let files = [], rows = [], busy = "", activeIndex = 0, controller, closed = false, interrupted = false, lastLayout = "auto", lowOnly = false;
+    // 在 OCR 对话框内按选择器查找元素。
     const $ = selector => dialog.querySelector(selector);
+    // 更新供读屏器播报的 OCR 状态文字。
     const status = text => { $("#ocr-status").textContent = text; };
+    // 把金额格式化为人民币显示文本。
     const money = n => new Intl.NumberFormat("zh-CN", { style: "currency", currency: "CNY" }).format(n);
+    // 返回仍可编辑或提交的已选记录。
     const writableRows = () => rows.filter(r => r.selected && !["saved", "queued"].includes(r.state));
+    // 任何内容变化后撤销「已人工核对」勾选。
     const invalidate = () => { $("#ocr-reviewed").checked = false; };
+    // 校验姓名长度和金额是否在允许范围内。
     const valid = row => row.name.trim().length >= 1 && row.name.trim().length <= 20 && parseAmount(row.amount) !== null && parseAmount(row.amount) >= .01 && parseAmount(row.amount) <= 1000000;
+    // 判断识别分数偏低或已有配对警告。
     const lowConfidence = row => Number(row.score) < .85 || !!row.warning;
+    // 收集当前记录的格式、低置信度和同名提示。
     function warnings(row) {
       const list = [];
       if (!valid(row)) list.push("请填写有效姓名和金额（0.01～100 万，最多两位小数）");
@@ -315,6 +338,7 @@
       if (row.name.trim() && (options.existing.some(x => clean(x.name) === clean(row.name)) || rows.some(x => x !== row && clean(x.name) === clean(row.name)))) list.push("存在同名记录，请确认不是重复导入");
       return [...new Set(list)];
     }
+    // 根据当前行状态刷新金额、按钮和导入可用性。
     function sync() {
       const selected = writableRows(), amount = selected.reduce((n, r) => n + (parseAmount(r.amount) ?? 0), 0);
       const saved = rows.filter(r => r.state === "saved").length, queued = rows.filter(r => r.state === "queued").length;
@@ -326,12 +350,11 @@
       lowFilter.setAttribute("aria-pressed", String(lowOnly));
       lowFilter.textContent = lowOnly ? `显示全部（${rows.length} 笔）` : `只看低置信度（${lowCount} 笔）`;
       $("#ocr-import").disabled = !!busy || !selected.length || !selected.every(valid) || !$("#ocr-reviewed").checked;
-      $("#ocr-recognize").disabled = !!busy || preparing || !files.length || saved + queued > 0;
+      $("#ocr-recognize").disabled = !!busy || !files.length || saved + queued > 0;
       $("#ocr-recognize").textContent = busy === "recognize" ? "正在本地识别…" : rows.length ? "重新识别（替换草稿）" : "开始识别";
       $("#ocr-import").textContent = busy === "import" ? "正在逐笔导入…" : "确认导入所选记录";
       $("#ocr-add-row").disabled = !!busy;
-      $("#ocr-choose").disabled = $("#ocr-camera").disabled = !!busy || preparing || saved + queued > 0;
-      dialog.querySelectorAll("[data-adjust]").forEach(button => { button.disabled = !!busy || preparing || saved + queued > 0; });
+      $("#ocr-choose").disabled = $("#ocr-camera").disabled = !!busy || saved + queued > 0;
       $("#ocr-layout").disabled = !!busy || saved + queued > 0;
       dialog.querySelectorAll("[data-remove]").forEach(button => { button.disabled = !!busy || saved + queued > 0; });
       $("#ocr-reviewed").disabled = !!busy;
@@ -343,6 +366,7 @@
         el.classList.toggle("ocr-row-warning", !locked && warnings(row).length > 0);
       });
     }
+    // 显示指定页面图片并高亮当前识别记录。
     function showImage(index, box) {
       activeIndex = index;
       const file = files[index];
@@ -357,10 +381,10 @@
         Object.assign(highlight.style, { left: `${r.x / file.result.width * 100}%`, top: `${r.y / file.result.height * 100}%`, width: `${r.w / file.result.width * 100}%`, height: `${r.h / file.result.height * 100}%` });
       }
     }
+    // 渲染上传图片缩略图和删除操作。
     function renderFiles() {
       // eslint-disable-next-line no-unsanitized/property -- 内容已 escapeHtml 转义
-      $("#ocr-thumbnails").innerHTML = files.map((f, i) => `<div class="${f.corrected ? "is-corrected" : ""}"><button type="button" data-page="${i}" title="${esc(f.file.name)}"><img src="${f.url}" alt="第 ${i + 1} 页" width="56" height="62" loading="lazy" decoding="async"><span>第 ${i + 1} 页${f.corrected ? " · 已校正" : ""}</span></button><button type="button" data-adjust="${i}" class="ocr-adjust" aria-label="调整第 ${i + 1} 页边框">边框</button><button type="button" data-remove="${i}" aria-label="移除第 ${i + 1} 页">×</button></div>`).join("");
-      $("#ocr-thumbnails").querySelectorAll("[data-adjust]").forEach(b => b.onclick = () => adjustPage(Number(b.dataset.adjust)));
+      $("#ocr-thumbnails").innerHTML = files.map((f, i) => `<div><button type="button" data-page="${i}" title="${esc(f.file.name)}"><img src="${f.url}" alt="第 ${i + 1} 页" width="56" height="62" loading="lazy" decoding="async"><span>第 ${i + 1} 页</span></button><button type="button" data-remove="${i}" aria-label="移除第 ${i + 1} 页">×</button></div>`).join("");
       $("#ocr-thumbnails").querySelectorAll("[data-page]").forEach(b => b.onclick = () => showImage(Number(b.dataset.page)));
       $("#ocr-thumbnails").querySelectorAll("[data-remove]").forEach(b => b.onclick = () => {
         if (busy || rows.some(r => r.state === "saved" || r.state === "queued")) return;
@@ -374,9 +398,11 @@
       else $(".ocr-preview").hidden = true;
       sync();
     }
+    // 把 OCR 候选或手动补录整理成可编辑草稿，并记录来源页和幂等请求编号。
     function makeRow(candidate, pageIndex) {
       return { ...candidate, pageIndex, requestId: options.newRequestId(), type: "其他", remarks: pageIndex < 0 ? "纸质礼簿导入 · 手动核对" : `纸质礼簿导入 · 第 ${pageIndex + 1} 页`, selected: !!candidate.name && candidate.amount !== "", state: "", score: candidate.score ?? 1 };
     }
+    // 渲染可编辑草稿表，过滤低置信度记录并保持各行索引与源数据一致。
     function renderRows() {
       $("#ocr-empty").hidden = rows.length > 0;
       // eslint-disable-next-line no-unsanitized/property -- 内容已 escapeHtml 转义
@@ -402,7 +428,8 @@
       });
       sync();
     }
-    async function addFiles(list, prepared = null) {
+    // 校验图片数量、格式和总大小后加入待识别列表。
+    function addFiles(list) {
       if (busy) return false;
       const incoming = [...list];
       if (files.length + incoming.length > 10 || files.reduce((n, f) => n + f.file.size, 0) + incoming.reduce((n, f) => n + f.size, 0) > 30 * 1024 * 1024) {
@@ -414,93 +441,26 @@
         }
       }
       if (rows.length && !confirm("添加图片会清空当前核对草稿，是否继续？")) return false;
-      incoming.forEach((f, k) => {
+      incoming.forEach((f) => {
         if (files.some(x => x.file.name === f.name && x.file.size === f.size && x.file.lastModified === f.lastModified)) return;
-        const meta = (prepared && prepared[k]) || {};
-        files.push({ file: f, original: meta.original || f, corrected: !!meta.corrected, url: URL.createObjectURL(f) });
+        files.push({ file: f, url: URL.createObjectURL(f) });
       });
       activeIndex = Math.max(0, files.length - 1);
       rows = []; invalidate(); renderRows(); renderFiles();
       status(`已选择 ${files.length} 张礼簿，请点击“开始识别”。`);
       return true;
     }
-    /** Gallery / system-camera photos: find the sheet edges and flatten them first. */
-    async function prepareAndAdd(list, interactive) {
+    // 把系统相机或文件选择得到的图片直接交给统一格式、数量和体积校验。
+    function prepareAndAdd(list) {
       const picked = [...list];
-      if (!picked.length || busy || preparing) return;
-      if (!scan) { await addFiles(picked); return; }
-      preparing = true; sync();
-      const out = [], meta = [];
-      try {
-        for (let i = 0; i < picked.length; i++) {
-          const f = picked[i];
-          if (closed) return;
-          if (!["image/jpeg", "image/png", "image/webp"].includes(f.type) || f.size > 8 * 1024 * 1024) { out.push(f); meta.push({}); continue; }
-          status(`正在对齐第 ${i + 1} / ${picked.length} 张的纸张边框…`);
-          if (interactive && picked.length === 1) {
-            let chosen;
-            try { chosen = await scan.adjust(dialog, f, { status }); }
-            catch (_) { chosen = f; }
-            if (!chosen) { status("已取消这张照片。"); return; }
-            out.push(chosen); meta.push({ original: f, corrected: chosen !== f });
-          } else {
-            try {
-              const r = await scan.autoCorrect(f);
-              out.push(r.file); meta.push({ original: f, corrected: r.corrected });
-            } catch (_) { out.push(f); meta.push({}); }
-          }
-        }
-      } finally { preparing = false; if (!closed) sync(); }
-      if (closed) return;
-      if (await addFiles(out, meta)) {
-        const fixed = meta.filter(m => m.corrected).length;
-        status(`已加入 ${out.length} 张${fixed ? `，其中 ${fixed} 张已对齐边框并拉正` : ""}。可点缩略图上的“边框”微调，然后开始识别。`);
-      }
+      if (!picked.length || busy) return;
+      addFiles(picked);
     }
-    async function adjustPage(index) {
-      const entry = files[index];
-      if (!entry || !scan || busy || preparing || rows.some(r => r.state)) return;
-      if (rows.length && !confirm("调整边框会清空当前核对草稿，是否继续？")) return;
-      preparing = true; sync();
-      let chosen = null;
-      try { chosen = await scan.adjust(dialog, entry.original || entry.file, { status }); }
-      catch (error) { status(error.message || "图片无法读取。"); }
-      finally { preparing = false; }
-      if (closed) return;
-      if (chosen && files[index] === entry) {
-        const original = entry.original || entry.file;
-        if (chosen.size > 8 * 1024 * 1024) { status("校正后的图片超过 8MB，请缩小原图后重试。"); sync(); return; }
-        URL.revokeObjectURL(entry.url);
-        files[index] = { file: chosen, original, corrected: chosen !== original, url: URL.createObjectURL(chosen) };
-        rows = []; invalidate(); renderRows();
-        status(`第 ${index + 1} 页边框已更新，请重新识别。`);
-      }
-      activeIndex = index; renderFiles();
-      dialog.querySelector(`[data-adjust="${index}"]`)?.focus({ preventScroll: true });
+    // 调起系统相机；浏览器不支持网页叫起相机时由用户从文件选择器拍照。
+    function openCamera() {
+      if (!busy) $("#ocr-camera-file").click();
     }
-    async function openCamera() {
-      if (busy || preparing) return;
-      if (!scan || !scan.liveCameraSupported()) { $("#ocr-camera-file").click(); return; }
-      preparing = true; sync();
-      const before = files.length;
-      try {
-        await scan.camera(dialog, {
-          onCapture: file => addFiles([file], [{ original: file, corrected: true }]),
-          onOpen: stop => { stopCamera = stop; },
-        });
-      } catch (error) {
-        // Permission denied / no camera / insecure origin: use the system camera instead.
-        stopCamera = null; preparing = false; sync();
-        status(error && error.name === "NotAllowedError" ? "未获得相机权限，已改用系统相机拍照。" : "无法打开实时取景，已改用系统相机拍照。");
-        $("#ocr-camera-file").click();
-        return;
-      }
-      stopCamera = null; preparing = false;
-      if (closed) return;
-      sync();
-      $("#ocr-camera").focus({ preventScroll: true });
-      if (files.length > before && !rows.length) recognize();
-    }
+    // 逐页调用本地 OCR 接口并生成待人工核对的草稿。
     async function recognize() {
       if (busy || !files.length) return;
       if (rows.length && !confirm("重新识别将替换尚未导入的修改，是否继续？")) return;
@@ -539,6 +499,7 @@
       $("#ocr-rows input[data-field=name]")?.focus({ preventScroll: true });
       status(`${interrupted ? "部分页面识别失败，请查看原文并重试或手动补录。" : "本地识别完成。"}整理出 ${rows.length} 笔草稿，请逐笔核对；没有入账。`);
     }
+    // 逐条导入已勾选且通过人工核对的识别记录。
     async function importSelected() {
       const selected = writableRows();
       if (busy || !$("#ocr-reviewed").checked || !selected.length || !selected.every(valid)) return;
@@ -559,11 +520,13 @@
         status(`本次已导入 ${saved} 笔${queued ? `，加密待同步 ${queued} 笔` : ""}。${failure || "已导入记录不会再次提交，其余草稿可继续核对。"}`);
       }
     }
+    // 在无未提交内容时关闭扫描窗口，避免用户误丢核对草稿。
     function requestClose() {
       if (busy === "import") { status("正在导入，请等待当前批次结束。"); return; }
       if ((busy || writableRows().length) && !confirm("关闭后未导入的识别草稿将被丢弃；已导入或加密待同步的记录会保留。确定关闭？")) return;
       dialog.close();
     }
+    // 有未保存草稿时阻止直接关闭页面。
     const beforeUnload = event => {
       if (busy || writableRows().length) { event.preventDefault(); event.returnValue = ""; }
     };
@@ -583,7 +546,7 @@
     });
     dialog.addEventListener("cancel", e => { e.preventDefault(); requestClose(); });
     dialog.addEventListener("close", () => {
-      closed = true; controller?.abort(); stopCamera?.(); files.forEach(f => URL.revokeObjectURL(f.url));
+      closed = true; controller?.abort(); files.forEach(f => URL.revokeObjectURL(f.url));
       window.removeEventListener("beforeunload", beforeUnload);
       dialog.remove(); document.body.style.overflow = previousOverflow; opener?.focus?.({ preventScroll: true });
     }, { once: true });
@@ -597,11 +560,9 @@
       } catch (_) { input.click(); }
     });
     $("#ocr-camera").onclick = openCamera;
-    $("#ocr-files").onchange = () => { const list = [...$("#ocr-files").files]; $("#ocr-files").value = ""; prepareAndAdd(list, false); };
-    $("#ocr-camera-file").onchange = () => { const list = [...$("#ocr-camera-file").files]; $("#ocr-camera-file").value = ""; prepareAndAdd(list, true); };
-    $("#ocr-camera-hint").textContent = scan && scan.liveCameraSupported()
-      ? "拍照扫描会打开实时取景：对准礼簿自动找边，拿稳即自动拍摄并拉正。"
-      : "当前为局域网 http 访问，浏览器不允许网页直接取景：将调起系统相机，拍完自动找边拉正，可手动微调。";
+    $("#ocr-files").onchange = () => { const list = [...$("#ocr-files").files]; $("#ocr-files").value = ""; prepareAndAdd(list); };
+    $("#ocr-camera-file").onchange = () => { const list = [...$("#ocr-camera-file").files]; $("#ocr-camera-file").value = ""; prepareAndAdd(list); };
+    $("#ocr-camera-hint").textContent = "将调起系统相机或文件选择器；请拍清晰、平整的单页，上传后开始识别。";
     $("#ocr-recognize").onclick = recognize;
     $("#ocr-reviewed").onchange = sync;
     $("#ocr-low-filter").onclick = () => {

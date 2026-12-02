@@ -18,24 +18,31 @@ if (!browserPath) throw new Error('找不到浏览器：请设置 E2E_BROWSER')
 
 const browser = await chromium.launch({ executablePath: browserPath, headless: true })
 const failures = []
+// 记录一条测试断言结果，并输出可定位失败的用例名称。
 const check = (label, ok, detail = '') => {
   console.log(`${ok ? '✓' : '✗'} ${label}${detail ? ` — ${detail}` : ''}`)
   if (!ok) failures.push(`${label}: ${detail}`)
 }
+// 检测布局内容是否超出可用空间。
 const overflow = (page) => page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth))
+// 把日期对象转换为日期输入框使用的值。
 const dateInput = (offsetDays = 0) => {
   const value = new Date()
   value.setDate(value.getDate() + offsetDays)
+  // 按固定宽度补零，保证日期和时间字符串格式一致。
   const pad = (number) => String(number).padStart(2, '0')
   return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`
 }
+// 判断十六进制颜色是否落在暖色相范围。
 const isWarm = ([red, green, blue]) => red >= green && green >= blue && red - blue >= 12
+// 把十六进制颜色文本转换为 RGB 分量。
 const parseHex = (value) => {
   const match = /^#([0-9a-f]{6})$/i.exec(String(value || '').trim())
   if (!match) return null
   return [0, 2, 4].map((offset) => Number.parseInt(match[1].slice(offset, offset + 2), 16))
 }
 
+// 通过接口切换家庭分类并回到首页。
 async function switchCategoryTo(page, category) {
   const tab = page.locator(`[data-cat="${category}"]`)
   if (await tab.evaluate((element) => element.classList.contains('active'))) return
@@ -46,6 +53,7 @@ async function switchCategoryTo(page, category) {
   await page.waitForTimeout(650)
 }
 
+// 关闭测试启动时的轻量提示，避免遮挡后续操作。
 async function dismissLightModals(page) {
   for (let index = 0; index < 4; index += 1) {
     const skip = page.getByText('暂不开启', { exact: true }).first()

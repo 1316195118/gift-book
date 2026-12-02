@@ -10,6 +10,7 @@ import (
 	"time"
 )
 
+// 验证 OCI 上传依次发送二进制、空配置和 manifest，并携带摘要与认证头。
 func TestPushUploadsBlobConfigManifest(t *testing.T) {
 	var paths []string
 	var manifest map[string]any
@@ -53,6 +54,7 @@ func TestPushUploadsBlobConfigManifest(t *testing.T) {
 	}
 }
 
+// 验证字节内容的 SHA-256 摘要采用 OCI 的 sha256 前缀格式。
 func TestDigest(t *testing.T) {
 	got := digest([]byte("abc"))
 	want := "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"

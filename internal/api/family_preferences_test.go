@@ -7,6 +7,7 @@ import (
 	"giftbook/internal/store"
 )
 
+// 验证家庭偏好保存后可原样读取，并只包含白名单字段。
 func TestFamilyPreferencesRoundTrip(t *testing.T) {
 	env := newEnv(t)
 	cookie := env.loginFamily(t, "", store.DefaultFamilyID)
@@ -43,6 +44,7 @@ func TestFamilyPreferencesRoundTrip(t *testing.T) {
 	}
 }
 
+// 验证非法家庭偏好会被去重、限幅或丢弃，不会原样落盘。
 func TestFamilyPreferencesSanitize(t *testing.T) {
 	env := newEnv(t)
 	cookie := env.loginFamily(t, "", store.DefaultFamilyID)

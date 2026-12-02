@@ -17,6 +17,7 @@ export const PDF_PAGE_H_PT = 595.28
 
 const coverAssetDataCache = new Map()
 
+// 把 Blob 转换为 Data URL。
 function blobToDataUrl(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -26,6 +27,7 @@ function blobToDataUrl(blob) {
   })
 }
 
+// 把封面资源读取为 data URL，供独立打印窗口使用。
 async function coverAssetDataUrl(source) {
   const absolute = new URL(source, document.baseURI).href
   if (!coverAssetDataCache.has(absolute)) {
@@ -44,6 +46,7 @@ async function coverAssetDataUrl(source) {
 
 // 打印窗口可以直接加载 Vite 资源；PDF 的 SVG foreignObject 却不会可靠加载外部图片。
 // 在序列化之前把封面底图换成 data URL，保证封面与明细在同一张 PDF 中完整落盘。
+// 把封面资源内联到打印文档中。
 export async function inlineCoverAssets(root = document) {
   const images = Array.from(root.querySelectorAll('img[data-cover-src]'))
   await Promise.all(
@@ -58,6 +61,7 @@ export async function inlineCoverAssets(root = document) {
   return images.length
 }
 
+// 判断当前记录是否超出允许的录入时间。
 function isLate(gift) {
   const data = gift?.data
   if (!data) return false
@@ -72,12 +76,14 @@ function isLate(gift) {
   return at < start || at > end
 }
 
+// 打开打印选项和输出格式选择。
 export function showPrintModal() {
   const ev = st.currentEvent
   if (!ev) return showAlert('提示', '请先进入一本账簿，再进行打印或导出。')
   const copy = copyOf(ev, st.homeCategory)
   if (!st.gifts.length) return showAlert('无法打印', `当前账簿没有任何${copy.recordNoun}记录，无需打印。`)
   const options = getPrintOptions()
+  // 渲染一个打印偏好单选标签。
   const chip = (name, value, label, active) =>
     `<label class="print-option-chip${active ? ' active' : ''}"><input type="radio" name="${name}" value="${value}" ${active ? 'checked' : ''} /><span>${label}</span></label>`
   const html = `
@@ -100,6 +106,7 @@ export function showPrintModal() {
     {
       text: '签到表',
       class: 'modal-btn-ghost',
+      // 关闭打印设置并打开独立的签到表窗口。
       handler: () => {
         closeModal()
         setTimeout(() => openSignInSheet(), 80)
@@ -108,6 +115,7 @@ export function showPrintModal() {
     {
       text: '打印',
       class: 'modal-btn-primary',
+      // 保存打印偏好后打开礼簿打印窗口。
       handler: () => {
         const fontSize = document.querySelector('input[name="fontSize"]:checked')?.value || 'normal'
         const margin = document.querySelector('input[name="margin"]:checked')?.value || 'normal'
@@ -128,6 +136,7 @@ export function showPrintModal() {
 
 }
 
+// 渲染打印礼簿的数据行。
 function renderBookRows(items) {
   const copy = copyOf(st.currentEvent, st.homeCategory)
   const cells = { name: [], type: [], amount: [] }
@@ -152,6 +161,7 @@ function renderBookRows(items) {
   return `<div class="gift-book-row">${cells.name.join('')}</div><div class="gift-book-row flex-1">${cells.type.join('')}</div><div class="gift-book-row">${cells.amount.join('')}</div>`
 }
 
+// 构建打印任务所需的礼簿分页。
 export function buildPrintPages(giftList = null, coverEvent = null) {
   // 不传范围时打印整本；导出 PDF 传入所选记录，保证与 Excel / Word 是同一批数据。
   const gifts = Array.isArray(giftList) ? giftList : st.gifts
@@ -231,6 +241,7 @@ export function buildPrintPages(giftList = null, coverEvent = null) {
   return printView
 }
 
+// 向打印文档追加未返回礼金附录。
 function appendAppendix(printView, dateStr, gifts) {
   const copy = copyOf(st.currentEvent, st.homeCategory)
   const remarked = gifts.map((gift, index) => ({ ...gift, originalIndex: index })).filter((g) => g.data && g.data.remarks)
@@ -253,6 +264,7 @@ function appendAppendix(printView, dateStr, gifts) {
   }
 }
 
+// 准备打印视图、样式和分页数据。
 export async function prepareForPrint() {
   const ev = st.currentEvent
   const printView = buildPrintPages()
@@ -278,9 +290,11 @@ export async function prepareForPrint() {
   }, 0)
 }
 
+// 收集打印页需要内联的样式规则。
 export function collectPrintCss() {
   const base = []
   const print = []
+  // 遍历 CSS 规则并收集基础样式和打印媒体样式。
   const walk = (rules, bucket) => {
     for (const rule of rules) {
       if (rule.type === CSSRule.MEDIA_RULE) {
@@ -309,6 +323,7 @@ export function collectPrintCss() {
   return base.join('\n') + '\n' + print.join('\n')
 }
 
+// 把打印页面栅格化为 PDF 图像。
 export async function rasterizePrintPage(pageEl, css, themeClass, scale) {
   const widthPx = (297 / 25.4) * 96
   const heightPx = (209 / 25.4) * 96
@@ -350,6 +365,7 @@ export async function rasterizePrintPage(pageEl, css, themeClass, scale) {
   return { dataUrl: canvas.toDataURL('image/jpeg', 0.92), width: canvas.width, height: canvas.height }
 }
 
+// 把 PDF Base64 数据解码为字节。
 function pdfBase64ToBytes(base64) {
   const binary = atob(base64)
   const bytes = new Uint8Array(binary.length)
@@ -357,23 +373,29 @@ function pdfBase64ToBytes(base64) {
   return bytes
 }
 
+// 把打印图片组装为 PDF Blob。
 export function buildPdfBlob(images, pageW, pageH) {
   const encoder = new TextEncoder()
   const parts = []
   let length = 0
+  // 追加 PDF 片段字节并累计文件长度，供后续写入对象偏移。
   const push = (data) => {
     const bytes = typeof data === 'string' ? encoder.encode(data) : data
     parts.push(bytes)
     length += bytes.length
   }
   const offsets = []
+  // 记录当前 PDF 对象的字节偏移。
   const beginObj = () => offsets.push(length)
 
   push('%PDF-1.4\n%âãÏÓ\n')
   beginObj()
   push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n')
+  // 计算第 i 页页面对象的编号。
   const pageObj = (i) => 3 + i * 3
+  // 计算第 i 页图像对象的编号。
   const imageObj = (i) => 4 + i * 3
+  // 计算第 i 页内容流对象的编号。
   const contentObj = (i) => 5 + i * 3
   beginObj()
   push('2 0 obj\n<< /Type /Pages /Kids [' + images.map((_, i) => pageObj(i) + ' 0 R').join(' ') + '] /Count ' + images.length + ' >>\nendobj\n')
@@ -399,6 +421,7 @@ export function buildPdfBlob(images, pageW, pageH) {
   return new Blob(parts, { type: 'application/pdf' })
 }
 
+// 触发浏览器下载指定 Blob。
 export function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')

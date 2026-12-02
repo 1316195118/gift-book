@@ -8,11 +8,15 @@ const MIGRATED_FLAG = 'giftbook_offline_family_migrated'
 const CACHE_MAX_GIFTS = 800
 
 let activeFamily = ''
+// 返回当前家庭的本地缓存后缀，未登录时使用 default。
 const familySuffix = () => activeFamily || 'default'
+// 生成当前家庭的账簿缓存键。
 const cacheKey = () => `${CACHE_BASE}:${familySuffix()}`
+// 生成当前家庭的待补传队列键。
 const queueKey = () => `${QUEUE_BASE}:${familySuffix()}`
 
 // 由启动流程在拿到当前家庭后调用；只影响此后读写哪个家庭的缓存。
+// 切换本地缓存所属家庭，并重置单次迁移状态。
 export function setCacheFamily(familyId) {
   const next = familyId || ''
   if (next === activeFamily) return
@@ -21,6 +25,7 @@ export function setCacheFamily(familyId) {
 }
 
 // 单家庭升级到多家庭时，旧缓存没有 familyId，归入默认家庭；只迁移一次。
+// 把单家庭时代的旧缓存迁移到 default 家庭，且只执行一次。
 function migrateLegacy() {
   const suffix = familySuffix()
   if (suffix !== 'default' && suffix !== 'fam_default') return
@@ -40,6 +45,7 @@ function migrateLegacy() {
   }
 }
 
+// 读取当前家庭的离线账簿缓存，损坏时返回空结构。
 export function readCache() {
   try {
     const raw = localStorage.getItem(cacheKey())
@@ -51,12 +57,14 @@ export function readCache() {
 }
 
 // 备份恢复后清掉本机缓存的账簿数据，避免离线打开时看到恢复前的旧记录。
+// 清除指定账簿的离线缓存。
 export function clearLedgerCache() {
   const cache = readCache()
   writeCache({ ...cache, ledgers: {} })
 }
 
 // 整站还原会改动所有家庭：把各家庭的礼金缓存都清掉，避免离线读到旧数据。
+// 清除当前家庭的全部离线账簿缓存。
 export function clearAllLedgerCaches() {
   try {
     const keys = []
@@ -80,6 +88,7 @@ export function clearAllLedgerCaches() {
   }
 }
 
+// 安全写入当前家庭离线缓存，配额不足时返回失败。
 export function writeCache(data) {
   try {
     localStorage.setItem(cacheKey(), JSON.stringify(data))
@@ -99,6 +108,7 @@ const EVENT_CACHE_FIELDS = [
   'totalAmount', 'giftCount', 'hasPassword', 'template', 'coverStyle', 'location', 'kdf',
 ]
 
+// 缓存当前家庭可离线访问的账簿摘要列表。
 export function cacheEventList(allEvents) {
   const data = readCache()
   data.events = {}
@@ -116,6 +126,7 @@ export function cacheEventList(allEvents) {
   writeCache(data)
 }
 
+// 缓存指定账簿的密文礼金列表。
 export function cacheLedgerGifts(eventId, list) {
   const data = readCache()
   data.ledgers = data.ledgers || {}
@@ -132,6 +143,7 @@ export function cacheLedgerGifts(eventId, list) {
   writeCache(data)
 }
 
+// 缓存离线解锁所需的账簿密码校验值。
 export function cacheLedgerVerifier(eventId, verifier) {
   if (!verifier) return
   const data = readCache()
@@ -141,16 +153,19 @@ export function cacheLedgerVerifier(eventId, verifier) {
   writeCache(data)
 }
 
+// 读取指定账簿缓存的密码校验值。
 export function readLedgerVerifier(eventId) {
   return readCache().ledgers?.[eventId]?.verifier || null
 }
 
+// 读取指定账簿的离线缓存。
 export function readCachedLedger(eventId) {
   return readCache().ledgers?.[eventId] || null
 }
 
 // ---- 待补传队列 ----
 
+// 读取当前家庭的待补传礼金队列，损坏时返回空数组。
 export function readQueue() {
   try {
     const raw = localStorage.getItem(queueKey())
@@ -187,6 +202,7 @@ export function readQueue() {
   }
 }
 
+// 安全写入当前家庭待补传队列。
 export function writeQueue(list) {
   try {
     if (list.length) localStorage.setItem(queueKey(), JSON.stringify(list))
@@ -197,12 +213,14 @@ export function writeQueue(list) {
   }
 }
 
+// 筛选指定账簿的待补传记录。
 export function queueFor(eventId) {
   return readQueue().filter((item) => String(item.eventId) === String(eventId))
 }
 
 // 队列变化用事件广播：入队/出队可能发生在录入卡片、批量导入、OCR 三处，
 // 由需要服务端副本的模块（draft-sync）自己订阅，避免每个入口都改一遍。
+// 广播待补传队列变化，让草稿同步模块刷新服务端副本。
 function emitQueueChange(action, detail) {
   try {
     window.dispatchEvent(new CustomEvent('gb-queue-changed', { detail: { action, ...detail } }))
@@ -211,6 +229,7 @@ function emitQueueChange(action, detail) {
   }
 }
 
+// 把一条服务端未接收的加密礼金加入本机队列。
 export function enqueueGift(record) {
   const list = readQueue()
   const item = {
@@ -228,6 +247,7 @@ export function enqueueGift(record) {
   return item
 }
 
+// 按请求 ID 从待补传队列移除记录并广播变化。
 export function removeQueued(qid) {
   writeQueue(readQueue().filter((item) => item.qid !== qid))
   emitQueueChange('remove', { qid })

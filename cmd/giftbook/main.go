@@ -39,6 +39,7 @@ var (
 	flagVersion = flag.Bool("version", false, "显示版本后退出")
 )
 
+// 解析命令行参数，准备运行目录并启动账簿 HTTP 服务。
 func main() {
 	flag.Parse()
 	appVersion = resolveAppVersion()
@@ -185,6 +186,7 @@ func main() {
 	log.Println("已停止")
 }
 
+// 解析当前可执行文件所在目录，供数据路径和更新使用。
 func executableDir() string {
 	exe, err := os.Executable()
 	if err != nil {
@@ -215,6 +217,7 @@ func buildInfo() (build, version string) {
 	return info.Build, info.Version
 }
 
+// 组合当前构建号和版本信息。
 func buildLabel() string {
 	build, _ := buildInfo()
 	return build
@@ -232,6 +235,7 @@ func resolveAppVersion() string {
 	return version
 }
 
+// 读取环境变量，并在缺失时使用默认值。
 func envOr(key, fallback string) string {
 	if value := os.Getenv(key); value != "" {
 		return value
@@ -239,11 +243,13 @@ func envOr(key, fallback string) string {
 	return fallback
 }
 
+// 解析布尔环境变量，非法值安全回退到默认值。
 func envBool(key string) bool {
 	value := strings.ToLower(strings.TrimSpace(os.Getenv(key)))
 	return value == "1" || value == "true" || value == "yes"
 }
 
+// 在桌面环境中尝试用系统默认浏览器打开 Gift Book。
 func openBrowser(url string) {
 	var err error
 	switch runtime.GOOS {

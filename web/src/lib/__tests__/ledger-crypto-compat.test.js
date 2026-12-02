@@ -4,6 +4,7 @@ import '../ledger-crypto.js'
 
 const crypto = globalThis.LedgerCrypto
 
+// 按 OpenSSL EVP_BytesToKey 规则派生兼容密钥。
 function evpBytesToKey(passphrase, salt, length = 48) {
   const password = Buffer.from(String(passphrase), 'utf8')
   const chunks = []
@@ -17,18 +18,21 @@ function evpBytesToKey(passphrase, salt, length = 48) {
   return Buffer.concat(chunks).subarray(0, length)
 }
 
+// 解析旧版兼容密文的各个组成字段。
 function parseLegacy(cipherText) {
   const raw = Buffer.from(cipherText, 'base64')
   expect(raw.subarray(0, 8).toString()).toBe('Salted__')
   return { salt: raw.subarray(8, 16), cipherText: raw.subarray(16) }
 }
 
+// 使用 Node.js 加密库生成旧版测试密文。
 function nodeEncryptLegacy(text, passphrase, salt) {
   const keyIv = evpBytesToKey(passphrase, salt)
   const cipher = createCipheriv('aes-256-cbc', keyIv.subarray(0, 32), keyIv.subarray(32, 48))
   return Buffer.concat([Buffer.from('Salted__'), salt, cipher.update(text, 'utf8'), cipher.final()]).toString('base64')
 }
 
+// 使用 Node.js 加密库验证旧版测试密文。
 function nodeDecryptLegacy(cipherText, passphrase) {
   const { salt, cipherText: body } = parseLegacy(cipherText)
   const keyIv = evpBytesToKey(passphrase, salt)
@@ -36,6 +40,7 @@ function nodeDecryptLegacy(cipherText, passphrase) {
   return Buffer.concat([decipher.update(body), decipher.final()]).toString('utf8')
 }
 
+// 解析当前版本密文的各个组成字段。
 function parseV2(cipherText) {
   const raw = Buffer.from(cipherText, 'base64')
   expect(raw.subarray(0, 4).toString()).toBe('GBv2')
@@ -47,6 +52,7 @@ function parseV2(cipherText) {
   }
 }
 
+// 使用 Node.js 加密库验证当前版本密文。
 function nodeDecryptV2(cipherText, keys) {
   const { body, tag, iv, cipherText: payload } = parseV2(cipherText)
   const expected = createHmac('sha256', keys.mac).update(body).digest()
@@ -55,6 +61,7 @@ function nodeDecryptV2(cipherText, keys) {
   return Buffer.concat([decipher.update(payload), decipher.final()]).toString('utf8')
 }
 
+// 使用 Node.js 加密库生成当前版本测试密文。
 function nodeEncryptV2(text, keys) {
   const iv = randomBytes(16)
   const cipher = createCipheriv('aes-256-cbc', keys.enc, iv)

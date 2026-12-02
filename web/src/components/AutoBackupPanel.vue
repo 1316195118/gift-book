@@ -121,14 +121,17 @@ const busy = ref(false)
 const saving = ref(false)
 const fileInput = ref(null)
 
+// 把字节数格式化为便于阅读的容量文本。
 const sizeText = (bytes) => {
   const value = Number(bytes) || 0
   if (value >= 1024 * 1024) return `${(value / 1024 / 1024).toFixed(1)} MB`
   if (value >= 1024) return `${Math.round(value / 1024)} KB`
   return `${value} B`
 }
+// 把时间值格式化为本地可读文本。
 const timeText = (value) => (value ? new Date(value).toLocaleString('zh-CN') : '')
 
+// 读取自动备份配置、容量和最近错误，并填充设置面板。
 async function load() {
   try {
     const result = await api.autobackupGet()
@@ -151,6 +154,7 @@ async function load() {
   }
 }
 
+// 保存整站与家庭自动备份的开关、周期和保留份数。
 async function save() {
   if (saving.value) return
   saving.value = true
@@ -169,6 +173,7 @@ async function save() {
   }
 }
 
+// 立即生成整站备份，并在家庭备份开启时同时备份各家庭。
 async function runNow() {
   if (busy.value) return
   busy.value = true
@@ -186,6 +191,7 @@ async function runNow() {
 }
 
 let pickMode = 'restore'
+// 打开文件选择器，并记录本次选择用于校验还是还原。
 function pickFile(mode = 'restore') {
   pickMode = mode
   const input = fileInput.value
@@ -198,6 +204,7 @@ function pickFile(mode = 'restore') {
   }
 }
 
+// 读取用户选择的文件，校验后进入后续处理。
 async function onFilePicked(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
@@ -218,6 +225,7 @@ async function onFilePicked(event) {
 }
 
 // 还原前必须二次确认：已设置管理员密码要输密码，没有则要求手输「还原」
+// 通过管理员密码或确认词完成整站还原前的二次验证。
 function confirmRestore(label) {
   return new Promise((resolve) => {
     const needPassword = Boolean(st.authEnabled)
@@ -232,16 +240,19 @@ function confirmRestore(label) {
         <div class="access-error hidden" id="restore-error" role="alert"></div>
       </div>`
     {
+      // 在整站还原确认面板中显示校验或服务端错误。
       const fail = (msg) => {
         const el = document.getElementById('restore-error')
         if (el) { el.textContent = msg; el.classList.remove('hidden') }
       }
       openModal('确认还原', { type: 'html', html: body }, [
+        // 取消整站还原。
         { text: '取消', class: 'modal-btn-ghost', keepOpen: true, handler: () => { resolve(false); closeModal() } },
         {
           text: '确认还原',
           class: 'modal-btn-danger',
           keepOpen: true,
+          // 校验确认凭据并允许继续还原。
           handler: async () => {
             if (needPassword) {
               const pwd = document.getElementById('restore-pwd')?.value || ''
@@ -264,6 +275,7 @@ function confirmRestore(label) {
   })
 }
 
+// 二次确认后从服务器自动备份恢复整站数据。
 async function askRestore(file) {
   if (!(await confirmRestore(file.name))) return
   busy.value = true
@@ -287,6 +299,7 @@ async function askRestore(file) {
 }
 
 // 加密备份：口令只在弹窗里出现一次，服务端读完即弃。
+// 使用一次性口令下载整站加密备份。
 async function encryptedDownload() {
   const password = await askBackupPassword()
   if (!password) return
@@ -303,6 +316,7 @@ async function encryptedDownload() {
   }
 }
 
+// 处理上传的整站备份，必要时先询问解密口令。
 async function restoreFromFile(file) {
   if (!(await confirmRestore(file.name))) return
   let password = ''
@@ -333,10 +347,13 @@ async function restoreFromFile(file) {
   }
 }
 
+// 二次确认后删除指定的整站自动备份。
 async function askDelete(file) {
   const ok = await new Promise((resolve) => {
     openModal('删除备份', { type: 'html', html: `<p>确定删除备份「${escapeHtml(file.name)}」吗？</p><p class="confirm-note">删除后无法恢复，但其他备份不受影响。</p>` }, [
+      // 取消删除备份。
       { text: '取消', class: 'modal-btn-ghost', handler: () => resolve(false) },
+      // 确认删除备份。
       { text: '删除', class: 'modal-btn-danger', handler: () => resolve(true) },
     ])
   })

@@ -9,6 +9,7 @@ import { ceremonyText } from './ceremony.js'
 const W = 720
 const H = 900
 
+// 按画布宽度拆分文本，避免绘制时越界。
 function wrapText(ctx, text, maxWidth) {
   const chars = String(text || '').split('')
   const lines = []
@@ -25,6 +26,7 @@ function wrapText(ctx, text, maxWidth) {
   return lines
 }
 
+// 把礼金信息和主题元素绘制到画布。
 function drawCard(canvas, gift) {
   const ctx = canvas.getContext('2d')
   const event = st.currentEvent || {}
@@ -34,6 +36,7 @@ function drawCard(canvas, gift) {
   const copy = copyOf(event, st.homeCategory)
   // 画布取当前主题令牌：答谢卡和它所在的账簿用同一套纸、墨、朱砂，
   // 三套主题（红/白/自定义）换色时不用再各写一份色值。
+  // 把模板占位符替换为转义后的礼金数据。
   const token = (name, fallback) => {
     const value = getComputedStyle(document.body).getPropertyValue(name).trim()
     return value || fallback
@@ -105,6 +108,7 @@ function drawCard(canvas, gift) {
   ctx.fillText(solemn ? '奠' : custom ? '记' : '谢', sealX + sealSize / 2, sealY + sealSize / 2 + 20)
 }
 
+// 打开礼金答谢卡模板选择与图片生成面板。
 export function openThankCard(gift) {
   if (!gift?.data) return
   const canvas = document.createElement('canvas')
@@ -121,6 +125,7 @@ export function openThankCard(gift) {
     {
       text: '保存图片',
       class: 'modal-btn-primary',
+      // 把生成的答谢卡保存为图片。
       handler: () => {
         const target = document.getElementById('thank-card-canvas')
         if (!target) return

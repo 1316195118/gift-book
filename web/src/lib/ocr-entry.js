@@ -15,8 +15,10 @@ const MAX_GIFT_NAME = 20
 const MAX_GIFT_AMOUNT = 1000000
 const MIN_GIFT_AMOUNT = 0.01
 
+// 按服务端能力按需加载并打开 OCR 面板。
 export async function openOcr() {
   const targetId = st.currentEvent?.id
+  // 检查当前账簿仍可写入，并在业务限制不满足时抛出明确错误。
   const ensureWritable = () => {
     if (!targetId || st.currentEvent?.id !== targetId) throw new Error('当前账簿已切换，请重新打开扫描窗口。')
     if (st.locked) throw new Error('账簿已锁定，请先解锁后导入。')
@@ -47,6 +49,7 @@ export async function openOcr() {
     notice: lateAtOpen ? '此账簿已超出设定的录入时间；本次确认导入的记录将标记为补录，请一并核对。' : '',
     existing: st.gifts.filter((g) => g.data).map((g) => ({ name: g.data.name, amount: g.data.amount })),
     newRequestId,
+    // 导入一条识别结果并返回成功或失败状态。
     importRow: async (row) => {
       const late = ensureWritable()
       if (late && !lateAtOpen) throw new Error('账簿现已超出录入时间，请关闭并重新打开扫描窗口，核对补录提示后再导入。')
@@ -105,6 +108,7 @@ export async function openOcr() {
         return { queued: true }
       }
     },
+    // 重新读取最新状态并更新界面展示。
     refresh: async () => {
       if (st.currentEvent?.id !== targetId) return
       paintQueueCount()

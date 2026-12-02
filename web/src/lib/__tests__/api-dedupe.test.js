@@ -6,6 +6,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+// 构造测试用 JSON 响应。
 function jsonResponse(data) {
   return new Response(JSON.stringify({ success: true, data }), {
     status: 200,

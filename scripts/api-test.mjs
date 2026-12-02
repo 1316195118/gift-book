@@ -3,6 +3,7 @@ import assert from 'node:assert'
 
 const BASE = process.env.BASE || 'http://127.0.0.1:18099'
 
+// 发送接口测试请求，并把状态码和解析后的 JSON 返回给调用方。
 async function call(path, { method = 'GET', body, headers = {} } = {}) {
   const res = await fetch(BASE + path, {
     method,
@@ -20,10 +21,12 @@ async function call(path, { method = 'GET', body, headers = {} } = {}) {
 }
 
 import { createHash } from 'node:crypto'
+// 计算输入的 SHA-256 摘要。
 const sha256 = (s) => createHash('sha256').update(s).digest('hex')
 
 // 与前端 v2 格式一致的最小实现：GBv2 + IV + 密文 + MAC 的校验只要格式正确即可被服务端接受，
 // 内容由浏览器加解密，这里用固定长度的假密文验证服务端存取链路。
+// 生成结构合法但不含真实数据的测试密文。
 const fakeCipher = (seed) => {
   const body = Buffer.concat([Buffer.from('GBv2'), Buffer.from(seed.padEnd(16, '0').slice(0, 16)), Buffer.alloc(48, 7)])
   return body.toString('base64')
@@ -31,6 +34,7 @@ const fakeCipher = (seed) => {
 
 const noPass = sha256('')
 
+// 依次验证账簿、礼金、鉴权、备份和自动备份 API 契约。
 async function main() {
   const suffix = Date.now().toString(36)
 

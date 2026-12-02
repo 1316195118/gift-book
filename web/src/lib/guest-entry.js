@@ -12,6 +12,7 @@ import { guestQrPosterInfo, renderGuestQrPoster } from './guest-qr-poster.js'
 let info = null
 let pending = []
 
+// 返回当前账簿可分享的宾客登记链接。
 function guestLink() {
   if (!info?.url) return ''
   // 保留当前部署路径，兼容反向代理挂在 /giftbook/ 这类子路径的情况。
@@ -22,6 +23,7 @@ function guestLink() {
   return base.href
 }
 
+// 把宾客链接过期时间转换为面向用户的说明。
 function guestExpiryText(expiresAt = info?.expiresAt) {
   if (!expiresAt) return '长期有效，关闭扫码登记时失效'
   const at = new Date(expiresAt)
@@ -36,12 +38,14 @@ function guestExpiryText(expiresAt = info?.expiresAt) {
   })}`
 }
 
+// 并行刷新宾客登记开关状态与待确认记录。
 async function refresh(ev) {
   const [status, list] = await Promise.all([api.guestToggle(ev.id, true), api.guestPending(ev.id)])
   info = status.data || {}
   pending = Array.isArray(list.data) ? list.data : []
 }
 
+// 生成宾客登记开关、二维码和待确认列表的弹窗内容。
 function bodyHtml() {
   const link = guestLink()
   const rows = pending.length
@@ -78,6 +82,7 @@ function bodyHtml() {
     </div>`
 }
 
+// 二次确认后关闭旧链接并生成新的宾客登记令牌。
 async function confirmRegenerate(ev) {
   showConfirm(
     '重新生成二维码',
@@ -95,6 +100,7 @@ async function confirmRegenerate(ev) {
   )
 }
 
+// 打开宾客登记二维码供分享或打印。
 async function showGuestQr(ev) {
   const link = guestLink()
   if (!link) return showAlert('无法生成二维码', '登记链接尚未开启，请重新打开扫码登记。')
@@ -146,6 +152,7 @@ async function showGuestQr(ev) {
         text: '重新生成二维码',
         class: 'modal-btn-ghost',
         keepOpen: true,
+        // 用户确认重新生成宾客登记链接。
         handler: () => confirmRegenerate(ev),
       },
     ], { dismissable: true })
@@ -154,6 +161,7 @@ async function showGuestQr(ev) {
   }
 }
 
+// 将一条宾客登记确认并写入当前账簿。
 async function confirmOne(ev, id) {
   const item = pending.find((entry) => entry.id === id)
   if (!item) return false
@@ -168,6 +176,7 @@ async function confirmOne(ev, id) {
   return true
 }
 
+// 逐条确认选中的宾客登记，并汇总成功数量。
 async function confirmMany(ev, ids) {
   let done = 0
   for (const id of ids) {
@@ -185,8 +194,10 @@ async function confirmMany(ev, ids) {
   if (done) notify.success('已确认入库', `已写入 ${done} 条登记。`)
 }
 
+// 打开宾客扫码登记面板，并提供开关、二维码和待确认记录操作。
 function show(ev) {
   openModal('宾客扫码登记', { type: 'html', html: bodyHtml() }, [
+    // 关闭宾客扫码登记入口。
     { text: '关闭扫码登记', class: 'modal-btn-ghost', handler: async () => {
         try {
           await api.guestToggle(ev.id, false)
@@ -260,6 +271,7 @@ function show(ev) {
   })
 }
 
+// 打开当前账簿的宾客扫码登记面板。
 export async function openGuestPanel(ev) {
   try {
     await refresh(ev)

@@ -18,6 +18,7 @@ var errGuestLedgerEnded = errors.New("guest ledger ended")
 // 主家在账簿里确认时才用账簿密钥加密入库，并立即删除明文。
 // 这是有意的设计取舍：服务端没有账簿密钥，无法替主家加密。
 
+// 根据宾客令牌定位仍有效的账簿。
 func (s *Server) findGuestEvent(token string) (string, store.Record, bool) {
 	if len(token) < 16 || len(token) > 64 {
 		return "", nil, false
@@ -64,6 +65,7 @@ func guestExpiresAt(event store.Record) (time.Time, bool) {
 	return time.Time{}, false
 }
 
+// 计算或读取宾客登记链接的过期时间。
 func guestExpiresAtValue(event store.Record) string {
 	expiresAt, ok := guestExpiresAt(event)
 	if !ok {
@@ -230,6 +232,7 @@ func (s *Server) listGuestPending(w http.ResponseWriter, r *http.Request, id str
 	return true
 }
 
+// 返回当前家庭账簿收到的待确认宾客登记。
 func (s *Server) handleGuestPending(w http.ResponseWriter, r *http.Request, id string) {
 	if !s.listGuestPending(w, r, id) {
 		return
@@ -242,6 +245,7 @@ func (s *Server) handleGuestPending(w http.ResponseWriter, r *http.Request, id s
 	writeJSON(w, http.StatusOK, response{Success: true, Data: items})
 }
 
+// 校验账簿归属后忽略一条待确认的宾客登记。
 func (s *Server) handleGuestDismiss(w http.ResponseWriter, r *http.Request, id string) {
 	if !s.listGuestPending(w, r, id) {
 		return

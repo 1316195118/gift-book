@@ -2,14 +2,47 @@
 .gitignore
 .edge*
 .shots*
+.vite*
+.tmp-*
+.workbuddy-ai
+.agents
+.claude
+.vscode
+.idea
 build/
 rundata/
 data/
 config/
 backups/
-.tmp-*
 giftbook
 giftbook.exe
 giftbook.exe~
 *.log
 *.exe~
+
+# 前端依赖和构建产物由镜像内的 npm/Vite 重新生成。
+web/node_modules/
+web/dist/
+web/coverage/
+webapp/dist/
+
+# OCR 依赖和模型必须在镜像构建阶段按锁定版本重新获取。
+ocr/models/
+ocr/venv/
+ocr/__pycache__/
+ocr/*.onnx
+ocr/*.tgz
+ocr/*.whl
+
+# 本地封面母版不参与生产构建，避免扩大上下文或误带设计原稿。
+web/src/assets/covers/*.png
+web/src/assets/covers/revised/
+
+# 本地环境变量和私钥不发送给 Docker daemon。
+.env
+.env.*
+!/.env.example
+*.pem
+*.key
+*.p12
+*.pfx

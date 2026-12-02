@@ -12,6 +12,7 @@ import (
 
 const maxPendingDrafts = 500
 
+// 校验并裁剪待补传草稿，拒绝超限或畸形字段。
 func cleanPendingDraft(raw any, familyID string) (string, store.Record, bool) {
 	src, ok := raw.(map[string]any)
 	if !ok {

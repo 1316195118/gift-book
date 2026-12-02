@@ -38,8 +38,10 @@ type Version struct {
 	Raw                 string
 }
 
+// 把当前值格式化为稳定的展示文本。
 func (v Version) String() string { return fmt.Sprintf("v%d.%d.%d", v.Major, v.Minor, v.Patch) }
 
+// 比较两个版本号，判断当前版本是否更新。
 func (v Version) newerThan(other Version) bool {
 	if v.Major != other.Major {
 		return v.Major > other.Major
@@ -50,6 +52,7 @@ func (v Version) newerThan(other Version) bool {
 	return v.Patch > other.Patch
 }
 
+// 把语义化版本拆为数字段，并在格式无效时安全返回。
 func parseVersion(raw string) (Version, bool) {
 	raw = strings.TrimPrefix(strings.TrimSpace(raw), "v")
 	parts := strings.Split(raw, ".")
@@ -89,6 +92,7 @@ type Manager struct {
 	proxy      string
 }
 
+// 创建服务实例，并初始化依赖、目录和默认数据。
 func New(configDir, currentVersion string) *Manager {
 	m := &Manager{
 		client:     oci.New(repo),
@@ -115,6 +119,7 @@ type Config struct {
 	Proxy string `json:"proxy"`
 }
 
+// 构造更新配置文件的受控路径。
 func (m *Manager) configPath() string {
 	return filepath.Join(m.configDir, "update-config.json")
 }

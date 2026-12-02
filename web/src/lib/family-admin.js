@@ -11,6 +11,7 @@ let families = []
 let busy = false
 
 // 访问码强度实时提示：输入时更新文本，弱码标红。
+// 更新家庭访问码输入框的状态提示。
 function paintCodeHint(inputId, hintId) {
   const input = document.getElementById(inputId)
   const hint = document.getElementById(hintId)
@@ -20,10 +21,12 @@ function paintCodeHint(inputId, hintId) {
   hint.classList.toggle('is-warning', state.level === 'weak' && Boolean(input.value.trim()))
 }
 
+// 返回家庭访问控制状态的展示文字。
 function statusText(item) {
   return item.hasCode ? '已设访问码' : '免访问码（开放家庭）'
 }
 
+// 汇总家庭数量与账簿数，并重新渲染完整家庭列表。
 function renderList() {
   const list = document.getElementById('gb-family-list')
   if (!list) return
@@ -49,6 +52,7 @@ function renderList() {
 }
 
 // 管理员导入家庭备份：后台会新建家庭并重新分配冲突的账簿编号。
+// 打开家庭备份导入面板。
 function openImportFamily(file) {
   const encrypted = /\.gbenc$/i.test(file.name)
   const html = `
@@ -65,11 +69,13 @@ function openImportFamily(file) {
       text: '导入',
       class: 'modal-btn-primary',
       keepOpen: true,
+      // 校验并提交家庭备份导入。
       handler: async () => {
         const name = document.getElementById('gb-import-name')?.value.trim() || ''
         const code = document.getElementById('gb-import-code')?.value.trim() || ''
         const password = document.getElementById('gb-import-password')?.value || ''
         const box = document.getElementById('gb-import-error')
+        // 在家庭备份导入表单中显示名称、访问码或口令错误。
         const fail = (message) => { if (box) box.textContent = message }
         if (!name) return fail('请填写家庭名称')
         const problem = familyCodeProblem(code)
@@ -96,11 +102,13 @@ function openImportFamily(file) {
   afterModalRender(() => paintCodeHint('gb-import-code', 'gb-import-code-hint'))
 }
 
+// 显示家庭管理员面板错误，传入空文本时清除。
 function setError(text) {
   const el = document.getElementById('gb-family-error')
   if (el) el.textContent = text || ''
 }
 
+// 打开站点管理员家庭管理面板。
 function showAdmin() {
   const authReady = Boolean(st.authEnabled)
   const html = `
@@ -161,12 +169,14 @@ function showAdmin() {
   })
 }
 
+// 从服务端重新加载家庭列表并重绘管理员面板。
 async function refresh() {
   const result = await api.listFamilies()
   families = Array.isArray(result.data) ? result.data : []
   renderList()
 }
 
+// 创建家庭并初始化访问控制。
 async function createFamily() {
   if (busy) return
   if (!st.authEnabled) return setError('开启多家庭前，请先在「设置 → 管理员密码」里设置管理员密码。')
@@ -204,6 +214,7 @@ async function createFamily() {
 }
 
 
+// 以站点管理员身份选择并进入指定家庭。
 async function enterFamily(item) {
   try {
     await api.familyLogin({ familyId: item.id })
@@ -218,6 +229,7 @@ async function enterFamily(item) {
   }
 }
 
+// 打开指定家庭的管理菜单。
 function openFamilyMenu(item) {
   const html = `
     <div id="gb-family-menu" class="gb-family-menu">
@@ -247,6 +259,7 @@ function openFamilyMenu(item) {
   })
 }
 
+// 打开把家庭切换为免访问码的确认面板。
 function openToOpen(item) {
   confirm('改为开放家庭', `「${item.name}」将取消访问码，任何能打开本站的人都能进入。确定吗？`, async () => {
     try {
@@ -259,6 +272,7 @@ function openToOpen(item) {
   })
 }
 
+// 二次确认后让指定家庭的所有设备重新验证。
 function forceLogout(item) {
   confirm('退出所有设备', `将让「${item.name}」的所有设备重新输入访问码，包括当前设备。确定吗？`, async () => {
     try {
@@ -271,6 +285,7 @@ function forceLogout(item) {
   })
 }
 
+// 打开重置家庭访问码的面板。
 function openReset(item) {
   const html = `
     <div id="gb-family-reset">
@@ -284,6 +299,7 @@ function openReset(item) {
       text: '保存',
       class: 'modal-btn-primary',
       keepOpen: true,
+      // 保存家庭名称和新的访问码。
       handler: async () => {
         const code = String(document.getElementById('gb-family-new-code')?.value || '').trim()
         const err = document.getElementById('gb-family-reset-error')
@@ -313,6 +329,7 @@ function openReset(item) {
   })
 }
 
+// 打开家庭管理入口和家庭列表。
 export async function showFamilyAdmin() {
   try {
     const result = await api.listFamilies()
@@ -325,6 +342,7 @@ export async function showFamilyAdmin() {
 }
 
 // 删除家庭：醒目警告 + 输入家庭名 + 二次输入管理员密码。
+// 打开家庭归档删除的二次确认面板。
 function openDelete(item) {
   const html = `
     <div id="gb-family-delete">
@@ -349,9 +367,11 @@ function openDelete(item) {
       text: '永久删除家庭',
       class: 'modal-btn-danger',
       keepOpen: true,
+      // 输入家庭名称和管理员密码后归档删除家庭。
       handler: async () => {
         const name = String(document.getElementById('gb-family-delete-name')?.value || '').trim()
         const password = String(document.getElementById('gb-family-delete-password')?.value || '')
+        // 在删除家庭确认框中显示名称或管理员密码错误。
         const fail = (message) => {
           const el = document.getElementById('gb-family-delete-error')
           if (el) el.textContent = message
@@ -371,6 +391,7 @@ function openDelete(item) {
                    <p class="confirm-note">需要时可以到「设置 → 家庭归档」恢复；恢复后是一个新的开放家庭。</p>`
                 : `<p class="confirm-note">该家庭没有账簿，没有生成账簿归档${data.backups ? '；服务器自动备份已移到 .trash 下的独立目录' : ''}。</p>`}
             </div>`,
+          // 刷新页面以移除已归档删除的家庭。
           }, [{ text: '知道了', class: 'modal-btn-primary', handler: () => location.reload() }], { size: 'default', dismissable: true })
         } catch (error) {
           fail(error.message || '删除失败，请重试')

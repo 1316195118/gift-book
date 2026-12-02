@@ -14,6 +14,7 @@ const STEPS = [
 
 // 把服务端 stage 映射到四段步骤条的当前索引。
 // 服务端阶段：preparing / downloading / installing / complete；succeeded 视为全过。
+// 把更新任务阶段映射为界面步骤。
 export function stageToStep(job) {
   if (!job) return 0
   if (job.state === 'succeeded') return 4
@@ -28,6 +29,7 @@ export function stageToStep(job) {
   return 0
 }
 
+// 生成更新进度步骤的标记。
 function stepMarkup(current, done) {
   return STEPS.map((step, index) => {
     const cls = done || index < current ? 'is-done' : index === current ? 'is-current' : ''
@@ -38,6 +40,7 @@ function stepMarkup(current, done) {
   }).join('')
 }
 
+// 生成更新进度浮层结构。
 function overlayMarkup(job) {
   const version = escapeHtml(updateVersionLabel(job?.version) || '新版本')
   const current = escapeHtml(updateVersionLabel(job?.current) || '')
@@ -82,6 +85,7 @@ function overlayMarkup(job) {
   </div>`
 }
 
+// 创建或复用更新进度浮层。
 function ensureOverlay() {
   let root = document.getElementById(ID)
   if (!root) {
@@ -94,6 +98,7 @@ function ensureOverlay() {
 }
 
 // 打开/更新浮层。onClose 只在用户主动关闭时触发一次（收尾自动关闭不触发）。
+// 展示当前更新任务进度。
 export function openUpdateOverlay(job, onClose = null) {
   const root = ensureOverlay()
   root.hidden = false
@@ -110,6 +115,7 @@ export function openUpdateOverlay(job, onClose = null) {
 }
 
 // 只更新进度数字/条/步骤，不重建 DOM，避免闪烁与焦点丢失。
+// 刷新更新进度、说明和操作状态。
 export function paintUpdateOverlay(job) {
   const root = document.getElementById(ID)
   if (!root || root.hidden || !job) return
@@ -139,6 +145,7 @@ export function paintUpdateOverlay(job) {
 }
 
 // 收尾态：整卡重绘为成功/失败样式。
+// 展示更新完成或失败结果。
 export function finishUpdateOverlay(job) {
   const root = document.getElementById(ID)
   if (!root || root.hidden) return
@@ -146,6 +153,7 @@ export function finishUpdateOverlay(job) {
   root.innerHTML = overlayMarkup(job)
 }
 
+// 关闭更新进度浮层并恢复页面状态。
 export function closeUpdateOverlay() {
   const root = document.getElementById(ID)
   if (!root) return
@@ -153,6 +161,7 @@ export function closeUpdateOverlay() {
   root.innerHTML = ''
 }
 
+// 判断更新进度浮层是否正在显示。
 export function isUpdateOverlayOpen() {
   const root = document.getElementById(ID)
   return Boolean(root && !root.hidden)

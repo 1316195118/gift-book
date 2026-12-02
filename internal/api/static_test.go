@@ -119,6 +119,7 @@ func TestStaticGzipAndVary(t *testing.T) {
 	})
 }
 
+// 验证静态资源第二次读取复用内存缓存，不再访问文件系统。
 func TestStaticAssetReusedFromMemory(t *testing.T) {
 	original := []byte(strings.Repeat("cached static payload\n", 100))
 	assets := fstest.MapFS{"assets/app.js": {Data: original}}
@@ -142,6 +143,7 @@ func TestStaticAssetReusedFromMemory(t *testing.T) {
 	}
 }
 
+// 验证公开页面注入个性化标题、描述和规范链接后仍可正常访问。
 func TestPersonalizeIndexForPublicPages(t *testing.T) {
 	server := &Server{}
 	server.publicURL = "https://giftbook.example"

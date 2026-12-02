@@ -13,6 +13,7 @@ const LABELS = {
   reburial: '安葬时间',
 }
 
+// 返回当前礼仪类别的简短标签。
 export function ceremonyLabel(event, category) {
   const key = String(event?.template || '')
   if (LABELS[key]) return LABELS[key]
@@ -21,6 +22,7 @@ export function ceremonyLabel(event, category) {
 }
 
 // 卡片上一行放得下的写法：11月17日 12:08；跨年时补年份。
+// 根据账簿日期生成礼仪阶段提示。
 export function ceremonyText(event, now = new Date()) {
   const raw = String(event?.ceremonyAt || '')
   if (!raw) return ''
@@ -34,12 +36,14 @@ export function ceremonyText(event, now = new Date()) {
   return `${date} ${time}`
 }
 
+// 生成活动礼簿需要的日期、时间和类别输入项。
 export const ceremonyInputs = (value) => {
   const raw = String(value || '')
   return { date: raw.slice(0, 10), time: raw.slice(11, 16) }
 }
 
 // 距离正期还有多少天：优先用婚礼/殡期时间，没填则用账簿结束日期；两者都没有返回空。
+// 计算目标日期与当前日期的相对天数文案。
 export function daysUntilText(event, now = new Date()) {
   let base = null
   if (event?.ceremonyAt) {

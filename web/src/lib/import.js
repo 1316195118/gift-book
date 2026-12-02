@@ -16,6 +16,7 @@ const PAYMENT_TYPES = ['现金', '支付宝', '微信', '其他']
 let pending = { records: [], errors: [], fileName: '' }
 
 // 解析 CSV：支持 UTF-8 BOM、双引号包裹、"" 转义、CRLF。
+// 解析 CSV 文本，并安全处理引号、逗号和换行。
 export function parseCsv(text) {
   const s = String(text == null ? '' : text).replace(/^\ufeff/, '')
   const rows = []
@@ -58,6 +59,7 @@ export function parseCsv(text) {
 }
 
 // 按表头（若有）或列序把行映射为礼金记录，并收集错误行。
+// 把表格行映射为待确认的礼金草稿。
 export function mapRows(rows) {
   if (!rows.length) return { records: [], errors: [] }
   const header = rows[0].map((c) => String(c).trim())
@@ -96,6 +98,7 @@ export function mapRows(rows) {
   return { records, errors }
 }
 
+// 打开表格批量导入面板。
 export function openImport() {
   if (st.currentEvent?.archived === true) {
     return showAlert('账簿已结簿', '这本账簿已结簿并设为只读；如需导入请先到「设置」解除结簿。')
@@ -113,6 +116,7 @@ export function openImport() {
     </div>`
   openModal('批量导入礼金', { type: 'html', html }, [
     { text: '取消', class: 'modal-btn-ghost' },
+    // 取消本次批量导入。
     { text: '确认导入', class: 'modal-btn-primary', keepOpen: true, handler: () => confirmImport() },
   ], { size: 'large' })
   afterModalRender(() => {
@@ -131,6 +135,7 @@ export function openImport() {
   })
 }
 
+// 显示表格导入错误，并在消息为空时隐藏错误区域。
 function setError(message) {
   const el = document.getElementById('import-error')
   if (!el) return
@@ -138,6 +143,7 @@ function setError(message) {
   el.classList.toggle('hidden', !message)
 }
 
+// 根据校验结果渲染导入预览和错误列表。
 function renderPreview() {
   const summary = document.getElementById('import-summary')
   const preview = document.getElementById('import-preview')
@@ -157,6 +163,7 @@ function renderPreview() {
   preview.innerHTML = `<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">${head}${body}</table></div>${more}${errBox}`
 }
 
+// 二次确认后逐条导入已校验的礼金草稿。
 async function confirmImport() {
   if (st.locked) return showAlert('账簿已锁定', '请先解锁账簿后再导入。')
   if (!pending.records.length) return showAlert('没有可导入的数据', '请选择 CSV 文件并确认解析结果。')

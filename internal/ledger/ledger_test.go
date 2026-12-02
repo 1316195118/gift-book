@@ -6,11 +6,13 @@ import (
 	"testing"
 )
 
+// 生成当前存储分区使用的唯一键。
 func keyOf(password string) string {
 	sum := sha256.Sum256([]byte(password))
 	return hex.EncodeToString(sum[:])
 }
 
+// 验证未设置管理密码的账簿默认允许访问。
 func TestNoPasswordLedgerIsOpen(t *testing.T) {
 	event := map[string]any{"id": "e"}
 	for k, v := range VerifierFields(NoPassKey) {
@@ -24,6 +26,7 @@ func TestNoPasswordLedgerIsOpen(t *testing.T) {
 	}
 }
 
+// 验证账簿校验器只接受对应密钥，其他密钥均失败。
 func TestVerifierMatchesOnlyCorrectKey(t *testing.T) {
 	key := keyOf("secret")
 	event := map[string]any{}
@@ -44,6 +47,7 @@ func TestVerifierMatchesOnlyCorrectKey(t *testing.T) {
 	}
 }
 
+// 验证相同密码在不同账簿中生成不同的加盐校验值。
 func TestVerifierIsSaltedPerLedger(t *testing.T) {
 	key := keyOf("same")
 	a := VerifierFields(key)
@@ -56,6 +60,7 @@ func TestVerifierIsSaltedPerLedger(t *testing.T) {
 	}
 }
 
+// 验证账簿公开视图不包含密码哈希和密钥等敏感字段。
 func TestPublicHidesSecrets(t *testing.T) {
 	key := keyOf("secret")
 	event := map[string]any{"id": "e", "name": "账簿"}
@@ -76,6 +81,7 @@ func TestPublicHidesSecrets(t *testing.T) {
 	}
 }
 
+// 验证旧版密码哈希可迁移为新格式，并继续用原密码解锁。
 func TestMigrateLegacyPasswordHash(t *testing.T) {
 	key := keyOf("legacy")
 	event := map[string]any{"id": "old", "passwordHash": key}
@@ -96,6 +102,7 @@ func TestMigrateLegacyPasswordHash(t *testing.T) {
 	}
 }
 
+// 验证损坏的旧哈希不会误放行访问，账簿保持锁定。
 func TestMigrateMalformedHashKeepsLocked(t *testing.T) {
 	event := map[string]any{"id": "bad", "passwordHash": "not-a-hash"}
 	changed, ok := Migrate(event)
@@ -107,6 +114,7 @@ func TestMigrateMalformedHashKeepsLocked(t *testing.T) {
 	}
 }
 
+// 验证账簿密钥输入会统一空白和大小写后再比较。
 func TestNormalizeKey(t *testing.T) {
 	upper := keyOf("x")
 	upper = string([]byte(upper))

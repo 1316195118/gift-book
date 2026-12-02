@@ -23,11 +23,13 @@ const failures = []
 let currentPage = null
 let pageErrors = []
 
+// 记录一条测试断言结果，并输出可定位失败的用例名称。
 function check(label, ok, detail = '') {
   console.log(`${ok ? '✓' : '✗'} ${label}${detail ? ` — ${detail}` : ''}`)
   if (!ok) failures.push(`${label}: ${detail}`)
 }
 
+// 循环关闭自动备份等引导；优先点“暂不开启”，否则按 Esc。
 async function dismiss(page) {
   for (let index = 0; index < 6; index += 1) {
     if (!(await page.locator('#modal-container').count())) return
@@ -42,12 +44,14 @@ async function dismiss(page) {
   }
 }
 
+// 等待弹窗动画结束并确认其可见状态。
 async function settleModal(page) {
   await page.waitForTimeout(360)
   await dismiss(page)
   await page.waitForTimeout(120)
 }
 
+// 在设置页创建用于洞察测试的账簿。
 async function createLedger(page, name) {
   await page.goto(BASE + '/', { waitUntil: 'networkidle' })
   await dismiss(page)
@@ -63,6 +67,7 @@ async function createLedger(page, name) {
   await dismiss(page)
 }
 
+// 从首页进入创建流程并建立测试账簿。
 async function createLedgerFromHome(page, name) {
   await page.locator('#home-create-btn').click()
   await page.locator('#setup-screen').waitFor({ state: 'visible' })
@@ -74,6 +79,7 @@ async function createLedgerFromHome(page, name) {
   await settleModal(page)
 }
 
+// 通过录入表单新增一条测试礼金。
 async function addGift(page, name, amount) {
   // 首次录入后可能弹出自动备份引导；先清干净遮罩再操作表单。
   await settleModal(page)
@@ -87,6 +93,7 @@ async function addGift(page, name, amount) {
   await settleModal(page)
 }
 
+// 检查弹窗边界是否完整落在当前视口内。
 async function modalFits(page, width, height) {
   // 移动端从底部托起有 260ms 入场动画，等动画结束再检查最终布局。
   await page.waitForTimeout(360)
@@ -94,7 +101,8 @@ async function modalFits(page, width, height) {
   return Boolean(box) && box.x >= -1 && box.y >= -1 && box.x + box.width <= width + 1 && box.y + box.height <= height + 1
 }
 
-async function enter(page, label) {
+// 输出当前回归场景的小标题，便于定位长流程中的失败步骤。
+function section(label) {
   console.log('…', label)
 }
 
@@ -118,11 +126,11 @@ try {
   const operatorText = await page.locator('.operator-chip').textContent()
   check('操作人可切换并回显', operatorText.includes('账房甲'), operatorText)
 
-  await enter(page, '录入大额记录')
+  section('录入大额记录')
   await addGift(page, '测试客', 6000)
   check('大额记录进入核对队列', await page.locator('#review-btn .main-tool-badge').isVisible())
 
-  await enter(page, '核对操作人修改痕迹')
+  section('核对操作人修改痕迹')
   await page.locator('#gift-book-content .name-cell').first().click()
   await page.locator('[data-details-index]').waitFor({ state: 'visible' })
   check('详情显示录入操作人', (await page.locator('[data-details-index]').textContent()).includes('账房甲'))
@@ -135,7 +143,7 @@ try {
   await page.locator('#modal-close').click()
   await page.waitForTimeout(250)
 
-  await enter(page, '打开异常核对')
+  section('打开异常核对')
   await page.locator('#review-btn').click()
   await page.locator('.gb-review-queue').waitFor({ state: 'visible' })
   check('异常核对面板可见', await page.getByText('大额礼金', { exact: true }).first().isVisible())
@@ -153,7 +161,7 @@ try {
   await page.locator('#modal-close').click()
   await page.waitForTimeout(250)
 
-  await enter(page, '打开年度报告')
+  section('打开年度报告')
   await page.locator('#stats-btn').click()
   await page.locator('#annual-report-btn').waitFor({ state: 'visible' })
   await page.locator('#annual-report-btn').click()
@@ -170,7 +178,7 @@ try {
   await page.locator('#modal-close').click()
   await page.waitForTimeout(250)
 
-  await enter(page, '查看来宾档案')
+  section('查看来宾档案')
   await page.locator('#guest-profile-btn').click()
   await page.locator('.gb-profile-panel').waitFor({ state: 'visible' })
   await page.locator('.gb-profile-person').first().waitFor({ state: 'visible', timeout: 15000 })
@@ -180,7 +188,7 @@ try {
   await page.locator('#modal-close').click()
   await page.waitForTimeout(250)
 
-  await enter(page, '打开备份健康中心')
+  section('打开备份健康中心')
   await page.locator('.main-back').click()
   await page.locator('#home-settings-btn').waitFor({ state: 'visible' })
   await page.locator('#home-settings-btn').click()
@@ -192,7 +200,7 @@ try {
   await page.screenshot({ path: join(OUT, '390-backup-health.png') })
   await page.locator('#modal-close').click()
 
-  await enter(page, '创建第二本账簿并验证跨簿档案')
+  section('创建第二本账簿并验证跨簿档案')
   const secondEventName = `第二账簿-${Date.now().toString(36).slice(-4)}`
   await createLedgerFromHome(page, secondEventName)
   await addGift(page, '测试客', 100)
@@ -210,17 +218,17 @@ try {
   await context.close()
 
   for (const [label, width, height] of VIEWPORTS) {
-    await enter(page, `响应式 ${label}`)
+    section(`响应式 ${label}`)
     const extra = await browser.newContext({ viewport: { width, height }, isMobile: width < 768, hasTouch: true })
     const view = await extra.newPage()
     currentPage = view
-    await enter(view, `${label} 创建账簿`)
+    section(`${label} 创建账簿`)
     await createLedger(view, `响应式-${label}-${Date.now().toString(36).slice(-4)}`)
-    await enter(view, `${label} 录入礼金`)
+    section(`${label} 录入礼金`)
     await addGift(view, '多分辨率来宾', 5000)
     const overflow = await view.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth))
     check(`${label} 记账页无横向溢出`, overflow <= 1, String(overflow))
-    await enter(view, `${label} 打开核对面板`)
+    section(`${label} 打开核对面板`)
     await view.locator('#review-btn').click()
     await view.locator('.gb-review-queue').waitFor({ state: 'visible' })
     const reviewOverflow = await view.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth))

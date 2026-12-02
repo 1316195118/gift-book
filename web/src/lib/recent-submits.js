@@ -2,10 +2,12 @@
 // 独立成模块，便于单测与复用；数据只存 sessionStorage，不跨设备。
 const RECENT_KEY = 'gb-recent-submits'
 // 按家庭 + 账簿隔离：切换家庭或账簿后不会拿上一家的记录误报重复。
+// 生成当前存储分区使用的唯一键。
 const keyOf = (scope) => `${RECENT_KEY}:${scope || 'default'}`
 export const RECENT_WINDOW = 10 * 60 * 1000
 export const RECENT_NAME_WINDOW = 2 * 60 * 1000
 
+// 读取当前家庭的最近提交记录，并过滤损坏数据。
 export function readRecentSubmits(scope = '') {
   try {
     const list = JSON.parse(sessionStorage.getItem(keyOf(scope)) || '[]')
@@ -15,6 +17,7 @@ export function readRecentSubmits(scope = '') {
   }
 }
 
+// 记录一笔最近成功提交的礼金摘要。
 export function noteRecentSubmit(name, amount, scope = '') {
   try {
     const now = Date.now()
@@ -26,6 +29,7 @@ export function noteRecentSubmit(name, amount, scope = '') {
   }
 }
 
+// 按请求 ID 查找最近提交的结果。
 export function findRecentSubmit(name, amount, scope = '') {
   const now = Date.now()
   return readRecentSubmits(scope).find((item) => item.name === name
@@ -33,6 +37,7 @@ export function findRecentSubmit(name, amount, scope = '') {
     && now - Number(item.at) <= RECENT_WINDOW)
 }
 
+// 按姓名查找最近提交记录。
 export function findRecentName(name, scope = '') {
   const now = Date.now()
   return readRecentSubmits(scope).find((item) => item.name === name && now - Number(item.at) <= RECENT_NAME_WINDOW)

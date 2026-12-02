@@ -60,6 +60,7 @@ const familyInfo = ref(null)
 const fileInput = ref(null)
 const health = computed(() => assessBackupHealth({ auto: auto.value, family: st.family, familyInfo: familyInfo.value }))
 
+// 并行读取家庭备份和管理员整站备份状态，生成健康评估输入。
 async function load() {
   loading.value = true
   error.value = ''
@@ -74,6 +75,7 @@ async function load() {
   loading.value = false
 }
 
+// 立即执行一次备份并刷新健康状态。
 async function runBackup() {
   if (busy.value) return
   busy.value = true
@@ -91,15 +93,18 @@ async function runBackup() {
   }
 }
 
+// 打开备份文件管理入口。
 function manageBackups() {
   closeModal()
   setTimeout(() => showAutoBackupModal(), 150)
 }
 
+// 打开文件选择器以校验备份完整性。
 function pickVerify() {
   fileInput.value?.click()
 }
 
+// 上传并校验备份文件，显示通过或失败原因。
 async function verifyFile(event) {
   const file = event.target.files?.[0]
   event.target.value = ''

@@ -37,11 +37,13 @@ const PAGES = {
   },
 }
 
+// 更新页面标题和 description 元数据。
 function setMeta(selector, value) {
   const element = document.head.querySelector(selector)
   if (element) element.setAttribute('content', value)
 }
 
+// 按页面路由更新标题、描述和社交分享元数据。
 export function applyPageMeta(route) {
   const meta = PAGES[route] || PAGES.home
   document.title = meta.title

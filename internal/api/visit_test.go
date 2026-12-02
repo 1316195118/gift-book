@@ -7,6 +7,7 @@ import (
 	"giftbook/internal/store"
 )
 
+// 验证来访登记从开放链接到提交、查询和关闭的完整流程。
 func TestVisitRegistrationFlow(t *testing.T) {
 	env := newEnv(t)
 	cookie := env.loginFamily(t, "", store.DefaultFamilyID)
@@ -60,6 +61,7 @@ func TestVisitRegistrationFlow(t *testing.T) {
 	}
 }
 
+// 验证一个家庭不能读取或修改另一个家庭的来访登记。
 func TestVisitFamilyIsolation(t *testing.T) {
 	env := newEnv(t)
 	cookieA := env.loginFamily(t, "", store.DefaultFamilyID)
@@ -75,6 +77,7 @@ func TestVisitFamilyIsolation(t *testing.T) {
 	}
 }
 
+// 验证关闭来访登记后公开链接立即拒绝新提交。
 func TestVisitCloseDisablesLink(t *testing.T) {
 	env := newEnv(t)
 	cookie := env.loginFamily(t, "", store.DefaultFamilyID)
@@ -93,6 +96,7 @@ func TestVisitCloseDisablesLink(t *testing.T) {
 	}
 }
 
+// 验证来访人数不计入礼金笔数和金额统计。
 func TestVisitNotInGiftStats(t *testing.T) {
 	env := newEnv(t)
 	cookie := env.loginFamily(t, "", store.DefaultFamilyID)

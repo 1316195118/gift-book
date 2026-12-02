@@ -36,6 +36,7 @@ func NewID() string {
 	return hex.EncodeToString(buf)
 }
 
+// 生成用于唯一标识的安全随机后缀。
 func randomSuffix() string {
 	buf := make([]byte, 8)
 	_, _ = rand.Read(buf)

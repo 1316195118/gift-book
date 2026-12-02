@@ -19,16 +19,19 @@ const browser = await chromium.launch({ executablePath: browserPath, headless: t
 const results = []
 const failures = []
 
+// 记录一条测试断言结果，并输出可定位失败的用例名称。
 function check(label, ok, detail = '') {
   results.push({ label, ok, detail })
   console.log(`${ok ? '✓' : '✗'} ${label}${detail ? ` — ${detail}` : ''}`)
   if (!ok) failures.push(`${label}: ${detail}`)
 }
 
+// 检测布局内容是否超出可用空间。
 async function overflow(page) {
   return page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth))
 }
 
+// 找出尺寸不足最小触控标准的可交互元素。
 async function smallTargets(page) {
   return page.evaluate(() => [...document.querySelectorAll('button, a[href], [role="button"]')]
     .filter((el) => {

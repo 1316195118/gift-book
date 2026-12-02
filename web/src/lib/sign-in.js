@@ -7,12 +7,14 @@ import { alert as showAlert } from './modal.js'
 const PER_PAGE = 24
 
 // 按中文姓名排序（localeCompare 对姓氏/拼音更稳），同一姓名保持原顺序。
+// 按签到顺序整理礼金记录。
 export function sortForSignIn(gifts) {
   return [...gifts]
     .filter((g) => g?.data?.name)
     .sort((a, b) => String(a.data.name).localeCompare(String(b.data.name), 'zh-Hans-CN'))
 }
 
+// 构建签到表分页数据。
 export function buildSignInPages(list, { eventName, dateStr, location, total, theme }) {
   const pages = []
   const pageCount = Math.max(1, Math.ceil(list.length / PER_PAGE))
@@ -28,6 +30,7 @@ export function buildSignInPages(list, { eventName, dateStr, location, total, th
   return pages
 }
 
+// 打开签到表并准备打印内容。
 export function openSignInSheet() {
   const ev = st.currentEvent
   if (!ev) return showAlert('提示', '请先进入一本账簿。')
@@ -60,6 +63,7 @@ export function openSignInSheet() {
   printHtml(html)
 }
 
+// 把签到表 HTML 写入独立打印窗口并触发打印。
 function printHtml(html) {
   const old = document.getElementById('sign-in-print-frame')
   if (old) old.remove()
@@ -76,6 +80,7 @@ function printHtml(html) {
   doc.open()
   doc.write(html)
   doc.close()
+  // 在打印文档准备完成后调用打印。
   const fire = () => {
     try {
       frame.contentWindow.focus()

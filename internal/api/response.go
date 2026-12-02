@@ -23,6 +23,7 @@ type jsonCompressionWriter struct {
 	http.ResponseWriter
 }
 
+// 判断客户端和响应类型是否允许 gzip 压缩。
 func (w jsonCompressionWriter) wantsJSONCompression() bool { return true }
 
 var jsonGzipPool = sync.Pool{
@@ -47,6 +48,7 @@ type response struct {
 	MultiFamily   *bool `json:"multiFamily,omitempty"`
 }
 
+// 序列化统一响应结构，并阻止 JSON 内容被浏览器嗅探。
 func writeJSON(w http.ResponseWriter, status int, payload response) {
 	var plain bytes.Buffer
 	enc := json.NewEncoder(&plain)
@@ -80,10 +82,12 @@ func writeJSON(w http.ResponseWriter, status int, payload response) {
 	_, _ = w.Write(raw)
 }
 
+// 输出不带头部错误码的标准 JSON 失败响应。
 func fail(w http.ResponseWriter, status int, message string) {
 	writeJSON(w, status, response{Success: false, Message: message})
 }
 
+// 输出带稳定错误码和中文说明的标准失败响应。
 func failCode(w http.ResponseWriter, status int, code, message string) {
 	writeJSON(w, status, response{Success: false, Code: code, Message: message})
 }

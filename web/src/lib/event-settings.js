@@ -26,6 +26,7 @@ let selectedPerPage = 12
 // 设置弹窗由 Vue 异步挂载，关闭再打开时内容 DOM 会被替换。
 // 偏好开关用 document 级 change 委托，避免绑到已被换掉的旧节点上。
 let prefsHandlersBound = false
+// 绑定账簿反馈偏好事件，并确保委托监听只注册一次。
 function bindFeedbackPrefs() {
   if (prefsHandlersBound) return
   prefsHandlersBound = true
@@ -40,6 +41,7 @@ function bindFeedbackPrefs() {
   })
 }
 
+// 打开指定分区的账簿设置面板。
 export function openSettings({ section = 'general' } = {}) {
   const ev = st.currentEvent
   if (!ev) return
@@ -61,6 +63,7 @@ export function openSettings({ section = 'general' } = {}) {
         from: Number(rule.from), to: Number(rule.to) || 0, perPage: Number(rule.perPage) || 12,
       }))
     : []
+  // 渲染一条页段行数规则的编辑行。
   const pageRuleRow = (rule, index) => `
     <div class="gb-rule-row" data-rule-row="${index}">
       <span>第</span>
@@ -71,14 +74,17 @@ export function openSettings({ section = 'general' } = {}) {
       <select data-rule-field="perPage" aria-label="每页行数">${[8, 10, 12].map((n) => `<option value="${n}" ${rule.perPage === n ? 'selected' : ''}>${n} 行</option>`).join('')}</select>
       <button type="button" class="gb-rule-remove" data-rule-remove="${index}" aria-label="删除这段规则">×</button>
     </div>`
+  // 渲染全部页段规则，没有规则时显示空状态提示。
   const pageRulesMarkup = () => pageRulesDraft.length
     ? pageRulesDraft.map((rule, index) => pageRuleRow(rule, index)).join('')
     : '<p class="gb-picker-hint">还没有页段规则，全部按默认行数。</p>'
+  // 重新绘制页段规则容器。
   const rerenderRules = () => {
     const box = document.getElementById('gb-page-rules')
     // eslint-disable-next-line no-unsanitized/property -- 内容已 escapeHtml 转义
     if (box) box.innerHTML = pageRulesMarkup()
   }
+  // 从编辑表单读取并规整页段规则。
   const collectPageRules = () => {
     const rows = [...document.querySelectorAll('[data-rule-row]')]
     return rows.map((row) => ({
@@ -88,6 +94,7 @@ export function openSettings({ section = 'general' } = {}) {
     })).filter((rule) => rule.from >= 1 && (rule.to === 0 || rule.to >= rule.from))
   }
 
+  // 根据记录总数和页段规则生成预计页数提示。
   const perPageHint = (size) => {
     const total = st.gifts.length
     const pages = Math.max(1, Math.ceil(total / size))
@@ -239,6 +246,7 @@ export function openSettings({ section = 'general' } = {}) {
       text: '保存',
       class: 'modal-btn-primary',
       keepOpen: true,
+      // 保存账簿名称、日期、页段规则和显示设置。
       handler: async () => {
         const newName = document.getElementById('edit-event-name-input').value.trim()
         const start = `${document.getElementById('edit-start-date').value}T${document.getElementById('edit-start-time').value}`
@@ -356,6 +364,7 @@ export function openSettings({ section = 'general' } = {}) {
     })
     const rate = document.getElementById('edit-voice-rate')
     const volume = document.getElementById('edit-voice-volume')
+    // 规整音量和语速，并同步试听按钮和数值提示。
     const syncVoice = () => {
       const rateValue = Math.min(2, Math.max(0.5, parseFloat(rate.value) || 1))
       const volumeValue = Math.min(1, Math.max(0, parseFloat(volume.value) || 1))
@@ -381,6 +390,7 @@ export function openSettings({ section = 'general' } = {}) {
 }
 
 // 结簿归档：把账簿切成只读；解除后立刻恢复录入。状态存在 events.json，服务端同步兜底。
+// 切换账簿结簿只读状态。
 function toggleArchive() {
   const ev = st.currentEvent
   if (!ev) return
@@ -398,6 +408,7 @@ function toggleArchive() {
       text: next ? '确认结簿' : '解除结簿',
       class: 'modal-btn-primary',
       keepOpen: true,
+      // 试听并保存当前声音设置。
       handler: async () => {
         try {
           const archivedAt = next ? new Date().toISOString() : ''
@@ -418,6 +429,7 @@ function toggleArchive() {
 }
 
 // 导出当前这本账簿（只含密文）。带账簿钥匙，服务端据此放行。
+// 导出当前账簿并下载备份文件。
 function exportCurrentEvent() {
   const ev = st.currentEvent
   if (!ev) return
@@ -448,6 +460,7 @@ function exportCurrentEvent() {
     .catch((err) => showAlert('导出失败', err.message || '请稍后重试'))
 }
 
+// 通过 FileReader 把图片文件读成 data URL。
 function readAsBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -458,6 +471,7 @@ function readAsBase64(file) {
 }
 
 // 管理员把建错家庭的账簿移到别的家庭：礼金文件按账簿 id 存，转移只改归属。
+// 打开把当前账簿迁移到其他家庭的确认面板。
 async function openMoveFamily(ev) {
   let families = []
   try {
@@ -483,6 +497,7 @@ async function openMoveFamily(ev) {
       text: '确认转移',
       class: 'modal-btn-danger',
       keepOpen: true,
+      // 校验目标家庭后把当前账簿迁移过去。
       handler: async () => {
         const target = document.getElementById('move-family-target')?.value
         const errorBox = document.getElementById('move-family-error')
@@ -501,6 +516,7 @@ async function openMoveFamily(ev) {
   ], { dismissable: true })
 }
 
+// 二次确认并归档删除当前账簿。
 export async function deleteEventFlow() {
   const ev = st.currentEvent
   if (!ev) return
@@ -518,8 +534,10 @@ export async function deleteEventFlow() {
       text: '确认删除',
       class: 'modal-btn-danger',
       keepOpen: true,
+      // 二次确认名称和密码后删除当前账簿。
       handler: async () => {
         const errorEl = document.getElementById('delete-confirm-error')
+        // 在删除账簿确认框中显示密码或确认文本错误。
         const fail = (message) => {
           if (errorEl) {
             errorEl.textContent = message

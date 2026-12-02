@@ -4,6 +4,7 @@ import { returnRecordsOf, totalReturnedOf } from './return-gift.js'
 
 export const REPORT_MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
 
+// 汇总往来记录覆盖的年份。
 export function reportYears(gifts = []) {
   const years = new Set()
   gifts.forEach(({ data }) => {
@@ -14,6 +15,7 @@ export function reportYears(gifts = []) {
   return [...years].sort((a, b) => b - a)
 }
 
+// 按指定年份聚合月度、关系、人物和操作人维度的人情往来报告。
 export function buildRelationshipReport(gifts = [], year = new Date().getFullYear()) {
   const targetYear = Number(year)
   const monthly = Array.from({ length: 12 }, () => ({ cents: 0, count: 0 }))

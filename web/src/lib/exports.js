@@ -11,10 +11,12 @@ import { openImport } from './import.js'
 import { scopeGifts, scopeInfo, scopeEmptyMessage, resetExportScope, openScopePicker } from './export-scope.js'
 
 // 范围为空时的提示：区分「整本本来就空」和「这次勾选范围里没有记录」。
+// 根据是否启用导出范围，选择更具体的空数据提示。
 function emptyMessage(copy) {
   return scopeInfo().active ? scopeEmptyMessage() : copy.exportEmpty
 }
 
+// 区分整本无回礼记录与当前导出范围无回礼记录。
 function returnsEmptyMessage(copy) {
   return scopeInfo().active
     ? scopeEmptyMessage()
@@ -27,8 +29,10 @@ const XLSX_THEMES = {
   solemn: { accent: 'FF33475A', soft: 'FFEAEEF2', paper: 'FFF2F3F2', line: 'FFDDE1E1', ink: 'FF1A1F21' },
   custom: { accent: 'FF7D4036', soft: 'FFF2E1D8', paper: 'FFF7F0E5', line: 'FFE3D3C0', ink: 'FF281F1A' },
 }
+// 按账簿分类选择 Excel 表格的配色主题。
 const xlsxTheme = (ev) => XLSX_THEMES[categoryForEvent(ev, st.homeCategory)] || XLSX_THEMES.festive
 
+// 打开礼金导出格式选择面板。
 export function openExport() {
   const ev = st.currentEvent
   if (!ev) return
@@ -47,6 +51,7 @@ export function openExport() {
       returnEnabled: category === 'red',
       scopeLabel: info.label,
       scopeActive: info.active,
+      // 用户选择导出格式后关闭弹窗并启动对应生成器。
       onPick: (format) => {
         if (format === 'excel') setTimeout(() => exportToExcel(), 80)
         if (format === 'returns') setTimeout(() => openReturnsExport(), 80)
@@ -72,6 +77,7 @@ export function openExport() {
   )
 }
 
+// 判断当前记录是否超出允许的录入时间。
 function isLate(gift) {
   const data = gift?.data
   if (!data) return false
@@ -89,6 +95,7 @@ function isLate(gift) {
 // 统计与页面/打印共用同一份实现，避免「导出合计和页面不一致」。
 import { computeStats as computeLedgerStats } from './stats-core.js'
 
+// 生成并下载当前账簿的 Excel 文件。
 export function exportToExcel() {
   const ev = st.currentEvent
   const copy = copyOf(ev, st.homeCategory)
@@ -178,6 +185,7 @@ export function exportToExcel() {
 // ---- 回礼明细：Excel / PDF / Word 三种格式 ----
 
 // 汇总「已回礼的人与金额」，三种格式共用同一份数据。
+// 汇总已回礼的人员、金额和记录数，供三种导出格式复用。
 function collectReturns() {
   const ev = st.currentEvent
   if (!ev) return null
@@ -201,6 +209,7 @@ function collectReturns() {
   return { ev, list, total: list.reduce((sum, r) => sum + r.total, 0) }
 }
 
+// 生成回礼清单的统计说明行。
 function returnsMetaLine(ev, list, total, copy) {
   return [
     ev.displayId ? `No.${ev.displayId}` : '',
@@ -210,6 +219,7 @@ function returnsMetaLine(ev, list, total, copy) {
 }
 
 // 入口：先选格式（与账簿导出同样的三种文件类型）。
+// 打开回礼清单导出面板。
 export function openReturnsExport() {
   const ev = st.currentEvent
   if (!ev) return
@@ -252,6 +262,7 @@ export function openReturnsExport() {
 }
 
 // Excel：封面页 + 明细（主题配色）。
+// 生成并下载回礼清单 Excel 文件。
 export function exportReturnsExcel() {
   const data = collectReturns()
   const emptyCopy = copyOf(data?.ev || st.currentEvent, st.homeCategory)
@@ -292,6 +303,7 @@ export function exportReturnsExcel() {
   const theme = xlsxTheme(ev)
   const coverRows = []
   const coverHeights = {}
+  // 向 Excel 封面追加一行文本，并记录行高。
   const pushCover = (text, styleIdx, height) => {
     coverRows.push([{ v: text, s: styleIdx }, ...Array(7).fill(null)])
     coverHeights[coverRows.length] = height
@@ -337,6 +349,7 @@ export function exportReturnsExcel() {
 }
 
 // Word：A4 纵向，封面头 + 表格 + 合计。
+// 生成并下载回礼清单 Word 文件。
 export function exportReturnsWord() {
   const data = collectReturns()
   const emptyCopy = copyOf(data?.ev || st.currentEvent, st.homeCategory)
@@ -381,6 +394,7 @@ export function exportReturnsWord() {
 // PDF：A4 横向，与礼簿同一套渲染链（逐页转图再写 PDF）。
 const RETURNS_PER_PAGE = 16
 
+// 生成并下载回礼清单 PDF 文件。
 export async function exportReturnsPdf({ coverStyle = '' } = {}) {
   const data = collectReturns()
   const emptyCopy = copyOf(data?.ev || st.currentEvent, st.homeCategory)
@@ -442,6 +456,7 @@ export async function exportReturnsPdf({ coverStyle = '' } = {}) {
   }
 }
 
+// 生成并下载当前账簿 Word 文件。
 export function exportToWord() {
   const ev = st.currentEvent
   const copy = copyOf(ev, st.homeCategory)
@@ -492,6 +507,7 @@ export function exportToWord() {
   }, 1000)
 }
 
+// 生成并下载当前账簿 PDF 文件。
 export async function exportLedgerPdf({ coverStyle = '' } = {}) {
   const ev = st.currentEvent
   const copy = copyOf(ev, st.homeCategory)
@@ -521,6 +537,7 @@ export async function exportLedgerPdf({ coverStyle = '' } = {}) {
   }
 }
 
+// 打开 PDF 封面选择面板。
 function openPdfCoverPicker(onConfirm) {
   const ev = st.currentEvent
   if (!ev) return
@@ -564,9 +581,11 @@ function openPdfCoverPicker(onConfirm) {
       {
         text: '生成 PDF',
         class: 'modal-btn-primary',
+        // 关闭封面向导前保存用户最后选中的封面。
         beforeClose: () => {
           selected = document.querySelector('.pdf-cover-choice.active')?.dataset.pdfCover || selected
         },
+        // 用户确认后使用所选封面生成 PDF。
         handler: () => {
           setTimeout(() => onConfirm(selected), 80)
         },
@@ -596,6 +615,7 @@ function openPdfCoverPicker(onConfirm) {
   })
 }
 
+// 显示 PDF 生成进度和取消入口。
 function showPdfProgress(total) {
   const box = document.createElement('div')
   box.id = 'pdf-progress'
@@ -603,10 +623,12 @@ function showPdfProgress(total) {
   box.innerHTML = `<div class="pdf-progress-card"><span class="pdf-progress-spin" aria-hidden="true"></span><div><b>正在生成 PDF…</b><small id="pdf-progress-text">共 ${total} 页</small></div></div>`
   document.body.appendChild(box)
   return {
+    // 更新 PDF 生成进度文字。
     update(text) {
       const el = document.getElementById('pdf-progress-text')
       if (el) el.textContent = text
     },
+    // 关闭当前浮层或连接，并释放临时资源。
     close() {
       box.remove()
     },

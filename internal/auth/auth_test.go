@@ -11,6 +11,7 @@ import (
 	"time"
 )
 
+// 创建使用临时目录的认证管理器测试实例。
 func newManager(t *testing.T) *Manager {
 	t.Helper()
 	m, err := New(t.TempDir())
@@ -20,6 +21,7 @@ func newManager(t *testing.T) *Manager {
 	return m
 }
 
+// 为测试认证管理器启用指定管理员密码。
 func enable(t *testing.T, m *Manager, password string) {
 	t.Helper()
 	req := httptest.NewRequest(http.MethodPut, "/api/auth", nil)
@@ -28,6 +30,7 @@ func enable(t *testing.T, m *Manager, password string) {
 	}
 }
 
+// 验证新建认证存储默认未启用管理员密码。
 func TestDisabledByDefault(t *testing.T) {
 	m := newManager(t)
 	if m.Enabled() {
@@ -38,6 +41,7 @@ func TestDisabledByDefault(t *testing.T) {
 	}
 }
 
+// 验证启用管理员密码后，正确密码通过而错误密码失败。
 func TestEnableAndVerifyPassword(t *testing.T) {
 	m := newManager(t)
 	enable(t, m, "secret-123")
@@ -55,6 +59,7 @@ func TestEnableAndVerifyPassword(t *testing.T) {
 	}
 }
 
+// 验证长度或复杂度不足的弱管理员密码被拒绝。
 func TestWeakPasswordRejected(t *testing.T) {
 	m := newManager(t)
 	req := httptest.NewRequest(http.MethodPut, "/api/auth", nil)
@@ -64,6 +69,7 @@ func TestWeakPasswordRejected(t *testing.T) {
 	}
 }
 
+// 验证登录签发的 Cookie 会话可校验、可失效，并带正确安全属性。
 func TestCookieSession(t *testing.T) {
 	m := newManager(t)
 	enable(t, m, "secret-123")
@@ -91,6 +97,7 @@ func TestCookieSession(t *testing.T) {
 	}
 }
 
+// 验证连续输错后触发锁定，锁定期内即使输入正确密码也拒绝。
 func TestVerifyOrFailLocksAfterRepeatedFailures(t *testing.T) {
 	m := newManager(t)
 	enable(t, m, "secret-123")
@@ -124,6 +131,7 @@ func TestVerifyOrFailLocksAfterRepeatedFailures(t *testing.T) {
 	}
 }
 
+// 验证短时间内重复的相同失败尝试只计一次。
 func TestThrottleDeduplicatesSameAttemptWithinBurst(t *testing.T) {
 	m := newManager(t)
 	ip := ThrottleTarget("ledger", "192.0.2.10", "ledger-a")
@@ -135,6 +143,7 @@ func TestThrottleDeduplicatesSameAttemptWithinBurst(t *testing.T) {
 	}
 }
 
+// 验证未达到锁定前输入正确密码，会清除单次失败记录。
 func TestCorrectPasswordClearsSingleMistake(t *testing.T) {
 	m := newManager(t)
 	enable(t, m, "secret-123")
@@ -156,6 +165,7 @@ func TestCorrectPasswordClearsSingleMistake(t *testing.T) {
 	}
 }
 
+// 验证不同登录目标的失败次数彼此隔离。
 func TestThrottleTargetsAreIsolated(t *testing.T) {
 	m := newManager(t)
 	a := ThrottleTarget("ledger", "192.0.2.10", "ledger-a")
@@ -171,6 +181,7 @@ func TestThrottleTargetsAreIsolated(t *testing.T) {
 	}
 }
 
+// 验证短暂冷却的 Retry-After 标签以秒为单位显示。
 func TestRetryAfterLabelUsesSecondsForShortCooldown(t *testing.T) {
 	if got := RetryAfterLabel(14 * time.Second); got != "14 秒" {
 		t.Fatalf("短冷却应显示秒数，实际 %q", got)
@@ -180,6 +191,7 @@ func TestRetryAfterLabelUsesSecondsForShortCooldown(t *testing.T) {
 	}
 }
 
+// 验证限流状态无法持久化时采用失败关闭策略，不放行登录。
 func TestThrottleStorageFailureFailsClosed(t *testing.T) {
 	m := newManager(t)
 	enable(t, m, "secret-123")
@@ -203,6 +215,7 @@ func TestThrottleStorageFailureFailsClosed(t *testing.T) {
 	}
 }
 
+// 验证客户端 IP 仅在可信代理请求中采用转发头，否则使用连接地址。
 func TestClientIP(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	req.RemoteAddr = "192.0.2.10:3456"
@@ -264,6 +277,7 @@ func TestClientIPSingleHop(t *testing.T) {
 	}
 }
 
+// 验证签名错误、过期或结构异常的管理员会话状态被拒绝。
 func TestValidateStateRejectsInvalid(t *testing.T) {
 	m := newManager(t)
 	cases := []string{
@@ -283,6 +297,7 @@ func TestValidateStateRejectsInvalid(t *testing.T) {
 	}
 }
 
+// 验证修改管理员密码时必须提供正确的当前密码。
 func TestUpdateRejectsWrongCurrentPassword(t *testing.T) {
 	m := newManager(t)
 	enable(t, m, "secret-123")

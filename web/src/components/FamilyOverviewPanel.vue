@@ -51,6 +51,7 @@ const loading = ref(true)
 const error = ref('')
 
 const totalEvents = computed(() => items.value.reduce((sum, item) => sum + (item.eventCount || 0), 0))
+// 返回指定家庭最近一次自动备份的摘要。
 const lastBackupOf = (item) => [item.lastBackupAt, item.lastAutoBackupAt].filter(Boolean).sort().pop() || ''
 const backedUp = computed(() => items.value.filter((item) => lastBackupOf(item)).length)
 

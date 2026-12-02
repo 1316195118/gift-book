@@ -64,8 +64,10 @@ func Open(dir string) (*Store, error) {
 // Dir 返回数据目录的绝对路径。
 func (s *Store) Dir() string { return s.dir }
 
+// 构造指定账簿事件文件的受控路径。
 func (s *Store) eventsPath() string { return filepath.Join(s.dir, "events.json") }
 
+// 构造指定账簿礼金文件的受控路径。
 func (s *Store) giftsPath(eventID string) string {
 	return filepath.Join(s.dir, "gifts_"+eventID+".json")
 }
@@ -191,6 +193,7 @@ func (s *Store) TrashEvent(eventID string, event Record) (string, error) {
 	return s.trashEventLocked(eventID, event)
 }
 
+// 在持锁状态下把账簿移入回收站。
 func (s *Store) trashEventLocked(eventID string, event Record) (string, error) {
 	safe := SanitizeID(eventID)
 	dir := filepath.Join(s.dir, ".trash", time.Now().Format("20060102-150405")+"-"+safe)
@@ -250,6 +253,7 @@ func (s *Store) RestoreTrashedGifts(eventID, trashDir string) {
 	s.restoreTrashedGiftsLocked(eventID, trashDir)
 }
 
+// 在持锁状态下恢复回收站中的礼金记录。
 func (s *Store) restoreTrashedGiftsLocked(eventID, trashDir string) {
 	src := filepath.Join(trashDir, "gifts.json")
 	if _, err := os.Stat(src); err == nil {
@@ -275,6 +279,7 @@ type TrashItem struct {
 var trashNamePattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,96}$`)
 var trashedEventIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 
+// 构造回收站条目的受控路径。
 func (s *Store) trashPath(name string) string {
 	return filepath.Join(s.dir, ".trash", name)
 }
@@ -346,6 +351,7 @@ func (s *Store) DeleteRawSnapshot(name string) error {
 // snapshotTime 从目录名里取出 20060102-150405 片段，取不到就用目录修改时间。
 var snapshotStampPattern = regexp.MustCompile(`(\d{8}-\d{6})`)
 
+// 解析回收站快照时间并应用安全默认值。
 func snapshotTime(name string, info os.FileInfo) string {
 	if match := snapshotStampPattern.FindStringSubmatch(name); match != nil {
 		return match[1]
@@ -826,6 +832,7 @@ func (s *Store) ArchiveFamily(familyID, familyName string) (int, string, error) 
 	return len(ids), name, nil
 }
 
+// 清理目录名中的路径穿越和非法字符。
 func sanitizeDirName(name string) string {
 	cleaned := strings.Map(func(r rune) rune {
 		switch r {
@@ -869,6 +876,7 @@ func (s *Store) ReplaceAllWithFamilies(events map[string]Record, gifts map[strin
 	return s.replaceAllLocked(events, gifts, families)
 }
 
+// 在持锁状态下原子替换账簿记录集合。
 func (s *Store) replaceAllLocked(events map[string]Record, gifts map[string]map[string]Record, families map[string]Record) error {
 	type payload struct {
 		path string
@@ -1017,6 +1025,7 @@ func writeRawFile(path string, payload []byte) error {
 
 // ---- 内部辅助 ----
 
+// 读取 JSON 对象文件；文件不存在时返回空对象而不是错误。
 func readMap(path string) (map[string]Record, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -1048,6 +1057,7 @@ func writeJSON(path string, value any) error {
 	return writeFileAtomic(path, payload)
 }
 
+// 按指定权限原子写入 JSON 文件，并确保目录存在。
 func writeJSONMode(path string, value any, mode os.FileMode) error {
 	payload, err := json.MarshalIndent(value, "", "  ")
 	if err != nil {
@@ -1056,6 +1066,7 @@ func writeJSONMode(path string, value any, mode os.FileMode) error {
 	return writeFileAtomicMode(path, payload, mode)
 }
 
+// 通过同目录临时文件完成原子替换，避免写出半截数据。
 func writeFileAtomic(path string, payload []byte) error {
 	// 含明文个人信息的落盘文件收紧权限：events.json 含来访名单，
 	// guest-inbox.json 含待确认礼金；其余礼金为密文，保持默认权限兼容共享。
@@ -1163,6 +1174,7 @@ func (s *Store) ReadBackupBundle(familyID string) (*BackupBundle, error) {
 	return bundle, nil
 }
 
+// 判断账簿归属是否与当前家庭标识一致。
 func eventFamilyMatchesID(event Record, familyID string) bool {
 	return eventFamilyID(event) == familyID
 }

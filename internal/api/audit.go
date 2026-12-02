@@ -23,6 +23,7 @@ type AuditEntry struct {
 const auditMaxBytes = 1 << 20
 const auditKeepLines = 400
 
+// 构造审计日志文件的受控路径。
 func (s *Server) auditPath() string {
 	dir := s.configDir
 	if dir == "" {
@@ -61,6 +62,7 @@ func (s *Server) audit(r *http.Request, action, family, detail string) {
 	_, _ = file.Write(append(raw, '\n'))
 }
 
+// 在持锁状态下裁剪过期或超量审计记录。
 func (s *Server) trimAuditLocked(path string) {
 	file, err := os.Open(path)
 	if err != nil {
@@ -78,6 +80,7 @@ func (s *Server) trimAuditLocked(path string) {
 	_ = os.WriteFile(path, []byte(strings.Join(lines, "\n")+"\n"), 0o600)
 }
 
+// 仅向站点管理员返回最近的审计记录，避免普通家庭成员查看全局操作。
 func (s *Server) handleListAudit(w http.ResponseWriter, r *http.Request) {
 	if !s.isSiteAdmin(r) {
 		fail(w, http.StatusForbidden, "只有站点管理员可以查看操作记录")

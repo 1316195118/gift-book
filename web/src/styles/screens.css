@@ -1632,7 +1632,7 @@ body.theme-solemn .hero-book-art .book {
   display: flex;
   align-items: center;
   width: 100%;
-  height: 36px;
+  min-height: 44px;
   padding: 0 10px;
   border-radius: var(--r-sm);
   color: var(--ink-2);
@@ -1643,6 +1643,20 @@ body.theme-solemn .hero-book-art .book {
 .event-menu button:hover {
   background: var(--accent-soft);
   color: var(--accent);
+}
+
+.event-menu-separator {
+  margin: 5px 4px;
+  border-top: 1px solid var(--line);
+}
+
+.event-menu button.is-danger {
+  color: var(--danger);
+}
+
+.event-menu button.is-danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 /* 锁定提示条 */
@@ -1878,13 +1892,6 @@ body.theme-solemn .hero-book-art .book {
 
 #submit-gift-btn {
   width: 100%;
-}
-
-.entry-hint {
-  color: var(--faint);
-  font-size: var(--fs-2xs);
-  line-height: 1.7;
-  text-align: center;
 }
 
 /* 录入回执：手机端礼簿在表单上方，记完一笔看不到更新；这条浮在底部，可一键回礼簿定位。
@@ -3032,7 +3039,6 @@ body.theme-solemn .hero-book-art .book {
   .entry-payment,
   .amount-chinese-preview,
   #submit-gift-btn,
-  .entry-hint,
   .entry-remarks {
     grid-column: 1 / -1;
   }

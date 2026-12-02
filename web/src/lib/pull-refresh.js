@@ -29,6 +29,7 @@ let currentPull = 0
 let indicator = null
 let onRefresh = null
 
+// 获取现有下拉指示器，不存在时重新创建。
 function getIndicator() {
   if (indicator?.isConnected) return indicator
   indicator = document.createElement('div')
@@ -40,6 +41,7 @@ function getIndicator() {
   return indicator
 }
 
+// 保存并规范下拉刷新的距离阈值。
 function setPull(distance, text) {
   currentPull = distance
   const el = getIndicator()
@@ -49,6 +51,7 @@ function setPull(distance, text) {
   else el.querySelector('.gb-pull-text').textContent = distance >= THRESHOLD ? '松开刷新' : '下拉刷新'
 }
 
+// 把当前状态恢复为初始值。
 function reset(delay = 220) {
   const el = getIndicator()
   el.classList.remove('is-loading')
@@ -62,6 +65,7 @@ function reset(delay = 220) {
 }
 
 // 手势作废：不刷新、指示器收回，同一次手势里不再重新武装。
+// 取消当前下拉手势并收回指示器。
 function abort() {
   pulling = false
   locked = true
@@ -70,6 +74,7 @@ function abort() {
 
 // 哪些视图允许下拉：只有首页与账簿主屏。建账表单、模板页、公开页都不启用，
 // 免得填到一半被刷掉；家庭门/登录门打开时也不启用。
+// 判断当前页面和状态是否允许触发下拉刷新。
 function allowed() {
   if (st.route !== 'home' && st.route !== 'main') return false
   const gate = document.querySelector('#family-gate, #auth-gate')
@@ -79,14 +84,17 @@ function allowed() {
   return true
 }
 
+// 判断页面当前是否打开了会阻止刷新的对话框。
 function dialogOpen() {
   return Boolean(document.querySelector(DIALOG_SELECTOR))
 }
 
+// 判断页面是否已滚动到最顶部。
 function atTop() {
   return (window.scrollY || document.documentElement.scrollTop || 0) <= 0
 }
 
+// 记录满足条件的手指起点并开始下拉。
 function onTouchStart(event) {
   // 多指（缩放、双指下滑）一律不参与，避免手势冲突。
   if (event.touches.length !== 1 || !allowed() || !atTop()) {
@@ -102,6 +110,7 @@ function onTouchStart(event) {
   locked = false
 }
 
+// 将下拉距离映射为指示器位置，并忽略横向滚动。
 function onTouchMove(event) {
   if (!pulling) return
   if (event.touches.length !== 1) {
@@ -145,6 +154,7 @@ function onTouchMove(event) {
   if (event.cancelable) event.preventDefault()
 }
 
+// 达到阈值时触发刷新，否则回弹并复位指示器。
 async function onTouchEnd() {
   if (!pulling) return
   const shouldRefresh = currentPull >= THRESHOLD
@@ -166,6 +176,7 @@ async function onTouchEnd() {
   reset(600)
 }
 
+// 初始化移动端下拉刷新手势。
 export function initPullRefresh(refreshHandler) {
   onRefresh = refreshHandler
   if (typeof window === 'undefined' || !('ontouchstart' in window)) return

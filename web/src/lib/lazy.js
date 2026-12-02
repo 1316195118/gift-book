@@ -3,6 +3,7 @@
 // 再 import 就会 404。若不 catch，表现就是「点了没反应」——必须显式提示刷新。
 import { notify } from './notify.js'
 
+// 安全加载按需模块，并把加载故障转为用户可见提示。
 export function safeImport(loader, label = '内容') {
   return Promise.resolve()
     .then(loader)

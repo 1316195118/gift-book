@@ -20,6 +20,7 @@ const PALETTES = {
   },
 }
 
+// 汇总生成宾客邀请海报所需的家庭、活动与链接信息。
 export function guestQrPosterInfo(event, category = 'red') {
   const eventName = String(event?.name || '宾客登记').trim() || '宾客登记'
   const rawTime = String(event?.ceremonyAt || event?.startDateTime || '').trim()
@@ -38,6 +39,7 @@ export function guestQrPosterInfo(event, category = 'red') {
   }
 }
 
+// 生成宾客邀请二维码海报。
 export async function renderGuestQrPoster({ qrDataUrl, info, expiryText }) {
   const qrImage = await loadImage(qrDataUrl)
   const canvas = document.createElement('canvas')
@@ -56,10 +58,12 @@ export async function renderGuestQrPoster({ qrDataUrl, info, expiryText }) {
   return canvas.toDataURL('image/png')
 }
 
+// 按固定宽度补零，保证日期和时间字符串格式一致。
 function pad(value) {
   return String(value).padStart(2, '0')
 }
 
+// 绘制海报背景与纹理。
 function drawBackground(ctx, palette) {
   const gradient = ctx.createLinearGradient(0, 0, 0, POSTER_HEIGHT)
   gradient.addColorStop(0, palette.paper)
@@ -81,6 +85,7 @@ function drawBackground(ctx, palette) {
   ctx.globalAlpha = 1
 }
 
+// 绘制海报边框和装饰角花。
 function drawFrame(ctx, palette, info) {
   roundedRect(ctx, 38, 38, POSTER_WIDTH - 76, POSTER_HEIGHT - 76, 38)
   ctx.strokeStyle = palette.accent
@@ -118,6 +123,7 @@ function drawFrame(ctx, palette, info) {
   ctx.fillText(info.seal, 1056, 147)
 }
 
+// 绘制海报标题和活动信息。
 function drawHeading(ctx, palette, info) {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'alphabetic'
@@ -139,6 +145,7 @@ function drawHeading(ctx, palette, info) {
   ctx.fillRect(POSTER_WIDTH / 2 - 52, startY + lines.length * (fontSize + 18) - 2, 104, 2)
 }
 
+// 绘制主办家庭、时间和地点等详情。
 function drawDetails(ctx, palette, info) {
   const top = 446
   const rows = [
@@ -167,6 +174,7 @@ function drawDetails(ctx, palette, info) {
   })
 }
 
+// 绘制二维码面板和说明文字。
 function drawQrPanel(ctx, palette, qrImage) {
   roundedRect(ctx, 202, 692, 796, 816, 26)
   ctx.fillStyle = '#fffefb'
@@ -186,6 +194,7 @@ function drawQrPanel(ctx, palette, qrImage) {
   }
 }
 
+// 绘制海报底部提示。
 function drawFooter(ctx, palette, expiryText) {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'alphabetic'
@@ -199,6 +208,7 @@ function drawFooter(ctx, palette, expiryText) {
   ctx.fillText('提交后需主家确认，信息仅用于本次登记核对', POSTER_WIDTH / 2, 1654)
 }
 
+// 在 Canvas 上绘制圆角矩形路径。
 function roundedRect(ctx, x, y, width, height, radius) {
   const r = Math.min(radius, width / 2, height / 2)
   ctx.beginPath()
@@ -210,6 +220,7 @@ function roundedRect(ctx, x, y, width, height, radius) {
   ctx.closePath()
 }
 
+// 在 Canvas 上绘制装饰菱形。
 function diamond(ctx, x, y, size, color) {
   ctx.fillStyle = color
   ctx.beginPath()
@@ -221,6 +232,7 @@ function diamond(ctx, x, y, size, color) {
   ctx.fill()
 }
 
+// 按画布宽度拆分文本，避免绘制时越界。
 function wrapText(ctx, text, maxWidth, maxLines) {
   const chars = [...String(text)]
   const lines = []
@@ -243,6 +255,7 @@ function wrapText(ctx, text, maxWidth, maxLines) {
   return lines
 }
 
+// 按最大宽度截断文字并追加省略号。
 function ellipsize(ctx, text, maxWidth) {
   const value = String(text)
   if (ctx.measureText(value).width <= maxWidth) return value
@@ -254,6 +267,7 @@ function ellipsize(ctx, text, maxWidth) {
   return prefix + '…'
 }
 
+// 加载图片资源供 Canvas 绘制。
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const image = new Image()

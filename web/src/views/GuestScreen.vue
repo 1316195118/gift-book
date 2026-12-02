@@ -113,6 +113,7 @@ const expiresText = computed(() => {
   })}`
 })
 
+// 加载当前公开登记页所需信息。
 async function loadInfo() {
   loading.value = true
   error.value = ''
@@ -128,6 +129,7 @@ async function loadInfo() {
 
 onMounted(loadInfo)
 
+// 校验宾客姓名、关系、人数和礼金后提交登记。
 async function submit() {
   if (busy.value) return
   const cleanName = name.value.trim()
@@ -168,6 +170,7 @@ async function submit() {
   }
 }
 
+// 退出当前登记页并返回安全页面。
 function leave() {
   window.history.replaceState({}, '', '/')
   st.guestToken = ''

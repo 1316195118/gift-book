@@ -13,6 +13,7 @@ const OUT = process.argv[3] || '.shots/sweep'
 const CDP_PORT = Number(process.env.CDP_PORT || 9334)
 mkdirSync(OUT, { recursive: true })
 
+// 返回在指定毫秒后完成的 Promise，用于等待页面加载和主题切换。
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const page = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/new?about:blank`, { method: 'PUT' })).json()
@@ -38,6 +39,7 @@ ws.addEventListener('message', (ev) => {
     errors.push('exception: ' + (d.exception?.description || d.text || '').split('\n')[0])
   }
 })
+// 发送 CDP 命令，并按消息 ID 等待对应的响应或错误。
 const send = (method, params = {}) =>
   new Promise((resolve, reject) => {
     const id = nextId++
@@ -45,12 +47,14 @@ const send = (method, params = {}) =>
     ws.send(JSON.stringify({ id, method, params }))
   })
 
+// 在页面内执行只读检查，并返回结构化结果。
 async function evaluate(expression) {
   const res = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true })
   if (res.exceptionDetails) throw new Error('evaluate: ' + (res.exceptionDetails.exception?.description || res.exceptionDetails.text))
   return res.result.value
 }
 
+// 截取当前视口并保存为输出目录下指定名称的 PNG。
 async function shot(name) {
   const { data } = await send('Page.captureScreenshot', { format: 'png' })
   writeFileSync(join(OUT, name + '.png'), Buffer.from(data, 'base64'))
@@ -147,6 +151,7 @@ await send('Page.enable')
 await send('Runtime.enable')
 
 const findings = []
+// 运行串色与主题用词探针，并记录当前页面的命中项。
 async function audit(label) {
   const bleed = await evaluate(BLEED_PROBE)
   const wording = await evaluate(WORDING_PROBE)
@@ -155,7 +160,9 @@ async function audit(label) {
   console.log(`${b || w ? '!' : '✓'} ${label}  串色 ${b}  用词 ${w}`)
 }
 
+// 点击选择器命中的首个元素；等待动作由调用方显式控制。
 const click = (sel) => evaluate(`document.querySelector(${JSON.stringify(sel)})?.click(), 1`)
+// 写入输入框的值并触发界面同步。
 const setVal = (id, value) => evaluate(`
   (() => {
     const el = document.getElementById(${JSON.stringify(id)});
@@ -168,6 +175,7 @@ const setVal = (id, value) => evaluate(`
 
 // 应用会记住上次打开的账簿，重新载入会直接进记账页。
 // 不先退回首页的话，整轮白事其实都跑在红事账簿上。
+// 重新载入站点、退出账簿页并切换到指定首页分类。
 async function gotoHome(category) {
   await send('Page.navigate', { url: BASE })
   await sleep(1900)
@@ -190,6 +198,7 @@ async function gotoHome(category) {
   }
 }
 
+// 在一个分类下遍历首页、模板、设置和主账簿并收集主题截图。
 async function run(category) {
   const tag = category === 'white' ? 'white' : 'red'
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false })

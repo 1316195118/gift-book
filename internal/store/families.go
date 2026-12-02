@@ -7,6 +7,7 @@ import (
 // 家庭空间：families.json 是家庭清单，账簿通过 event.familyId 归属家庭。
 // 家庭访问码只用于「看到哪些账簿」，不参与礼金解密；账簿密码仍按原逻辑工作。
 
+// 返回家庭元数据文件的固定路径。
 func (s *Store) familiesPath() string { return filepath.Join(s.dir, "families.json") }
 
 // ReadFamilies 读取全部家庭。文件不存在时返回空 map。

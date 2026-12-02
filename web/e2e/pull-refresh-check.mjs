@@ -14,11 +14,13 @@ const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, is
 const page = await ctx.newPage()
 const cdp = await ctx.newCDPSession(page)
 
+// 派发指定坐标的单点触摸事件。
 const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', {
   type,
   touchPoints: points.map(([x, y], i) => ({ x, y, id: i })),
 })
 
+// 读取下拉刷新指示器的状态和位移。
 const readIndicator = () => page.evaluate(() => {
   const el = document.querySelector('.gb-pull-indicator')
   if (!el) return null
@@ -29,6 +31,7 @@ const readIndicator = () => page.evaluate(() => {
   }
 })
 
+// 重置下拉刷新指示器并清理测试状态。
 const resetIndicator = () => page.evaluate(() => {
   const el = document.querySelector('.gb-pull-indicator')
   if (!el) return
@@ -38,7 +41,9 @@ const resetIndicator = () => page.evaluate(() => {
   if (text) text.textContent = '下拉刷新'
 })
 
+// 按等距采样轨迹模拟下拉触摸拖动。
 async function drag({ x = 195, from, to, steps = 12, hold = 16, points = 1 }) {
+  // 在起止坐标之间生成等距触摸采样点。
   const pts = (y) => Array.from({ length: points }, (_, i) => [x + i * 40, y])
   await touch('touchStart', pts(from))
   for (let i = 1; i <= steps; i += 1) {
@@ -52,11 +57,13 @@ async function drag({ x = 195, from, to, steps = 12, hold = 16, points = 1 }) {
   return { during, after }
 }
 
+// 等待页面完成一次位于指定路径的刷新，超时则失败。
 const refreshed = (out) => Boolean(
   out.during?.loading || ['已更新', '刷新失败', '正在刷新…'].includes(out.after?.text || ''),
 )
 
 const results = []
+// 记录一条测试断言结果，并输出可定位失败的用例名称。
 const check = async (name, expectRefresh, fn) => {
   await resetIndicator()
   await page.evaluate(() => window.scrollTo(0, 0))
@@ -68,12 +75,15 @@ const check = async (name, expectRefresh, fn) => {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}｜期望${expectRefresh ? '刷新' : '不刷新'}，实际${got ? '刷新' : '不刷新'} ${JSON.stringify(out)}`)
 }
 
+// 把日期对象转换为日期输入框使用的值。
 const dateInput = (d = 0) => {
   const t = new Date(); t.setDate(t.getDate() + d)
+  // 把月份或日期补足两位，保持 input[type=date] 的格式。
   const p = (v) => String(v).padStart(2, '0')
   return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`
 }
 
+// 循环关闭自动备份引导；优先点“暂不开启”，否则按 Esc。
 const dismiss = async () => {
   for (let i = 0; i < 8; i += 1) {
     await page.waitForTimeout(220)

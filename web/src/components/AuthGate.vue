@@ -51,6 +51,7 @@ const setupToken = ref('')
 const error = ref('')
 const busy = ref(false)
 
+// 设置管理员密码或提交管理员登录，并显示认证错误。
 async function submit() {
   if (!password.value || busy.value) return
   error.value = ''

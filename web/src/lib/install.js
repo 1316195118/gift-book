@@ -18,6 +18,7 @@ export const INSTALL_COPY = {
 let deferredPrompt = null
 let listenersReady = false
 
+// 判断应用是否已以独立窗口或主屏应用模式运行。
 export function isStandalone() {
   if (typeof window === 'undefined') return false
   return window.matchMedia?.('(display-mode: standalone)').matches ||
@@ -25,6 +26,7 @@ export function isStandalone() {
     document.referrer.includes('android-app://')
 }
 
+// 判断当前设备是否运行 iOS、iPadOS 或桌面模式下的 iPadOS。
 export function isIOS() {
   if (typeof navigator === 'undefined') return false
   const ua = navigator.userAgent
@@ -32,29 +34,35 @@ export function isIOS() {
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 }
 
+// 判断用户是否已在本机关闭安装提示。
 export function isDismissed() {
   try { return localStorage.getItem(DISMISSED_KEY) === '1' } catch { return false }
 }
 
+// 记录用户已关闭安装提示，后续不再自动询问。
 export function dismiss() {
   try { localStorage.setItem(DISMISSED_KEY, '1') } catch { /* 隐私模式忽略 */ }
 }
 
+// 清除安装提示的关闭记录。
 export function resetDismissed() {
   try { localStorage.removeItem(DISMISSED_KEY) } catch { /* 忽略 */ }
 }
 
 // 是否值得提示安装。iOS 靠 UA 判断；其他平台等 beforeinstallprompt 事件。
+// 判断浏览器是否提供可立即调用的安装提示。
 export function canPrompt() {
   if (isStandalone() || isDismissed()) return false
   return Boolean(deferredPrompt) || isIOS()
 }
 
+// 在安装状态变化时调用外部刷新回调。
 function onChange(callback) {
   if (typeof callback === 'function') callback()
 }
 
 // 在应用启动时调用一次，捕获浏览器推迟的安装事件。
+// 初始化 PWA 安装提示。
 export function initInstallPrompt(onChangeCallback) {
   if (listenersReady || typeof window === 'undefined') return
   listenersReady = true
@@ -72,6 +80,7 @@ export function initInstallPrompt(onChangeCallback) {
 
 // 真正的一键安装（仅 Android/Chrome 等支持 beforeinstallprompt 的浏览器）。
 // 返回 'accepted' | 'dismissed' | 'unavailable'。
+// 调用浏览器保存的安装事件并处理用户选择。
 export async function promptInstall() {
   if (!deferredPrompt) return 'unavailable'
   const prompt = deferredPrompt
@@ -90,6 +99,7 @@ export async function promptInstall() {
 }
 
 // 从「设置 → 本机与关于」主动触发：能一键就一键，iOS 才弹三步引导。
+// 根据平台选择原生安装提示或手动安装说明。
 export async function requestInstall() {
   if (typeof window === 'undefined') return
   if (isIOS()) {

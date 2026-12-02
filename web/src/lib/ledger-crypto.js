@@ -24,6 +24,7 @@
   const B64_DECODE = new Int16Array(256).fill(-1);
   for (let i = 0; i < B64.length; i += 1) B64_DECODE[B64.charCodeAt(i)] = i;
 
+  // 把字节数组编码为标准 Base64，供密文和密钥参数持久化。
   function bytesToBase64(bytes) {
     let out = "";
     for (let i = 0; i < bytes.length; i += 3) {
@@ -38,6 +39,7 @@
     return out;
   }
 
+  // 解码 Base64 文本；忽略非 Base64 字符并按填充位还原原始字节。
   function base64ToBytes(text) {
     const clean = String(text).replace(/[^A-Za-z0-9+/=]/g, "");
     const pad = clean.endsWith("==") ? 2 : clean.endsWith("=") ? 1 : 0;
@@ -56,7 +58,9 @@
     return out;
   }
 
+  // 把字符串编码为 UTF-8 字节，保证中文密码和明文一致。
   const utf8Encode = (text) => new TextEncoder().encode(String(text));
+  // 把 UTF-8 字节还原为字符串；无效字节不会让解密流程崩溃。
   const utf8Decode = (bytes) => new TextDecoder("utf-8", { fatal: false }).decode(bytes);
 
   /* ---------------- MD5（EVP_BytesToKey 需要） ---------------- */
@@ -72,6 +76,7 @@
     6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
   ];
 
+  // 计算 MD5 摘要，仅用于兼容旧版 OpenSSL EVP_BytesToKey 数据。
   function md5(input) {
     const msg = input instanceof Uint8Array ? input : utf8Encode(input);
     const withPad = new Uint8Array((((msg.length + 8) >> 6) + 1) * 64);
@@ -145,6 +150,7 @@
     0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
   ]);
 
+  // 计算输入的 SHA-256 摘要。
   function sha256(input) {
     const msg = input instanceof Uint8Array ? input : utf8Encode(input);
     const withPad = new Uint8Array((((msg.length + 9) >> 6) + 1) * 64);
@@ -159,6 +165,7 @@
       0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
     ]);
     const W = new Uint32Array(64);
+    // 执行 32 位无符号右旋，供 SHA-256 轮函数使用。
     const rotr = (x, n) => ((x >>> n) | (x << (32 - n))) >>> 0;
 
     for (let off = 0; off < withPad.length; off += 64) {
@@ -197,6 +204,7 @@
   ]);
   const CW = new Uint32Array(64);
   /** 单个 64 字节块的压缩函数：就地更新 state（8 个字），block 为 16 个大端字。 */
+  // 压缩一个 SHA-256 消息块，并就地更新八字节状态。
   function compress(state, block) {
     for (let i = 0; i < 16; i += 1) CW[i] = block[i];
     for (let i = 16; i < 64; i += 1) {
@@ -216,6 +224,7 @@
     state[0] += a; state[1] += b; state[2] += c; state[3] += d;
     state[4] += e; state[5] += f; state[6] += g; state[7] += h;
   }
+  // 把大端 32 位字转换为连续字节，供摘要和 HMAC 输出。
   function wordsToBytes(words) {
     const out = new Uint8Array(words.length * 4);
     for (let i = 0; i < words.length; i += 1) {
@@ -224,6 +233,7 @@
     return out;
   }
   /** SHA-256，返回 32 字节；prefixState/prefixLen 用于 HMAC 预计算的内外层状态。 */
+  // 计算 SHA-256 原始字节摘要，可复用 HMAC 预计算的内外层状态。
   function sha256Raw(msg, prefixState, prefixLen = 0) {
     const state = Uint32Array.from(prefixState || SHA256_IV);
     const total = msg.length + 9;
@@ -241,21 +251,25 @@
     }
     return wordsToBytes(state);
   }
+  // 预先计算 HMAC-SHA256 的内外层压缩状态，减少重复轮运算。
   function hmacStates(key) {
     let k = key.length > 64 ? sha256Raw(key) : key;
     const ipad = new Uint8Array(64).fill(0x36), opad = new Uint8Array(64).fill(0x5c);
     for (let i = 0; i < k.length; i += 1) { ipad[i] ^= k[i]; opad[i] ^= k[i]; }
+    // 把 32 位整数拆成 CryptoJS 使用的大端字节字。
     const toWords = (bytes) => { const dv = new DataView(bytes.buffer); const w = new Uint32Array(16); for (let i = 0; i < 16; i += 1) w[i] = dv.getUint32(i * 4, false); return w; };
     const inner = Uint32Array.from(SHA256_IV), outer = Uint32Array.from(SHA256_IV);
     compress(inner, toWords(ipad));
     compress(outer, toWords(opad));
     return { inner, outer };
   }
+  // 计算 HMAC-SHA256 原始标签，用于密钥派生和密文完整性认证。
   function hmacSha256(key, msg) {
     const { inner, outer } = hmacStates(key);
     return sha256Raw(sha256Raw(msg, inner, 64), outer, 64);
   }
   /** PBKDF2-HMAC-SHA256，输出 32 字节（单块），内循环预计算内外层状态。 */
+  // 同步执行单块 PBKDF2-HMAC-SHA256，兼容不支持 WebCrypto 的局域网环境。
   function pbkdf2Sha256(password, salt, iterations) {
     const { inner, outer } = hmacStates(password);
     const first = new Uint8Array(salt.length + 4);
@@ -284,6 +298,7 @@
    * 分片版 PBKDF2：每 2 万次让出一次主线程，让「正在准备密钥」和进度能刷新。
    * 总时长不变，但界面不会冻住——31 万次在内网 http 下要数秒，冻结会像卡死。
    */
+  // 分片执行 PBKDF2 并上报进度，避免长迭代阻塞浏览器主线程。
   async function pbkdf2Sha256Async(password, salt, iterations, onProgress) {
     const { inner, outer } = hmacStates(password);
     const first = new Uint8Array(salt.length + 4);
@@ -316,6 +331,7 @@
 
   /* ---------------- AES-256（纯 JS，CBC + PKCS#7） ---------------- */
 
+  // 在 GF(2^8) 中执行 AES 所需的有限域乘法。
   function gmul(a, b) {
     let p = 0;
     for (let i = 0; i < 8; i += 1) {
@@ -328,6 +344,7 @@
     return p;
   }
 
+  // 对单字节执行循环左移，用于生成 AES S 盒。
   const rotl8 = (x, n) => ((x << n) | (x >>> (8 - n))) & 0xff;
 
   // S 盒用「乘法逆元 + 仿射变换」现场生成，避免手写 256 个常量出错
@@ -357,6 +374,7 @@
   });
   const [MUL2, MUL3, MUL9, MUL11, MUL13, MUL14] = AE_MUL;
 
+  // 把 256 位 AES 密钥扩展为 15 轮轮密钥。
   function expandKey256(key) {
     const Nk = 8;
     const Nr = 14;
@@ -388,6 +406,7 @@
     return { words, Nr };
   }
 
+  // 把指定轮密钥异或到 AES 状态矩阵。
   function addRoundKey(state, words, round) {
     for (let c = 0; c < 4; c += 1) {
       const w = words[round * 4 + c];
@@ -398,6 +417,7 @@
     }
   }
 
+  // 加密一个 16 字节 AES 块，执行 SubBytes、ShiftRows 和 MixColumns。
   function encryptBlock(s, words, Nr) {
     addRoundKey(s, words, 0);
     for (let round = 1; round <= Nr; round += 1) {
@@ -420,6 +440,7 @@
     }
   }
 
+  // 解密一个 16 字节 AES 块，逆向执行各轮变换。
   function decryptBlock(s, words, Nr) {
     addRoundKey(s, words, Nr);
     for (let round = Nr - 1; round >= 0; round -= 1) {
@@ -442,6 +463,7 @@
     }
   }
 
+  // 使用 AES-256-CBC 和 PKCS#7 填充加密任意长度明文。
   function cbcEncrypt(plain, key, iv) {
     const { words, Nr } = expandKey256(key);
     const padLen = 16 - (plain.length % 16);
@@ -458,6 +480,7 @@
     return out;
   }
 
+  // 解密 CBC 密文并严格校验 PKCS#7 填充，异常时返回空结果。
   function cbcDecrypt(cipher, key, iv) {
     const { words, Nr } = expandKey256(key);
     const out = new Uint8Array(cipher.length);
@@ -475,6 +498,7 @@
 
   /* ---------------- OpenSSL 兼容封装 ---------------- */
 
+  // 按 OpenSSL EVP_BytesToKey 规则派生兼容密钥。
   function evpBytesToKey(passBytes, salt, need) {
     const parts = [];
     let prev = new Uint8Array(0);
@@ -494,6 +518,7 @@
     return out.subarray(0, need);
   }
 
+  // 生成旧版兼容格式所需的 8 字节加密安全随机盐。
   function randomSalt() {
     if (!global.crypto || typeof global.crypto.getRandomValues !== "function") {
       throw new Error("当前浏览器不支持安全随机数，无法加密");
@@ -503,6 +528,7 @@
     return salt;
   }
 
+  // 按输入密钥类型写入 v2 认证密文或旧版 OpenSSL 兼容密文。
   function encrypt(text, passphrase) {
     // 传入 deriveKeys() 的结果时写 v2；传入字符串时写旧格式（无密码账簿、会话恢复）。
     if (passphrase && typeof passphrase === "object" && passphrase.v === 2) return encryptV2(text, passphrase);
@@ -524,6 +550,7 @@
   const V2_MAGIC = new Uint8Array([0x47, 0x42, 0x76, 0x32]);
   const V2_ITERATIONS = 310000;
 
+  // 生成指定长度的加密安全随机字节，缺少 CSPRNG 时直接失败。
   function randomBytes(n) {
     if (!global.crypto || typeof global.crypto.getRandomValues !== "function") throw new Error("当前浏览器不支持安全随机数，无法加密");
     const out = new Uint8Array(n);
@@ -532,6 +559,7 @@
   }
 
   /** 新账簿或首次升级时生成的公开参数（盐不保密，只要求每本不同）。 */
+  // 为新账簿生成公开的 PBKDF2 参数和随机盐。
   function newKdfParams(iterations = V2_ITERATIONS) {
     return { v: 2, alg: "pbkdf2-sha256", iter: iterations, salt: bytesToBase64(randomBytes(16)) };
   }
@@ -540,6 +568,7 @@
    * 由管理密码与账簿参数派生密钥。耗时（约数百毫秒），每次解锁只做一次。
    * 返回的上下文同时保留原密码，用于解开升级前的旧格式记录。
    */
+  // 同步派生 v2 的加密密钥与认证密钥，并校验 KDF 参数边界。
   function deriveKeys(passphrase, params) {
     if (!params || params.v !== 2 || params.alg !== "pbkdf2-sha256") throw new Error("不支持的密钥参数");
     const salt = base64ToBytes(params.salt);
@@ -558,6 +587,7 @@
    * 用 WebCrypto 派生 master key；只在安全上下文（https / localhost）可用。
    * 原生实现比纯 JS 快一个数量级，内网 http 访问时退回 pbkdf2Sha256。
    */
+  // 优先使用 WebCrypto 派生主密钥，不可用时退回分片纯 JS 实现。
   async function deriveMasterKey(passphrase, salt, iter, onProgress) {
     const subtle = globalThis.crypto?.subtle
     if (subtle && typeof subtle.importKey === "function" && globalThis.isSecureContext) {
@@ -587,6 +617,7 @@
    * 同 deriveKeys 的异步版本：优先 WebCrypto，必要时退回纯 JS。
    * 纯 JS 在 31 万次迭代下要数秒，放主线程会冻结界面，调用方应自行让出渲染。
    */
+  // 异步派生 v2 加密与认证子密钥，并上报密钥派生进度。
   async function deriveKeysAsync(passphrase, params, onProgress) {
     if (!params || params.v !== 2 || params.alg !== "pbkdf2-sha256") throw new Error("不支持的密钥参数");
     const salt = base64ToBytes(params.salt);
@@ -601,6 +632,7 @@
     };
   }
 
+  // 判断序列化密文是否使用当前 v2 加密格式。
   function isV2(cipherText) {
     try {
       const head = base64ToBytes(String(cipherText).slice(0, 8));
@@ -610,6 +642,7 @@
     }
   }
 
+  // 加密明文并附上 HMAC-SHA256 标签，阻止密文被静默篡改。
   function encryptV2(text, keys) {
     const iv = randomBytes(16);
     const cipher = cbcEncrypt(utf8Encode(text), keys.enc, iv);
@@ -621,6 +654,7 @@
     return bytesToBase64(out);
   }
 
+  // 先以恒定时间校验 HMAC，再解密 v2 密文；认证失败时返回空结果。
   function decryptV2(raw, keys) {
     if (!keys || !keys.enc || !keys.mac) return null;
     if (raw.length < 4 + 16 + 16 + 32 || (raw.length - 52) % 16 !== 0) return null;
@@ -633,6 +667,7 @@
     return plain ? utf8Decode(plain) : null;
   }
 
+  // 自动识别 v2 与旧版密文格式并解密，所有畸形输入安全返回空结果。
   function decrypt(cipherText, passphrase) {
     try {
       const raw = base64ToBytes(cipherText);
@@ -662,9 +697,11 @@
     deriveKeys,
     deriveKeysAsync,
     isV2,
+    // 计算 HMAC-SHA256 并返回小写十六进制摘要。
     hmacSha256Hex: (key, msg) => Array.from(hmacSha256(utf8Encode(key), utf8Encode(msg))).map((b) => b.toString(16).padStart(2, "0")).join(""),
     // 用派生出的原始密钥字节做 HMAC：离线校验凭据用，不可反推出密码
     hmacSha256Hex2: (keyBytes, msg) => Array.from(hmacSha256(keyBytes, utf8Encode(msg))).map((b) => b.toString(16).padStart(2, "0")).join(""),
+    // 执行指定轮数的 PBKDF2 并返回十六进制派生值。
     pbkdf2Hex: (password, saltText, iterations) => Array.from(pbkdf2Sha256(utf8Encode(password), utf8Encode(saltText), iterations)).map((b) => b.toString(16).padStart(2, "0")).join(""),
     // 便于自检的底层方法
     _md5Hex: (text) => Array.from(md5(text)).map((b) => b.toString(16).padStart(2, "0")).join(""),

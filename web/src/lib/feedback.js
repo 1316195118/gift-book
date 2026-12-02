@@ -10,6 +10,7 @@ import {
 export { motionPreference, setMotionPreference, toggleMotionPreference, prefersReducedMotion }
 
 /** 等当前点击的菜单/弹窗先完成关闭和绘制，再启动不关键的动画或音频。 */
+// 在本帧绘制后执行非关键动画，避免阻塞点击反馈。
 export function afterPaint(callback) {
   if (typeof window === 'undefined') return
   const run = typeof window.requestAnimationFrame === 'function'
@@ -19,6 +20,7 @@ export function afterPaint(callback) {
 }
 
 /** 红事专属：一枚喜字 + 8 个金点向外散开。白事、失败、减动效一律不生成。 */
+// 在红事场景播放喜字与金色粒子反馈。
 export function celebrate(glyph = '囍', { host = document.body } = {}) {
   if (prefersReducedMotion()) return
   const layer = document.createElement('div')
@@ -41,6 +43,7 @@ export function celebrate(glyph = '囍', { host = document.body } = {}) {
 }
 
 /** 白事专属：一圈素银淡墨扩散，无红金、无喜字。 */
+// 在白事场景播放素银淡墨扩散反馈。
 export function solemnAck({ host = document.body } = {}) {
   if (prefersReducedMotion()) return
   const layer = document.createElement('div')
@@ -52,11 +55,13 @@ export function solemnAck({ host = document.body } = {}) {
 }
 
 /** 数值变化强调：一次性脉冲，动画结束自动摘 class。 */
+// 为数值变化元素播放一次脉冲动画。
 export function pulse(el) {
   if (!el || prefersReducedMotion()) return
   el.classList.remove('gb-value-pulse')
   void el.offsetWidth
   el.classList.add('gb-value-pulse')
+  // 动画结束后移除脉冲样式。
   const drop = () => el.classList.remove('gb-value-pulse')
   el.addEventListener('animationend', drop, { once: true })
   setTimeout(drop, 700)
@@ -70,6 +75,7 @@ const RIPPLE_TARGETS = [
 
 let ripplePending = null
 
+// 记录主指针按下的位置与目标，供点击波纹使用。
 function onPointerDown(event) {
   if (event.button !== undefined && event.button !== 0) return
   const el = event.target.closest && event.target.closest(RIPPLE_TARGETS)
@@ -78,6 +84,7 @@ function onPointerDown(event) {
   ripplePending = { el, x: event.clientX, y: event.clientY }
 }
 
+// 指针松开时在按钮内部生成点击波纹。
 function onPointerUp() {
   const pending = ripplePending
   ripplePending = null
@@ -87,6 +94,7 @@ function onPointerUp() {
   window.setTimeout(() => paintRipple(pending), 0)
 }
 
+// 在指针位置绘制一次按钮点击波纹。
 function paintRipple({ el, x, y }) {
   if (!el?.isConnected || el.disabled) return
   playTap()
@@ -111,17 +119,20 @@ function paintRipple({ el, x, y }) {
   dot.style.top = `${(y ?? rect.top + rect.height / 2) - rect.top - size / 2}px`
   layer.appendChild(dot)
   document.body.appendChild(layer)
+  // 动画结束后移除波纹图层。
   const drop = () => layer.remove()
   dot.addEventListener('animationend', drop, { once: true })
   setTimeout(drop, 700)
 }
 
+// 注册指针按下、抬起和取消事件，为按钮点击加入波纹反馈。
 export function initRipple() {
   document.addEventListener('pointerdown', onPointerDown, { passive: true })
   document.addEventListener('pointerup', onPointerUp, { passive: true })
   document.addEventListener('pointercancel', () => { ripplePending = null }, { passive: true })
 }
 
+// 初始化全局操作反馈与输入事件。
 export function initFeedback() {
   applyMotionClass()
   initRipple()

@@ -80,10 +80,12 @@ func sanitizeFamilyPreferences(raw any) store.Record {
 	return out
 }
 
+// 返回家庭分类偏好的默认值。
 func defaultPreferenceCategories() []string {
 	return []string{"red", "white", "custom"}
 }
 
+// 校验、去重并规范化家庭分类偏好。
 func normalizePreferenceCategories(input any) []string {
 	var list []string
 	switch v := input.(type) {
@@ -108,6 +110,7 @@ func normalizePreferenceCategories(input any) []string {
 	return out
 }
 
+// 判断字符串切片是否包含指定值。
 func containsString(list []string, target string) bool {
 	for _, item := range list {
 		if item == target {
@@ -117,6 +120,7 @@ func containsString(list []string, target string) bool {
 	return false
 }
 
+// 把家庭偏好数值限制在允许范围内。
 func clampPreferenceNumber(raw any, min, max, fallback float64) float64 {
 	n, ok := raw.(float64)
 	if !ok || n < min || n > max {
@@ -137,6 +141,7 @@ func readFamilyPreferences(families map[string]store.Record, familyID string) st
 }
 
 // GET /api/family/preferences
+// 读取当前家庭的服务端偏好；从未保存过时返回空值让前端保留本机设置。
 func (s *Server) handleFamilyPreferences(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {
@@ -151,6 +156,7 @@ func (s *Server) handleFamilyPreferences(w http.ResponseWriter, r *http.Request)
 }
 
 // PUT /api/family/preferences
+// 通过白名单清洗并保存当前家庭偏好，拒绝任意字段落盘。
 func (s *Server) handleFamilyPreferencesSave(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {

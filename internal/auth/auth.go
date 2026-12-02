@@ -36,6 +36,7 @@ type fileStamp struct {
 	modNS  int64
 }
 
+// 读取文件状态，并把不存在等常见错误安全归一化。
 func statFile(path string) fileStamp {
 	info, err := os.Stat(path)
 	if err != nil {
@@ -115,7 +116,10 @@ func NewWithOptions(configDir string, opts Options) (*Manager, error) {
 	}, nil
 }
 
-func (m *Manager) statePath() string    { return filepath.Join(m.configDir, "auth-state.json") }
+// 构造认证状态文件的受控路径。
+func (m *Manager) statePath() string { return filepath.Join(m.configDir, "auth-state.json") }
+
+// 构造登录限流状态文件的受控路径。
 func (m *Manager) throttlePath() string { return filepath.Join(m.configDir, "auth-throttle.json") }
 
 // loadState 读取状态；文件存在但损坏或不可读时保持锁定，绝不退化为「未开启保护」。
@@ -154,6 +158,7 @@ func (m *Manager) setCachedState(st State, stamp fileStamp) {
 	m.stateLoaded = true
 }
 
+// 以原子写入方式保存认证状态。
 func (m *Manager) saveState(st State) error {
 	payload, err := json.MarshalIndent(st, "", "  ")
 	if err != nil {
@@ -202,6 +207,7 @@ func (m *Manager) VerifyPassword(password string) bool {
 	return verifyAgainst(st, password)
 }
 
+// 使用恒定时间比较校验密码摘要。
 func verifyAgainst(st State, password string) bool {
 	if st.Salt == "" || st.Hash == "" {
 		return false
@@ -288,6 +294,7 @@ func (m *Manager) ClearCookie(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// 结合 TLS、可信代理头和显式部署配置判断请求是否安全。
 func (m *Manager) isHTTPS(r *http.Request) bool {
 	if r.TLS != nil {
 		return true
@@ -392,6 +399,7 @@ func (m *Manager) Update(r *http.Request, req UpdateRequest) error {
 	return m.saveState(st)
 }
 
+// 生成认证模块使用的加密安全随机密钥。
 func newSecret() string {
 	buf := make([]byte, 32)
 	_, _ = rand.Read(buf)
@@ -422,6 +430,7 @@ func (m *Manager) ClientIP(r *http.Request) string {
 	return remoteIP(r.RemoteAddr)
 }
 
+// 提取并规范化请求来源 IP 地址。
 func remoteIP(addr string) string {
 	host, _, err := net.SplitHostPort(addr)
 	if err == nil {
@@ -485,6 +494,7 @@ func (m *Manager) ValidateState(raw []byte) error {
 	return validateState(st)
 }
 
+// 校验认证状态文件的时间戳和结构。
 func validateState(st State) error {
 	if st.Iterations != 0 && (st.Iterations < 100000 || st.Iterations > 10000000) {
 		return errors.New("访问保护状态非法")

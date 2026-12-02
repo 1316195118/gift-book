@@ -76,6 +76,7 @@ export const COVER_STYLE_ARTWORK = {
   'custom-silk': { art: 'mist', panel: 'ribbon', ornament: 'silk' },
 }
 
+// 返回指定分类可用的封面艺术资源。
 export function coverArtworkFor(style = {}) {
   const selected = COVER_STYLE_ARTWORK[style.id] || COVER_STYLE_ARTWORK.shuangxi
   return {

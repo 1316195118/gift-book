@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+// 创建可手动完成或拒绝的异步测试控制器。
 function deferred() {
   let resolve
   let reject
@@ -10,6 +11,7 @@ function deferred() {
   return { promise, resolve, reject }
 }
 
+// 搭建隔离的测试运行环境。
 async function harness() {
   const { state, NO_PASSWORD_KEY } = await import('../../store.js')
   const { api } = await import('../api.js')
@@ -18,6 +20,7 @@ async function harness() {
   return { state, api, bootstrap }
 }
 
+// 构造满足测试约束的事件对象。
 function event(id) {
   return {
     id,
@@ -115,6 +118,7 @@ describe('当前账簿礼金加载', () => {
     const listGifts = vi.spyOn(api, 'listGifts').mockImplementation((eventId) => (
       eventId === 'old' ? oldPending.promise : nextPending.promise
     ))
+    // 生成测试用加密礼金记录载荷。
     const encrypted = (name) => LedgerCrypto.encrypt(JSON.stringify({
       name,
       amount: 100,

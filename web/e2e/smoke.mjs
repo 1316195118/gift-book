@@ -17,6 +17,7 @@ const page = await (await browser.newContext({ viewport: { width: 390, height: 8
 const errors = []
 page.on('pageerror', (e) => errors.push((e.stack || e.message).split('\n')[0]))
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 120)) })
+// 记录一个 E2E 检查步骤并断言其成功。
 const step = async (name, fn) => {
   await fn()
   console.log('ok:', name)
@@ -24,6 +25,7 @@ const step = async (name, fn) => {
 // 建账后的「自动备份」引导是异步弹出的（要等首屏数据到位才会问），
 // 固定等一次常常正好错过它，随后它盖在表单上把点击吃掉。
 // 这里改成轮询：等到弹窗出现再关，连续两轮没有弹窗才算清干净。
+// 轮询关闭延迟出现的自动备份引导，并连续静默两轮后返回。
 const dismiss = async () => {
   let quiet = 0
   for (let round = 0; round < 10; round += 1) {
@@ -39,9 +41,11 @@ const dismiss = async () => {
     await page.keyboard.press('Escape')
   }
 }
+// 把日期对象转换为日期输入框使用的值。
 const dateInput = (offsetDays = 0) => {
   const date = new Date()
   date.setDate(date.getDate() + offsetDays)
+  // 按固定宽度补零，保证日期和时间字符串格式一致。
   const pad = (value) => String(value).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
@@ -67,6 +71,7 @@ try {
   await step('表单默认折叠（手机视口）', async () => {
     if (await page.locator('.entry-more-fields').isVisible()) throw new Error('手机视口应默认收起更多选项')
   })
+  // 填写姓名和金额提交一笔礼金，并关闭重复确认提示。
   const add = async (name, amount) => {
     await page.locator('#guest-name').fill(name)
     await page.locator('#gift-amount').fill(String(amount))

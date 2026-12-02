@@ -7,6 +7,7 @@ import (
 	"testing"
 )
 
+// 在临时目录写入指定的文件树，供迁移测试构造输入。
 func writeTree(t *testing.T, root string, files map[string]string) {
 	t.Helper()
 	for name, content := range files {
@@ -20,6 +21,7 @@ func writeTree(t *testing.T, root string, files map[string]string) {
 	}
 }
 
+// 断言测试目录中的指定路径确实存在。
 func mustExist(t *testing.T, parts ...string) {
 	t.Helper()
 	path := filepath.Join(parts...)
@@ -28,6 +30,7 @@ func mustExist(t *testing.T, parts ...string) {
 	}
 }
 
+// 断言测试目录中的指定路径不存在。
 func mustAbsent(t *testing.T, parts ...string) {
 	t.Helper()
 	path := filepath.Join(parts...)
@@ -36,6 +39,7 @@ func mustAbsent(t *testing.T, parts ...string) {
 	}
 }
 
+// 验证旧版单目录迁移后，数据与配置被拆分到各自目录。
 func TestMigrateLegacyLayoutSplitsDataAndConfig(t *testing.T) {
 	base := t.TempDir()
 	legacy := filepath.Join(base, legacyDataDir)
@@ -74,6 +78,7 @@ func TestMigrateLegacyLayoutSplitsDataAndConfig(t *testing.T) {
 	}
 }
 
+// 验证新数据目录已存在时迁移跳过，不覆盖现有数据。
 func TestMigrateSkipsWhenDataAlreadyExists(t *testing.T) {
 	base := t.TempDir()
 	legacy := filepath.Join(base, legacyDataDir)
@@ -94,6 +99,7 @@ func TestMigrateSkipsWhenDataAlreadyExists(t *testing.T) {
 	mustAbsent(t, config, "auth-state.json")
 }
 
+// 验证迁移可重复执行，并保留时间较新的配置。
 func TestMigrateIsIdempotentAndKeepsNewerConfig(t *testing.T) {
 	base := t.TempDir()
 	legacy := filepath.Join(base, legacyDataDir)
@@ -128,6 +134,7 @@ func TestMigrateIsIdempotentAndKeepsNewerConfig(t *testing.T) {
 	}
 }
 
+// 验证没有旧版目录时迁移不创建或改动任何文件。
 func TestMigrateNoopWithoutLegacyDir(t *testing.T) {
 	base := t.TempDir()
 	data := filepath.Join(base, "data")

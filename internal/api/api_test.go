@@ -24,6 +24,7 @@ import (
 
 const noPassKey = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
+// 计算输入的 SHA-256 摘要并编码为十六进制。
 func sha256Hex(text string) string {
 	sum := sha256Sum(text)
 	return hex.EncodeToString(sum[:])
@@ -37,6 +38,7 @@ type testEnv struct {
 	dir    string
 }
 
+// 创建带隔离配置与临时数据目录的 API 测试环境。
 func newEnv(t *testing.T, extra ...Options) *testEnv {
 	t.Helper()
 	dir := t.TempDir()
@@ -66,6 +68,7 @@ func newEnv(t *testing.T, extra ...Options) *testEnv {
 	return &testEnv{server: srv, store: st, auth: authMgr, api: srvAPI, dir: dir}
 }
 
+// 向测试 API 发送 HTTP 请求并解析 JSON 响应。
 func (e *testEnv) do(t *testing.T, method, path string, body any, headers map[string]string) (*http.Response, map[string]any) {
 	t.Helper()
 	var reader io.Reader
@@ -97,6 +100,7 @@ func (e *testEnv) do(t *testing.T, method, path string, body any, headers map[st
 	return res, payload
 }
 
+// 创建新账簿并返回服务端记录。
 func (e *testEnv) createEvent(t *testing.T, name, key string) string {
 	t.Helper()
 	res, payload := e.do(t, "POST", "/api/events", map[string]any{
@@ -109,11 +113,13 @@ func (e *testEnv) createEvent(t *testing.T, name, key string) string {
 	return data["id"].(string)
 }
 
+// 按测试种子生成服务端可接受的合法加密载荷。
 func validCipher(seed byte) string {
 	raw := append([]byte("GBv2"), bytes.Repeat([]byte{seed}, 64)...)
 	return base64.StdEncoding.EncodeToString(raw)
 }
 
+// 验证静态资源命中、未知 API 返回 JSON 404，以及前端路由回退。
 func TestStaticAndFallback(t *testing.T) {
 	env := newEnv(t)
 	for _, path := range []string{"/", "/index.html", "/terms", "/privacy"} {
@@ -154,6 +160,7 @@ func TestStaticAndFallback(t *testing.T) {
 	res.Body.Close()
 }
 
+// 验证全部未知 API 路径都返回标准 JSON 404，而不是 SPA 页面。
 func TestUnknownAPIReturnsJSON(t *testing.T) {
 	env := newEnv(t)
 	res, payload := env.do(t, "GET", "/api/nope", nil, nil)
@@ -162,6 +169,7 @@ func TestUnknownAPIReturnsJSON(t *testing.T) {
 	}
 }
 
+// 验证跨站写请求在缺少可信同源信息时被拒绝。
 func TestCrossOriginWritesRejected(t *testing.T) {
 	env := newEnv(t)
 	body := map[string]any{"name": "x", "passwordHash": noPassKey}
@@ -226,6 +234,7 @@ func TestSameOriginFetchAcceptedBehindRewritingProxy(t *testing.T) {
 	}
 }
 
+// 验证可信代理转发的来源匹配时，不依赖 Fetch Metadata 也能通过同源校验。
 func TestTrustedProxyMatchesForwardedOriginWithoutFetchMetadata(t *testing.T) {
 	env := newEnv(t, Options{TrustProxy: true})
 	body := map[string]any{"name": "forwarded proxy", "passwordHash": noPassKey}
@@ -246,6 +255,7 @@ func TestTrustedProxyMatchesForwardedOriginWithoutFetchMetadata(t *testing.T) {
 	}
 }
 
+// 验证敏感写接口拒绝伪造来源，即使请求没有带 Fetch Metadata。
 func TestCrossOriginSensitiveWritesRejected(t *testing.T) {
 	env := newEnv(t)
 	cases := []struct {
@@ -267,6 +277,7 @@ func TestCrossOriginSensitiveWritesRejected(t *testing.T) {
 	}
 }
 
+// 验证账簿的创建、读取、修改和删除生命周期及对应状态变化。
 func TestEventLifecycle(t *testing.T) {
 	env := newEnv(t)
 	id := env.createEvent(t, "测试账簿", noPassKey)
@@ -298,6 +309,7 @@ func TestEventLifecycle(t *testing.T) {
 	}
 }
 
+// 验证账簿列表省略封面图片正文，避免列表响应携带大块数据。
 func TestEventListOmitsImagePayloads(t *testing.T) {
 	env := newEnv(t)
 	imageData := testPNGDataURL(t, 2, 2)
@@ -333,6 +345,7 @@ func TestEventListOmitsImagePayloads(t *testing.T) {
 	}
 }
 
+// 验证使用账簿密钥写入、读取和更新加密礼金记录的完整流程。
 func TestGiftFlowWithLedgerKey(t *testing.T) {
 	env := newEnv(t)
 	key := sha256Hex("secret-pass")
@@ -392,6 +405,7 @@ func TestGiftFlowWithLedgerKey(t *testing.T) {
 	}
 }
 
+// 验证向不存在的账簿写入礼金时返回业务错误，不会创建孤立记录。
 func TestGiftRequiresExistingEvent(t *testing.T) {
 	env := newEnv(t)
 	res, payload := env.do(t, "POST", "/api/gifts", map[string]any{
@@ -402,6 +416,7 @@ func TestGiftRequiresExistingEvent(t *testing.T) {
 	}
 }
 
+// 验证格式非法的家庭和账簿标识被统一拒绝。
 func TestInvalidIDsRejected(t *testing.T) {
 	env := newEnv(t)
 	for _, path := range []string{"/api/events/..%2Fetc", "/api/events/a%20b", "/api/gifts/..%2Fx"} {
@@ -412,6 +427,7 @@ func TestInvalidIDsRejected(t *testing.T) {
 	}
 }
 
+// 验证账簿访问保护开启后，错误密钥被拒绝且正确密钥可继续操作。
 func TestAccessProtectionFlow(t *testing.T) {
 	env := newEnv(t)
 	// 默认关闭
@@ -475,6 +491,7 @@ func TestAccessProtectionFlow(t *testing.T) {
 	resAuthed.Body.Close()
 }
 
+// 验证整站备份导出后可以恢复，并保留账簿与礼金数据。
 func TestBackupRoundTrip(t *testing.T) {
 	env := newEnv(t)
 	id := env.createEvent(t, "备份账簿", noPassKey)
@@ -538,6 +555,7 @@ func TestBackupRoundTrip(t *testing.T) {
 	}
 }
 
+// 验证恢复接口拒绝伪造或损坏的备份内容，不破坏现有数据。
 func TestRestoreRejectsGarbage(t *testing.T) {
 	env := newEnv(t)
 	var buf bytes.Buffer
@@ -555,6 +573,7 @@ func TestRestoreRejectsGarbage(t *testing.T) {
 	res.Body.Close()
 }
 
+// 验证存活探针与构建信息接口返回预期状态和元数据。
 func TestPingAndBuild(t *testing.T) {
 	env := newEnv(t)
 	res, payload := env.do(t, "GET", "/api/ping", nil, nil)
@@ -567,6 +586,7 @@ func TestPingAndBuild(t *testing.T) {
 	}
 }
 
+// 验证页面响应带有限制脚本、嵌入和缓存行为的安全头。
 func TestSecurityHeaders(t *testing.T) {
 	env := newEnv(t)
 	res, _ := env.do(t, "GET", "/api/events", nil, nil)
@@ -578,6 +598,7 @@ func TestSecurityHeaders(t *testing.T) {
 	}
 }
 
+// 验证公开 SEO 路由可访问且返回不含敏感数据的可索引内容。
 func TestPublicSEORoutes(t *testing.T) {
 	env := newEnv(t, Options{PublicURL: "https://giftbook.example"})
 	res, err := http.Get(env.server.URL + "/robots.txt")
@@ -606,6 +627,7 @@ func TestPublicSEORoutes(t *testing.T) {
 	}
 }
 
+// 验证可信 HTTPS 代理请求会启用 HSTS，并按配置处理强制 HTTPS。
 func TestForceHTTPSAndHSTS(t *testing.T) {
 	env := newEnv(t, Options{ForceHTTPS: true})
 	req := httptest.NewRequest(http.MethodGet, "http://giftbook.example/terms?from=http", nil)
@@ -634,6 +656,7 @@ func TestForceHTTPSAndHSTS(t *testing.T) {
 	}
 }
 
+// 验证宾客登记蜜罐字段与按字符计数的长度限制均生效。
 func TestGuestHoneypotAndRuneLimits(t *testing.T) {
 	env := newEnv(t)
 	id := env.createEvent(t, "宾客校验", noPassKey)
@@ -670,6 +693,7 @@ func TestGuestHoneypotAndRuneLimits(t *testing.T) {
 	}
 }
 
+// 验证宾客登记按来源限流，并在冷却后恢复可用。
 func TestGuestRateLimiter(t *testing.T) {
 	limiter := newGuestRateLimiter()
 	if ok, _ := limiter.allow("guest", 2, 40*time.Millisecond); !ok {
@@ -687,6 +711,7 @@ func TestGuestRateLimiter(t *testing.T) {
 	}
 }
 
+// 验证宾客访问令牌轮换会使旧令牌失效，并正确执行账簿过期规则。
 func TestGuestTokenRotationAndLedgerExpiry(t *testing.T) {
 	env := newEnv(t)
 	cookie := env.loginFamily(t, "", store.DefaultFamilyID)
@@ -844,6 +869,7 @@ func TestDecodeJSONRejectsTrailingPayload(t *testing.T) {
 	}
 }
 
+// 验证 JSON 写接口拒绝缺失或错误 Content-Type 的请求。
 func TestJSONWritesRequireJSONContentType(t *testing.T) {
 	env := newEnv(t)
 	body := `{"name":"x","passwordHash":"` + noPassKey + `"}`

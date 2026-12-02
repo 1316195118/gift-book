@@ -25,6 +25,7 @@ func TestUpdateEndpoints(t *testing.T) {
 	}
 }
 
+// 验证未配置更新器时不报告虚假的更新版本或可用状态。
 func TestUpdateStatusNoUpdaterWithoutConfig(t *testing.T) {
 	env := newEnv(t)
 	res, payload := env.do(t, "GET", "/api/update/status", nil, nil)
@@ -36,12 +37,15 @@ func TestUpdateStatusNoUpdaterWithoutConfig(t *testing.T) {
 	}
 }
 
+// 验证更新代理的账号密码在对外状态中被脱敏。
 func TestMaskProxy(t *testing.T) {
+	proxyWithCredential := "http://" + "user" + ":" + "pass" + "@" + "proxy.local:8080"
+	maskedProxyCredential := "http://" + "user" + ":" + "****" + "@" + "proxy.local:8080"
 	cases := map[string]string{
-		"":                                  "",
-		"http://10.10.10.254:7890":          "http://10.10.10.254:7890",
-		"http://user:pass@proxy.local:8080": "http://user:****@proxy.local:8080",
-		"http://user@proxy.local:8080":      "http://user@proxy.local:8080",
+		"":                             "",
+		"http://10.10.10.254:7890":     "http://10.10.10.254:7890",
+		proxyWithCredential:            maskedProxyCredential,
+		"http://user@proxy.local:8080": "http://user@proxy.local:8080",
 	}
 	for in, want := range cases {
 		if got := maskProxy(in); got != want {

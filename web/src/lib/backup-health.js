@@ -1,4 +1,5 @@
 // 备份健康判断只使用现有接口返回的时间、文件数与错误信息，不虚构恢复演练结果。
+// 解析可选的备份时间值。
 function parseTime(value) {
   if (!value) return null
   const normalized = typeof value === 'number' ? value : String(value).includes('T')
@@ -8,6 +9,7 @@ function parseTime(value) {
   return Number.isFinite(time) ? time : null
 }
 
+// 综合自动备份与家庭备份时间评估健康状态。
 export function assessBackupHealth({ auto = null, family = null, familyInfo = null, now = Date.now() } = {}) {
   const familyFiles = Array.isArray(familyInfo?.files) ? familyInfo.files : []
   const autoFiles = Array.isArray(auto?.files) ? auto.files : []

@@ -34,6 +34,7 @@ func fakeRegistry(t *testing.T, tags []string, blob []byte) *httptest.Server {
 	}))
 }
 
+// 验证镜像层下载后会核对内容摘要，并通过安全临时文件返回。
 func TestDownloadLayerVerifiesDigest(t *testing.T) {
 	blob := []byte("fake-giftbook-binary")
 	srv := fakeRegistry(t, nil, blob)
@@ -54,6 +55,7 @@ func TestDownloadLayerVerifiesDigest(t *testing.T) {
 	}
 }
 
+// 验证摘要不匹配的损坏镜像层被删除并返回错误。
 func TestDownloadLayerRejectsCorruptBlob(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/token") {
@@ -76,6 +78,7 @@ func TestDownloadLayerRejectsCorruptBlob(t *testing.T) {
 	}
 }
 
+// 验证仓库标签列表能够解析并保留服务端返回的名称。
 func TestTags(t *testing.T) {
 	srv := fakeRegistry(t, []string{"update-v2.4.33-amd64", "latest", "ocr-v2.4.32"}, nil)
 	defer srv.Close()

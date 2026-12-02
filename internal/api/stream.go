@@ -15,10 +15,12 @@ type streamHub struct {
 	clients map[chan []byte]string // 信道 -> 家庭 ID
 }
 
+// 创建实时事件订阅中心及其连接集合。
 func newStreamHub() *streamHub {
 	return &streamHub{clients: make(map[chan []byte]string)}
 }
 
+// 为指定家庭创建带缓冲的实时事件订阅通道并登记连接。
 func (h *streamHub) add(familyID string) chan []byte {
 	ch := make(chan []byte, 64)
 	h.mu.Lock()
@@ -27,6 +29,7 @@ func (h *streamHub) add(familyID string) chan []byte {
 	return ch
 }
 
+// 从连接集合中移除指定订阅者。
 func (h *streamHub) remove(ch chan []byte) {
 	h.mu.Lock()
 	if _, ok := h.clients[ch]; ok {
@@ -36,6 +39,7 @@ func (h *streamHub) remove(ch chan []byte) {
 	h.mu.Unlock()
 }
 
+// 返回当前集合中的有效条目数量。
 func (h *streamHub) count() int {
 	h.mu.RLock()
 	defer h.mu.RUnlock()

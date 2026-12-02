@@ -8,6 +8,7 @@
 
 const DURATION = 240
 
+// 判断元素所在文档是否要求减少动效。
 function prefersReduced(el) {
   const root = el.ownerDocument.documentElement
   if (root.classList.contains('motion-full')) return false
@@ -15,6 +16,7 @@ function prefersReduced(el) {
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
+// 从当前高度平滑折叠到零高度。
 function collapse(el) {
   // 先固定当前高度，再从该高度过渡到 0，避免直接跳变。
   el.style.maxHeight = `${el.scrollHeight}px`
@@ -23,16 +25,19 @@ function collapse(el) {
   el.style.maxHeight = '0px'
 }
 
+// 展开面板并按内容自然高度过渡。
 function expand(el) {
   el.classList.remove('is-folded')
   el.style.maxHeight = `${el.scrollHeight}px`
 }
 
+// 展开动画完成后移除固定高度，让内容继续自适应。
 function settle(el) {
   // 展开完成后取消 max-height，让内容自适应（如 textarea 输入变高）。
   if (!el.classList.contains('is-folded')) el.style.maxHeight = 'none'
 }
 
+// 立即或带动画地应用折叠状态指令。
 function apply(el, value, immediate) {
   // 每次切换作废上一次的 settle 定时器，避免快速反复展开/折叠时高度被写回 none。
   clearTimeout(el._foldTimer)
@@ -59,10 +64,12 @@ function apply(el, value, immediate) {
 }
 
 export const fold = {
+  // 元素挂载时初始化折叠容器和初始状态。
   mounted(el, binding) {
     el.classList.add('fold-panel')
     apply(el, binding.value, true)
   },
+  // 绑定值变化时更新折叠动画。
   updated(el, binding) {
     if (binding.value !== binding.oldValue) apply(el, binding.value, false)
   },

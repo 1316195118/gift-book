@@ -18,6 +18,7 @@ import { pageOfIndexFor } from './page-size.js'
 import { noteRecentSubmit, findRecentSubmit, findRecentName } from './recent-submits.js'
 import { filterGifts, parseAmountQuery, normalizeName } from './search-filter.js'
 import { openThankCard } from './thank-card.js'
+// 生成家庭与账簿维度的键，隔离不同家庭的最近录入提示。
 const recentScope = () => `${st.family?.id || 'default'}:${st.currentEvent?.id || 'default'}`
 import { probeAllLinks } from './network.js'
 import './actions.js'
@@ -37,6 +38,7 @@ export const MIN_RETURN_AMOUNT = 0.01
 
 // ---- 录入 ----
 
+// 校验录入内容、加密并提交礼金；网络失败时转入待补传队列。
 export async function submitGift(giftData, resetForm) {
   if (!ensureWritable()) return
   if (st.locked) return showAlert('账簿已锁定', '请先解锁账簿后再录入。')
@@ -67,6 +69,7 @@ export async function submitGift(giftData, resetForm) {
   showConfirmation(name, amount, remarks, relation, sameName.length > 0, exactMatch, outOfTime, type, resetForm)
 }
 
+// 显示提交前确认信息并返回用户选择。
 function showConfirmation(name, amount, remarks, relation, nameExists, exactMatch, outOfTime, type, resetForm) {
   const copy = copyOf(st.currentEvent, st.homeCategory)
   let title = '请确认录入信息'
@@ -112,6 +115,7 @@ function showConfirmation(name, amount, remarks, relation, nameExists, exactMatc
       beforeClose: () => {
         finalRemarks = document.getElementById('modal-remarks-input')?.value.trim() ?? remarks
       },
+      // 用户确认疑似重复后继续提交当前礼金。
       handler: async () => {
         if (confirmed) return
         confirmed = true
@@ -125,6 +129,7 @@ function showConfirmation(name, amount, remarks, relation, nameExists, exactMatc
 // 服务端无法去重。这里用同步的在途标记把第二次直接挡掉。
 let saveInFlight = false
 
+// 校验礼金输入并进入加密保存流程。
 async function saveGift(giftData, resetForm, timestampOverride) {
   if (saveInFlight) return false
   saveInFlight = true
@@ -135,6 +140,7 @@ async function saveGift(giftData, resetForm, timestampOverride) {
   }
 }
 
+// 在线保存礼金，失败时转入待补传队列。
 async function saveGiftInner(giftData, resetForm, timestampOverride) {
   if (isArchived()) {
     closeModal()
@@ -233,6 +239,7 @@ async function saveGiftInner(giftData, resetForm, timestampOverride) {
   }
 }
 
+// 把服务端未接收的礼金写入本机队列，并保留可展示的摘要。
 async function handleOffline(record, giftData, item, serverIssue, fullGift = null) {
   const displayData = fullGift || {
     ...giftData,
@@ -265,6 +272,7 @@ async function handleOffline(record, giftData, item, serverIssue, fullGift = nul
 
 let flushing = false
 
+// 串行补传待同步礼金，成功后清队列，失败则保留以便下次重试。
 export async function flushQueue(manual = false) {
   if (flushing) return { sent: 0 }
   const list = readQueue()
@@ -302,6 +310,7 @@ export async function flushQueue(manual = false) {
   return { sent }
 }
 
+// 显示待补传队列详情和手动同步入口。
 export function showQueueModal() {
   const list = queueFor(st.currentEvent.id)
   if (!list.length) return showAlert('暂无待同步', `所有${copyOf(st.currentEvent, st.homeCategory).recordNoun}都已写入 NAS。`)
@@ -316,6 +325,7 @@ export function showQueueModal() {
     '待同步记录',
     { type: 'html', html: `<p class="offline-lead">以下 ${list.length} 条只保存在本浏览器，尚未写入 NAS。</p><table class="net-detail-table"><thead><tr><th>姓名</th><th class="num">金额</th><th class="num">暂存时间</th></tr></thead><tbody>${rows}</tbody></table><p class="net-detail-note">网络恢复后会自动补传；补传成功后这里会自动清空。</p>` },
     [
+      // 手动触发一次待同步队列补传。
       { text: '立即同步', class: 'modal-btn-primary', keepOpen: true, handler: () => flushQueue(true) },
       { text: '关闭', class: 'modal-btn-ghost' },
     ],
@@ -324,6 +334,7 @@ export function showQueueModal() {
 
 // ---- 详情与修改 ----
 
+// 打开指定礼金的详情、回礼和修改面板。
 export function openGiftDetails(index) {
   if (st.gifts[index]?.data?.kind === 'blank') return fillBlank(index)
   const gift = st.gifts[index]
@@ -396,6 +407,7 @@ export function openGiftDetails(index) {
     `${data.name} 的${copy.detailTitle}`,
     { type: 'html', html: late + warning + timeline },
     [
+      // 关闭详情后生成该笔礼金的答谢卡。
       { text: '生成答谢卡', class: 'themed-button-secondary border px-4 py-2 rounded', handler: () => { closeModal(); setTimeout(() => openThankCard(gift), 80) } },
       { text: '关闭', class: 'themed-button-secondary border px-4 py-2 rounded' },
     ],
@@ -425,8 +437,10 @@ export function openGiftDetails(index) {
   })
 }
 
+// 渲染礼金修改历史时间线。
 function renderTimeline(history, current) {
   const reversed = [...history].reverse()
+  // 生成一条带时间和可选说明的修改记录。
   const item = (time, text, isCurrent = false) =>
     `<li class="gb-timeline-item${isCurrent ? ' is-current' : ''}"><span class="gb-timeline-dot" aria-hidden="true"></span><div class="gb-timeline-time">${time}</div>${text ? `<div class="gb-timeline-text">${text}</div>` : ''}</li>`
   return `<ul class="gb-timeline">${reversed
@@ -437,6 +451,7 @@ function renderTimeline(history, current) {
     .join('')}${item(`当前状态 (${new Date(current.updatedAt || current.timestamp).toLocaleString('zh-CN')})`, '', true)}</ul>`
 }
 
+// 显示礼金行的原位编辑表单。
 function showInlineEdit(index, field) {
   const gift = st.gifts[index]
   const data = gift.data
@@ -506,6 +521,7 @@ function showInlineEdit(index, field) {
 
 // silent 模式下失败时抛给批量调用方，让它停止并说明原因；普通调用仍走弹窗返回 false。
 export class GiftUpdateError extends Error {
+  // 创建可标记版本冲突的礼金更新错误，供批量调用方决定是否停止。
   constructor(message, conflict = false) {
     super(message)
     this.conflict = conflict
@@ -514,6 +530,7 @@ export class GiftUpdateError extends Error {
 
 // options.silent：批量登记回礼时逐条调用，不弹窗、不重开详情，由调用方统一收尾。
 // 空白/跳过：占住纸簿里的一行，不计入人数与金额，之后可以原位补录。
+// 保存一条空白占位记录，让后续记录保持纸簿中的原始顺序。
 export function submitBlank(resetForm) {
   if (!ensureWritable()) return
   if (st.locked) return showAlert('账簿已锁定', '请先解锁账簿后再录入。')
@@ -527,6 +544,7 @@ export function submitBlank(resetForm) {
     {
       text: '跳过并占位',
       class: 'modal-btn-primary',
+      // 用户确认后写入空白占位记录。
       handler: () => saveGift({
         name: '', amount: 0, type: '现金', relation: '', remarks: '',
         kind: 'blank', skippedAt: new Date().toISOString(),
@@ -537,6 +555,7 @@ export function submitBlank(resetForm) {
 
 // 后续插入占位：before = 插在目标行前，after = 插在目标行后。
 // 时间戳取相邻两条的中点，插出来的行正好落在目标位置；插在末尾时取目标时间 +1 秒。
+// 在目标行前或后插入空白占位，并用相邻记录时间决定排序。
 export function insertBlankAt(index, position = 'before') {
   if (!ensureWritable()) return
   if (st.locked) return showAlert('账簿已锁定', '请先解锁账簿后再插入占位。')
@@ -577,10 +596,13 @@ export function insertBlankAt(index, position = 'before') {
   })
 }
 
+// 在指定礼金前插入一行空白占位。
 export const insertBlankBefore = (index) => insertBlankAt(index, 'before')
+// 在指定礼金后插入一行空白占位。
 export const insertBlankAfter = (index) => insertBlankAt(index, 'after')
 
 // 删除占位行：只有占位可以删，真实礼金仍然不支持删除（要留痕）。
+// 删除一条空白占位及其服务端记录。
 export function deleteBlank(index) {
   const gift = st.gifts[index]
   if (!gift?.data || gift.data.kind !== 'blank') return
@@ -597,6 +619,7 @@ export function deleteBlank(index) {
       text: '删除',
       class: 'modal-btn-danger',
       keepOpen: true,
+      // 用户确认后执行当前记录的删除请求。
       handler: async () => {
         try {
           const removed = { ...gift.data, timestamp: gift.data.timestamp || gift.data.skippedAt || new Date().toISOString() }
@@ -617,6 +640,7 @@ export function deleteBlank(index) {
 }
 
 // 补录占位行：更新原记录（时间、位置都不变），避免后续序号前移。
+// 打开占位补录表单，并在原位更新该记录。
 export async function fillBlank(index) {
   const gift = st.gifts[index]
   if (!gift?.data || gift.data.kind !== 'blank') return
@@ -629,6 +653,7 @@ export async function fillBlank(index) {
       <div id="fill-error" class="gb-inline-error" role="alert"></div>
     </div>`
   openModal('补录跳过行', { type: 'html', html }, [
+    // 删除这一行空白占位及其服务端记录。
     { text: '删除这一行', class: 'modal-btn-danger', keepOpen: true, handler: () => {
         closeModal()
         setTimeout(() => deleteBlank(index), 120)
@@ -638,11 +663,13 @@ export async function fillBlank(index) {
       text: '补录',
       class: 'themed-button-primary px-4 py-2 rounded',
       keepOpen: true,
+      // 校验补录姓名和金额后更新原占位记录。
       handler: async () => {
         const name = document.getElementById('fill-name')?.value.trim() || ''
         const amountText = document.getElementById('fill-amount')?.value ?? ''
         const remarks = document.getElementById('fill-remarks')?.value.trim() || ''
         const errorBox = document.getElementById('fill-error')
+        // 在空白行补录表单中显示姓名或金额校验错误。
         const fail = (message) => { if (errorBox) errorBox.textContent = message }
         if (!name) return fail('请填写姓名')
         const amount = Number(amountText)
@@ -665,6 +692,7 @@ export async function fillBlank(index) {
 
 // 批量备注：给多条已有记录写同一段话（例如「共同操办」）。
 // 默认追加，不覆盖原备注；每条都走 updateWithHistory，保留位置与修改留痕。
+// 为多条记录追加同一段备注，并保留逐条修改历史。
 export function batchNote() {
   const targets = st.gifts
     .map((gift, index) => ({ gift, index }))
@@ -672,7 +700,9 @@ export function batchNote() {
   if (!targets.length) return showAlert('批量备注', '当前账簿还没有可备注的记录。')
   const chosen = new Set()
   let keyword = ''
+  // 按可选关键字筛选批量备注目标。
   const matched = () => targets.filter(({ gift }) => !keyword || String(gift.data?.name || '').includes(keyword))
+  // 渲染可勾选的批量备注目标列表。
   const listHtml = () => matched().map(({ gift, index }) => `
       <label class="gb-batch-row">
         <input type="checkbox" value="${index}" ${chosen.has(index) ? 'checked' : ''} />
@@ -706,12 +736,14 @@ export function batchNote() {
       text: '写入修改',
       class: 'themed-button-primary px-4 py-2 rounded',
       keepOpen: true,
+      // 把输入的备注逐条追加到所选记录。
       handler: async () => {
         const text = document.getElementById('gb-batch-text')?.value.trim() || ''
         const relation = document.getElementById('gb-batch-relation')?.value || ''
         const type = document.getElementById('gb-batch-type')?.value || ''
         const mode = document.querySelector('input[name="gb-batch-mode"]:checked')?.value || 'append'
         const box = document.getElementById('gb-batch-error')
+        // 在批量修改面板中显示字段选择、条数或范围错误。
         const fail = (message) => { if (box) box.textContent = message }
         if (!text && !relation && !type) return fail('请至少填写备注、关系或收款方式中的一项')
         const indices = [...chosen].sort((a, b) => a - b)
@@ -743,6 +775,7 @@ export function batchNote() {
     const root = document.getElementById('gb-batch-note')
     if (!root) return
     const count = document.getElementById('gb-batch-count')
+    // 刷新弹窗中的已选记录数量。
     const sync = () => { if (count) count.textContent = `已选 ${chosen.size} 条` }
     document.getElementById('gb-batch-keyword')?.addEventListener('input', (event) => {
       keyword = event.target.value.trim()
@@ -779,6 +812,7 @@ export function batchNote() {
   })
 }
 
+// 更新一条礼金、追加修改历史并同步服务端与本地缓存。
 export async function updateWithHistory(index, fields, changeLog, options = {}) {
   const silent = options.silent === true
   if (st.locked) {
@@ -842,6 +876,7 @@ export async function updateWithHistory(index, fields, changeLog, options = {}) 
   }
 }
 
+// 判断当前记录是否超出允许的录入时间。
 function isLate(gift) {
   const data = gift?.data
   if (!data) return false
@@ -857,6 +892,7 @@ function isLate(gift) {
 }
 
 // 把某一笔翻到它所在的页、滚进视野并闪一下描边：搜索定位与录入回执共用。
+// 切换到记录所在页，滚动到目标行并短暂高亮。
 export async function focusGiftRow(index) {
   const i = Number(index)
   if (!Number.isInteger(i) || i < 0 || i >= st.gifts.length) return false
@@ -879,8 +915,10 @@ export async function focusGiftRow(index) {
   return true
 }
 
+// 等待弹窗解除 body 滚动锁后再定位记录。
 async function waitScrollUnlocked(timeout = 700) {
   if (typeof document === 'undefined') return
+  // 判断页面是否仍被弹窗禁止滚动。
   const locked = () => getComputedStyle(document.body).overflow === 'hidden'
   const start = performance.now()
   while (locked() && performance.now() - start < timeout) {
@@ -890,6 +928,7 @@ async function waitScrollUnlocked(timeout = 700) {
 
 // ---- 查询 ----
 
+// 按姓名、金额、关系和收款方式筛选礼金，并渲染分页结果。
 export async function runSearch(name, amountText, options = {}) {
   // 手机端点到「查找」时输入框还带着焦点，软键盘会占掉半屏：
   // 先收起键盘，后面翻页定位才不会在缩小的视口里算错位置。
@@ -928,6 +967,7 @@ export async function runSearch(name, amountText, options = {}) {
 
   // 结果多时只先渲染一屏，其余点「显示更多」追加，避免一次性生成上百行 DOM。
   const SEARCH_BATCH = 30
+  // 渲染一条可跳转到原账簿位置的搜索结果。
   const rowHtml = (r) => `
       <li class="search-row">
         <div class="search-row-main">
@@ -1006,6 +1046,7 @@ export async function runSearch(name, amountText, options = {}) {
 
 // ---- 助手 ----
 
+// 按当前账簿的声音设置朗读刚保存的姓名和金额。
 function speakGift(name, amount) {
   const ev = st.currentEvent
   if (!ev) return
@@ -1018,6 +1059,7 @@ function speakGift(name, amount) {
   speakText(phrase, ev.voiceName)
 }
 
+// 转义 HTML 特殊字符，降低注入风险。
 export function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 }
@@ -1030,18 +1072,21 @@ export { showQrDialog } from './qr-dialog.js'
 
 // 导出（PDF）/ 打印 / OCR 体积大、使用频率低：按需加载，不占首屏主包。
 // 统一走 safeImport：旧页面引用已删除的 chunk 时提示刷新，而不是点了没反应。
+// 打开当前账簿导出面板。
 export async function openExport(...args) {
   const mod = await safeImport(() => import('./exports.js'), '导出')
   if (!mod) return
   return mod.openExport(...args)
 }
 
+// 打开当前账簿打印设置。
 export async function openPrint(...args) {
   const mod = await safeImport(() => import('./printing.js'), '打印')
   if (!mod) return
   return mod.showPrintModal(...args)
 }
 
+// 在 OCR 能力开启时打开礼簿识别面板。
 export async function openOcr(...args) {
   if (!ensureWritable()) return
   const mod = await safeImport(() => import('./ocr-entry.js'), '扫码识别')

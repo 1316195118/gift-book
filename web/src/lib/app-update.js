@@ -13,8 +13,10 @@ let lastCheck = 0
 let cached = null
 let reloadTimer = null
 
+// 返回在指定毫秒后完成的 Promise，用于更新任务轮询间隔。
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+// 合并读取远程发布状态和本机运行状态，并缓存短时间内的检查结果。
 async function check(force = false) {
   if (!force && cached && Date.now() - lastCheck < 60_000) return cached
   // 状态接口读取本地进程信息，速度稳定；即使远程检查失败，也能继续显示当前版本。
@@ -43,6 +45,7 @@ async function check(force = false) {
   return cached
 }
 
+// 读取上次更新进度，忽略损坏或过期的本机记录。
 async function readProgress() {
   try {
     const res = await apiRequest('/api/update/progress')
@@ -52,10 +55,12 @@ async function readProgress() {
   }
 }
 
+// 把更新任务百分比限制在 0 到 100，并处理缺失或非法数值。
 function percentOf(job) {
   return Math.max(0, Math.min(100, Math.round(Number(job?.percent) || 0)))
 }
 
+// 把当前版本和可用更新信息写入页面展示元素。
 export function updateVersionMarkup(info) {
   const current = escapeHtml(updateVersionLabel(info?.current || info?.job?.current || APP_VERSION))
   const latest = escapeHtml(updateVersionLabel(info?.version || info?.job?.version))
@@ -97,6 +102,7 @@ export function updateVersionMarkup(info) {
   </div>`
 }
 
+// 生成更新进度、下载量和无障碍进度条标记。
 function progressMarkup(info) {
   const job = info?.job || null
   const checking = Boolean(info?.checking)
@@ -123,6 +129,7 @@ function progressMarkup(info) {
   </div>`
 }
 
+// 根据检查、运行、失败或完成状态生成更新结论区域。
 function conclusionMarkup(info) {
   const current = escapeHtml(updateVersionLabel(info?.current || info?.job?.current || APP_VERSION))
   const job = info?.job
@@ -159,6 +166,7 @@ function conclusionMarkup(info) {
   return `<p class="update-hint">点「检查更新」查看是否有新版本。</p>`
 }
 
+// 组装程序更新面板，并按任务状态启用检查、安装或代理设置。
 function panelHtml(info) {
   const job = info?.job
   const running = job?.state === 'running' || info?.checking
@@ -192,6 +200,7 @@ function panelHtml(info) {
   return body
 }
 
+// 判断当前模态框是否仍是同一更新会话，防止旧请求覆盖新界面。
 function isCurrent(token) {
   return modal.open && modal.title === '程序更新' && modal.token === token
 }
@@ -199,6 +208,7 @@ function isCurrent(token) {
 // 判定一次 progress 响应该如何收尾，抽成纯函数以便回归测试锁住「重启后 idle」这个坑。
 // hadRunningJob 表示本次流程之前确实见过 running 任务（applyUpdate 后或打开时正在更新）。
 // 只有这种情况下的 idle / null 才是「更新已装好、进程正在重启」，否则只是尚未开始的空闲态。
+// 把进度响应归类为运行中、已结束、重启完成或空闲，供轮询可靠收尾。
 export function progressOutcome(job, hadRunningJob = false) {
   if (!job) return hadRunningJob ? 'restarted' : 'noop'
   if (job.state === 'running') return 'running'
@@ -208,6 +218,7 @@ export function progressOutcome(job, hadRunningJob = false) {
 
 // 轮询探活：容器真正起来（健康检查通过）后再刷新，避免硬等待打到旧连接。
 // 重启窗口里 /api/ping 会短暂失败，持续重试到超时；超时回调交给调用方兜底。
+// 更新完成后轮询健康检查，在服务恢复时自动刷新页面。
 function scheduleReload(onTimeout) {
   if (reloadTimer) return
   reloadTimer = setTimeout(async () => {
@@ -226,6 +237,7 @@ function scheduleReload(onTimeout) {
 // 更新成功后服务端会重启，内存任务随之清空：progress 会变成 idle，或短暂读不到。
 // 这两种都不是失败，而是「已装好、正在重启」的信号，浮层要收尾到完成态并探活刷新，
 // 否则会停在最后一次绘制的百分比（例如 75%），看起来像卡死。
+// 将重启期间的空任务状态转换为成功结果，并开始探活刷新。
 function finishAfterRestart(info) {
   const target = updateVersionLabel(info?.job?.version || info?.version)
   finishUpdateOverlay({
@@ -248,6 +260,7 @@ function finishAfterRestart(info) {
 }
 
 // 独立浮层下的进度轮询：浮层不受页面切换影响，用它的开关状态作为循环条件。
+// 轮询后台更新任务，区分失败、成功和重启窗口并持续刷新浮层。
 async function pollUpdateJob(info) {
   let failures = 0
   while (isUpdateOverlayOpen()) {
@@ -282,6 +295,7 @@ async function pollUpdateJob(info) {
   }
 }
 
+// 打开程序更新面板并渲染当前版本、进度和可用操作。
 function render(info) {
   const token = openModal(
     '程序更新',
@@ -295,6 +309,7 @@ function render(info) {
   return token
 }
 
+// 强制检查最新版本，并仅把结果写回仍存在的同一更新面板。
 async function runCheck(token, info) {
   if (!isCurrent(token)) return
   const checkingToken = render({ ...info, checking: true, error: '', job: null })
@@ -302,6 +317,7 @@ async function runCheck(token, info) {
   if (isCurrent(checkingToken)) render({ ...next, checking: false })
 }
 
+// 提交经管理员授权的安装请求，并转入独立浮层跟踪后台进度。
 async function applyUpdate(token, info) {
   if (!isCurrent(token)) return
   const pending = {
@@ -336,6 +352,7 @@ async function applyUpdate(token, info) {
   }
 }
 
+// 为更新面板绑定检查、安装和代理保存操作，防止重复点击。
 function bind(token, info) {
   document.getElementById('update-check-btn')?.addEventListener('click', () => runCheck(token, info))
   document.getElementById('update-apply-btn')?.addEventListener('click', () => applyUpdate(token, info))
@@ -357,6 +374,7 @@ function bind(token, info) {
   })
 }
 
+// 打开应用更新状态、设置和执行面板。
 export async function showAppUpdate() {
   // 若后台已有更新在进行（例如上次打开时提交的），直接用独立浮层接管进度。
   const progress = await readProgress()

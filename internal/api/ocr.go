@@ -38,6 +38,7 @@ func (e OCREngine) Enabled() bool {
 
 var ocrMu sync.Mutex
 
+// 校验调用头、文件类型和大小后，以短生命周期子进程执行本地 OCR。
 func (s *Server) handleOCR(w http.ResponseWriter, r *http.Request) {
 	if r.Header.Get("X-GiftBook-OCR") != "1" {
 		fail(w, http.StatusForbidden, "无效的识别请求。")
@@ -134,6 +135,7 @@ type limitedWriter struct {
 	limit int
 }
 
+// 写入 OCR 子进程输出，并限制缓冲区异常增长。
 func (l *limitedWriter) Write(p []byte) (int, error) {
 	if l.buf.Len() < l.limit {
 		room := l.limit - l.buf.Len()

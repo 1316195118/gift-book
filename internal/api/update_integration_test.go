@@ -16,6 +16,7 @@ import (
 	"giftbook/internal/update"
 )
 
+// 轮询更新任务直到达到指定状态或测试超时。
 func waitUpdateJob(t *testing.T, env *testEnv, wantState string) map[string]any {
 	t.Helper()
 	deadline := time.Now().Add(3 * time.Second)

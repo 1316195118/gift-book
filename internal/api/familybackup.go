@@ -94,6 +94,7 @@ type familyBackupFile struct {
 	ModTime string `json:"modTime"`
 }
 
+// 列出当前家庭可恢复的自动备份。
 func (s *Server) listFamilyAutoBackups(familyID string) []familyBackupFile {
 	dir := filepath.Join(s.familyBackupsDir(), familyID)
 	entries, err := os.ReadDir(dir)
@@ -118,6 +119,7 @@ func (s *Server) listFamilyAutoBackups(familyID string) []familyBackupFile {
 	return out
 }
 
+// 校验家庭备份文件名，阻止目录穿越。
 func safeFamilyBackupName(name string) bool {
 	if !strings.HasPrefix(name, "auto-") || !strings.HasSuffix(name, ".zip") {
 		return false
@@ -171,6 +173,7 @@ func (s *Server) archiveFamilyBackups(familyID, trashName string) string {
 	return dst
 }
 
+// 列出当前家庭的自动备份，不返回其他家庭的文件名。
 func (s *Server) handleFamilyAutoBackups(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {
@@ -188,6 +191,7 @@ func (s *Server) handleFamilyAutoBackups(w http.ResponseWriter, r *http.Request)
 	}})
 }
 
+// 校验家庭归属和文件名后下载指定家庭自动备份。
 func (s *Server) handleFamilyAutoBackupDownload(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {
@@ -216,6 +220,7 @@ func (s *Server) handleFamilyAutoBackupDownload(w http.ResponseWriter, r *http.R
 	http.ServeContent(w, r, filepath.Base(name), info.ModTime(), f)
 }
 
+// 重新校验家庭访问码后，从指定自动备份恢复当前家庭。
 func (s *Server) handleFamilyAutoBackupRestore(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {

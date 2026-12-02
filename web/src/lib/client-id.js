@@ -2,6 +2,7 @@
 // 用 sessionStorage 而非 localStorage：同一浏览器多个标签页应各自收到对方的变更。
 const KEY = 'giftbook-client-id'
 
+// 获取或创建当前浏览器的匿名客户端标识。
 export function clientId() {
   let id = ''
   try {

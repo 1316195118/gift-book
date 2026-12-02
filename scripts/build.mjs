@@ -27,9 +27,10 @@ cpSync(source, target, { recursive: true })
 writeFileSync(join(target, '.gitkeep'), '')
 
 const now = new Date()
+// 按固定宽度补零，保证日期和时间字符串格式一致。
 const pad = (n) => String(n).padStart(2, '0')
 const build = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`
-writeFileSync(join(target, 'build.json'), JSON.stringify({ build, version: '2.4.79' }))
+writeFileSync(join(target, 'build.json'), JSON.stringify({ build, version: '2.4.80' }))
 console.log(`前端产物已就绪：${target}（build=${build}，${readdirSync(join(target, 'assets')).length} 个资源）`)
 
 execSync('go build -trimpath -ldflags "-s -w" -o giftbook.exe ./cmd/giftbook', {

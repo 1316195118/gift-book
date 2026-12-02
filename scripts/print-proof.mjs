@@ -8,6 +8,7 @@ const BASE = process.argv[2] || 'http://localhost:5173/'
 const OUT = process.argv[3] || '.shots/print'
 const CDP = Number(process.env.CDP_PORT || 9334)
 mkdirSync(OUT, { recursive: true })
+// 返回在指定毫秒后完成的 Promise，用于等待页面和打印布局。
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const page = await (await fetch(`http://127.0.0.1:${CDP}/json/new?about:blank`, { method: 'PUT' })).json()
@@ -19,13 +20,17 @@ ws.addEventListener('message', (e) => {
   const m = JSON.parse(e.data)
   if (m.id && pend.has(m.id)) { const { res, rej } = pend.get(m.id); pend.delete(m.id); m.error ? rej(new Error(m.error.message)) : res(m.result) }
 })
+// 发送 CDP 命令，并按消息 ID 等待对应的响应或错误。
 const send = (method, params = {}) => new Promise((res, rej) => { const i = id++; pend.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })) })
+// 在页面内执行表达式并返回其值。
 const ev = async (x) => {
   const r = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true, userGesture: true })
   if (r.exceptionDetails) throw new Error('evaluate: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text))
   return r.result?.value
 }
+// 点击选择器命中的首个元素；等待界面更新由调用方控制。
 const click = (sel) => ev(`document.querySelector(${JSON.stringify(sel)})?.click(), 1`)
+// 写入输入框的值并触发界面同步。
 const setVal = (id2, v) => ev(`
   (() => { const el=document.getElementById(${JSON.stringify(id2)}); if(!el) return 0;
     const pr = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -35,6 +40,7 @@ const setVal = (id2, v) => ev(`
 await send('Page.enable'); await send('Runtime.enable')
 await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false })
 
+// 重新载入站点、退出账簿页并切换到指定首页分类。
 async function gotoHome(cat) {
   await send('Page.navigate', { url: BASE }); await sleep(2200)
   for (let i = 0; i < 3; i++) {

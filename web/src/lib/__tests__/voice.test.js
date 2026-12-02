@@ -10,6 +10,7 @@ const voices = [
 describe('音色解析', () => {
   beforeAll(() => {
     globalThis.SpeechSynthesisUtterance = class {
+      // 创建仅保存发言文本的语音合成替身，隔离浏览器原生实现。
       constructor(text) {
         this.text = text
       }

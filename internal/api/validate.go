@@ -36,8 +36,10 @@ func nextDisplayID(current int) int {
 	}
 }
 
+// 返回当前时间的统一服务端时间戳。
 func nowStamp() string { return time.Now().Format("2006-01-02 15:04:05") }
 
+// 校验姓名长度、字符和空值是否符合账簿规则。
 func validName(value string) bool {
 	if value == "" || len(value) > 480 || !utf8.ValidString(value) {
 		return false
@@ -48,6 +50,7 @@ func validName(value string) bool {
 	return strings.TrimSpace(value) != ""
 }
 
+// 校验日期时间格式及其可解析性。
 func validDateTime(value string) bool {
 	if len(value) != len("2006-01-02T15:04") {
 		return false
@@ -62,6 +65,7 @@ func validDateTime(value string) bool {
 var coverStylePattern = regexp.MustCompile(`^[a-z0-9-]{0,32}$`)
 var imagePattern = regexp.MustCompile(`^data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/=\s]*)$`)
 
+// 校验上传图片的类型、尺寸和实际文件特征。
 func validImage(value any) bool {
 	if value == nil {
 		return true
@@ -322,6 +326,7 @@ func validateEventBody(body map[string]any, existing map[string]any) error {
 	return nil
 }
 
+// 严格解码 Base64 数据，并拒绝畸形输入。
 func decodeBase64(text string) ([]byte, error) {
 	return base64Std.DecodeString(text)
 }

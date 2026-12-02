@@ -31,6 +31,7 @@ setLedgerKeyResolver((url, data) => {
 
 let booted = false
 
+// 加载启动状态并决定首屏路由。
 export async function bootstrap({ skipAuth = false } = {}) {
   if (skipAuth) {
     st.authChecked = true
@@ -94,6 +95,7 @@ export async function bootstrap({ skipAuth = false } = {}) {
   }
 }
 
+// 刷新前端构建版本和更新信息。
 export async function refreshBuildInfo() {
   // 版本与能力是两件事：build.json 命中只说明拿到了构建号，
   // 不能因此跳过 /api/capabilities，否则 OCR 这类按能力隐藏的入口会一直按默认值显示。
@@ -131,6 +133,7 @@ export async function refreshBuildInfo() {
 
 // ---- 页面切换 ----
 
+// 切换到家庭首页。
 export function showHome({ reload = true } = {}) {
   document.body.classList.remove('ledger-closed', 'ledger-closed-solemn')
   clearSession()
@@ -145,6 +148,7 @@ export function showHome({ reload = true } = {}) {
   if (reload) loadEvents()
 }
 
+// 切换到账簿模板选择页。
 export function showTemplates(category) {
   if (category) {
     setHomeCategory(category)
@@ -154,6 +158,7 @@ export function showTemplates(category) {
   setBodyTheme(themeForCategory(getHomeCategory()))
 }
 
+// 切换到新建账簿设置页。
 export function showSetup({ template = null } = {}) {
   st.currentEvent = null
   st.currentPassword = null
@@ -170,6 +175,7 @@ export function showSetup({ template = null } = {}) {
 
 let eventsRequest = null
 
+// 加载当前家庭可见的账簿列表。
 export function loadEvents() {
   // 分类切换、返回首页和启动流程可能同一时刻触刷新；合并成一个请求。
   if (eventsRequest) return eventsRequest
@@ -205,11 +211,13 @@ export function loadEvents() {
   })
 }
 
+// 判断账簿是否已经结束。
 export function isClosedEvent(ev) {
   const end = ev && ev.endDateTime ? new Date(ev.endDateTime).getTime() : NaN
   return Number.isFinite(end) && Date.now() > end
 }
 
+// 判断账簿是否尚未开始。
 export function isBeforeStart(ev) {
   const start = ev && ev.startDateTime ? new Date(ev.startDateTime).getTime() : NaN
   return Number.isFinite(start) && Date.now() < start
@@ -217,6 +225,7 @@ export function isBeforeStart(ev) {
 
 // ---- 会话 ----
 
+// 恢复浏览器中保存的有效会话。
 function restoreSession() {
   const saved = readSession()
   if (!saved) return false
@@ -263,6 +272,7 @@ function restoreSession() {
   return true
 }
 
+// 建立当前账簿的加密会话。
 export function startSession() {
   const event = st.currentEvent
   if (!event) return
@@ -286,6 +296,7 @@ export function startSession() {
   window.scrollTo(0, 0)
 }
 
+// 清理当前账簿的会话和内存密钥。
 export function endSession() {
   clearSession()
   st.currentEvent = null
@@ -301,6 +312,7 @@ let loadGeneration = 0
 let giftsLoadedEventId = ''
 let giftsLoadRequest = null
 
+// 加载当前账簿礼金并完成解密。
 export async function loadGiftsForCurrentEvent() {
   const event = st.currentEvent
   const password = st.currentPassword
@@ -418,6 +430,7 @@ export async function loadGiftsForCurrentEvent() {
   }
 }
 
+// 更新同步状态提示。
 export function setSyncStatus(message, isError = false) {
   st.syncMessage = message || ''
   st.syncIsError = Boolean(isError) && Boolean(message)
@@ -435,8 +448,10 @@ const CIPHER_CACHE_PREFIX = 'gb-cipher-'
 
 // 指纹用「已派生的 mac 作为密钥 + 随机盐」做 HMAC，而不是密码的无盐 sha256：
 // 即使缓存被读取，也无法拿指纹离线爆破弱口令；换密码/换账簿自然不匹配。
+// 生成当前账簿加密方案的短指纹，用于检测密钥或算法漂移。
 const cipherFingerprint = (keys, salt) => LedgerCrypto.hmacSha256Hex2(keys.mac, salt)
 
+// 读取当前账簿的加密器缓存。
 function readCipherCache(eventId, password) {
   try {
     const raw = sessionStorage.getItem(CIPHER_CACHE_PREFIX + eventId)
@@ -452,8 +467,10 @@ function readCipherCache(eventId, password) {
   }
 }
 
+// 缓存当前账簿的加密器。
 function writeCipherCache(eventId, password, keys) {
   try {
+    // 把二进制数据编码为 Base64 文本。
     const b64 = (bytes) => btoa(String.fromCharCode(...bytes))
     const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)))
       .map((b) => b.toString(16).padStart(2, '0')).join('')
@@ -468,6 +485,7 @@ function writeCipherCache(eventId, password, keys) {
   }
 }
 
+// 清除当前账簿的加密器缓存。
 export function clearCipherCache(eventId) {
   try {
     if (eventId) sessionStorage.removeItem(CIPHER_CACHE_PREFIX + eventId)
@@ -477,11 +495,13 @@ export function clearCipherCache(eventId) {
   }
 }
 
+// 重置加密器并清理敏感缓存。
 export function resetCipher() {
   currentCipher = null
   cipherPending = null
 }
 
+// 根据当前账簿生成用于加密服务端礼金数据的密码器。
 const cipherFor = (password) =>
   currentCipher && st.currentEvent && currentCipher.eventId === st.currentEvent.id && currentCipher.password === password
     ? currentCipher.keys
@@ -491,8 +511,10 @@ const cipherFor = (password) =>
 // 键 = 记录ID + 更新时间 + 口令，口令变化或记录更新都会自然失效。
 const decryptCache = new Map()
 
+// 用当前账簿密钥加密明文字段后返回可提交的密文。
 export const encryptData = (data, key) => LedgerCrypto.encrypt(JSON.stringify(data), cipherFor(key))
 
+// 解密账簿数据并解析为对象。
 export function decryptData(ciphertext, key, cipherOverride = null) {
   try {
     const plain = LedgerCrypto.decrypt(ciphertext, cipherOverride || cipherFor(key))
@@ -504,6 +526,7 @@ export function decryptData(ciphertext, key, cipherOverride = null) {
   }
 }
 
+// 确保当前会话已具备可用加密器。
 export async function ensureCipher() {
   const event = st.currentEvent
   const password = st.currentPassword
@@ -574,6 +597,7 @@ export async function ensureCipher() {
 
 let syncRetryTimer = null
 
+// 同步账簿合计金额等派生状态。
 export async function syncEventTotal() {
   const event = st.currentEvent
   if (!event) return

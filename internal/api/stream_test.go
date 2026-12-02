@@ -7,6 +7,7 @@ import (
 	"time"
 )
 
+// 验证实时广播事件携带操作人和资源标识。
 func TestStreamBroadcastCarriesActorAndIDs(t *testing.T) {
 	s := &Server{stream: newStreamHub()}
 	ch := s.stream.add("")
@@ -36,6 +37,7 @@ func TestStreamBroadcastCarriesActorAndIDs(t *testing.T) {
 	}
 }
 
+// 验证请求体未提供操作人时，实时广播回退使用查询参数中的操作人。
 func TestStreamBroadcastFallsBackToQueryActor(t *testing.T) {
 	s := &Server{stream: newStreamHub()}
 	ch := s.stream.add("")
@@ -56,6 +58,7 @@ func TestStreamBroadcastFallsBackToQueryActor(t *testing.T) {
 	}
 }
 
+// 验证移除订阅后，该客户端不再收到后续广播。
 func TestStreamRemoveStopsDelivery(t *testing.T) {
 	s := &Server{stream: newStreamHub()}
 	ch := s.stream.add("")
@@ -90,6 +93,7 @@ func TestStreamFamilyIsolation(t *testing.T) {
 	}
 }
 
+// 验证家庭内多个在线客户端都能收到同一次实时广播。
 func TestStreamBroadcastReachesAllFamilyClients(t *testing.T) {
 	h := newStreamHub()
 	const clients = 32
@@ -117,6 +121,7 @@ func TestStreamBroadcastReachesAllFamilyClients(t *testing.T) {
 	}
 }
 
+// 验证慢客户端超时不会阻塞其他订阅者接收广播。
 func TestStreamSlowClientDoesNotBlockOthers(t *testing.T) {
 	h := newStreamHub()
 	slow := h.add("fam_busy")

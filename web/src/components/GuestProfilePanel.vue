@@ -96,10 +96,12 @@ const profiles = computed(() => buildGuestProfiles(records.value))
 const filteredProfiles = computed(() => searchGuestProfiles(profiles.value, query.value))
 const selected = computed(() => profiles.value.find((profile) => profile.name === selectedName.value) || filteredProfiles.value[0] || null)
 
+// 返回宾客资料完整度或待确认状态的展示文字。
 function statusLabel(status) {
   return status === 'returned' ? '已回礼' : status === 'partial' ? '部分回礼' : '未回礼'
 }
 
+// 把当前账簿中的姓名追加到宾客姓名建议列表。
 function appendCurrent(rows) {
   if (!st.currentEvent || !isHumanLedgerEvent(st.currentEvent)) return
   st.gifts.forEach((gift) => {
@@ -113,6 +115,7 @@ function appendCurrent(rows) {
   })
 }
 
+// 读取当前家庭的宾客资料并刷新面板。
 async function loadProfiles() {
   const rows = []
   appendCurrent(rows)

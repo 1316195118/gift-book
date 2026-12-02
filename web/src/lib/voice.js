@@ -7,6 +7,7 @@ const VOICE_CACHE_KEY = 'ledgerVoiceCache.v1'
 export const VOICE_MANIFEST = LedgerVoiceCatalog?.list || []
 export const VOICE_DIALECTS = LedgerVoiceCatalog?.dialects || ['川话', '渝话', '西南官话']
 
+// 生成语音选项的可读名称。
 export function describeVoice(voice) {
   const raw = String(voice.name || '')
   const lang = String(voice.lang || '')
@@ -37,6 +38,7 @@ export function describeVoice(voice) {
   }
 }
 
+// 筛选当前设备可用的中文语音。
 export function detectedChineseVoices() {
   if (!('speechSynthesis' in window)) return []
   try {
@@ -46,6 +48,7 @@ export function detectedChineseVoices() {
   }
 }
 
+// 读取已缓存的中文语音列表。
 function readVoiceCache() {
   try {
     const list = JSON.parse(localStorage.getItem(VOICE_CACHE_KEY) || '[]')
@@ -55,6 +58,7 @@ function readVoiceCache() {
   }
 }
 
+// 缓存当前设备的中文语音列表。
 function writeVoiceCache(voices) {
   try {
     const slim = voices.map((v) => ({ name: v.name, lang: v.lang }))
@@ -64,12 +68,15 @@ function writeVoiceCache(voices) {
   }
 }
 
+// 从设备语音列表中选择最适合中文播报的声音。
 const preferVoice = (candidate, current) => {
+  // 按语言、音色和用户偏好计算语音评分。
   const score = (name) => (/natural|online/i.test(name) ? 2 : 1)
   return score(candidate) > score(current)
 }
 
 // 返回下拉框的分组数据，供 Vue 渲染。
+// 把可用语音分组为设置选项。
 export function buildVoiceGroups(_selectedValue) {
   const live = detectedChineseVoices()
   if (live.length) writeVoiceCache(live)
@@ -109,6 +116,7 @@ export function buildVoiceGroups(_selectedValue) {
   return { groups, usable }
 }
 
+// 生成语音可用性提示。
 export function voiceHint(usable) {
   const regionCount = LedgerVoiceCatalog?.regions.length || 0
   const dialects = usable
@@ -121,10 +129,12 @@ export function voiceHint(usable) {
   }`
 }
 
+// 返回设备语音仍未就绪时的播报提示。
 export function pendingVoiceHint(option) {
   return `「${String(option.label).replace('（待安装）', '')}」本机尚未安装；试听会提示安装，不会用其他性别或默认声线代替。`
 }
 
+// 规范化语音名称，便于跨浏览器比较和持久化。
 function normalizedVoiceName(value) {
   return String(value || '')
     .toLowerCase()
@@ -132,6 +142,7 @@ function normalizedVoiceName(value) {
     .replace(/[\s\-_—·()（）[\]【】,，.。]/g, '')
 }
 
+// 查找语音名称对应的内置语音目录信息。
 function catalogEntryFor(voiceName) {
   const raw = String(voiceName || '').trim()
   if (!raw) return null
@@ -148,6 +159,7 @@ function catalogEntryFor(voiceName) {
  * 将账簿保存的音色值解析成本机真实 SpeechSynthesisVoice。
  * 只接受同名或目录别名，任何缺失都必须明确返回未安装，不能悄悄退回默认女声。
  */
+// 按名称和语言选择最合适的语音。
 export function resolveVoice(voiceName, voices = null) {
   const requested = String(voiceName || '').trim()
   if (!requested) return { voice: null, status: 'default', requested, message: '' }
@@ -179,6 +191,7 @@ export function resolveVoice(voiceName, voices = null) {
   }
 }
 
+// 使用选定语音朗读文本。
 export function speakText(text, voiceName) {
   if (!('speechSynthesis' in window)) return false
   const match = resolveVoice(voiceName)
@@ -196,6 +209,7 @@ export function speakText(text, voiceName) {
   return true
 }
 
+// 试听指定语音的示例文本。
 export function previewVoice(voiceName, sample) {
   if (!('speechSynthesis' in window)) return false
   const match = resolveVoice(voiceName)

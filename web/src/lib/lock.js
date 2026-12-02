@@ -5,10 +5,12 @@ import { verifyLedgerPassword } from './actions.js'
 import { clearCipherCache } from '../bootstrap.js'
 import { openModal, closeModal, alert as showAlert, afterModalRender } from './modal.js'
 
+// 从本机偏好恢复当前账簿的锁定状态。
 export function restoreLocked() {
   if (st.currentEvent) st.locked = readLocked(st.currentEvent.id)
 }
 
+// 切换当前账簿锁定状态并保存到本机。
 export async function toggleLedgerLock() {
   if (!st.locked) {
     st.locked = true
@@ -34,6 +36,7 @@ export async function toggleLedgerLock() {
         text: '确认',
         class: 'themed-button-primary px-4 py-2 rounded',
         keepOpen: true,
+        // 切换当前账簿的锁定状态并保存偏好。
         handler: async () => {
           const value = document.getElementById('override-password')?.value || ''
           const error = document.getElementById('override-error')

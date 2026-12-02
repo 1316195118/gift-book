@@ -4,6 +4,7 @@ import { escapeHtml } from './crypto.js'
 
 // 提示 / 确认弹窗统一按纯文本转义后再渲染；只把换行转成 <br>。
 // 调用方不要再手写 HTML 标签，否则会被转义成可见的标签源码。
+// 把弹窗消息转换为允许的安全 HTML 或纯文本。
 function messageHtml(message) {
   return escapeHtml(String(message ?? '')).replace(/\r?\n/g, '<br>')
 }
@@ -20,6 +21,7 @@ export const modal = reactive({
   dismissable: false,
 })
 
+// 打开通用弹窗并保存此前的焦点元素。
 export function openModal(title, body, actions = [], options = {}) {
   modal.token += 1
   modal.title = title || ''
@@ -32,6 +34,7 @@ export function openModal(title, body, actions = [], options = {}) {
   return modal.token
 }
 
+// 关闭通用弹窗并恢复此前的焦点与页面滚动。
 export function closeModal(immediate = false) {
   if (!modal.open) return
   // 模板里 @click="closeModal" 会把 MouseEvent 传进来（truthy），
@@ -47,6 +50,7 @@ export function closeModal(immediate = false) {
 
 // 弹窗按钮的默认语义是「先离开当前弹窗，再执行动作」。这样慢网络、加密或文件
 // 生成都不会把菜单留在屏幕上；需要保留弹窗显示进度的动作显式设置 keepOpen。
+// 处理动作前置校验、处理器和关闭策略。
 export async function runModalAction(action) {
   // 表单类弹窗在关闭前还需要读取用户刚输入的值。beforeClose 必须同步执行，
   // 否则 DOM 已进入退场或卸载后，读到的备注等字段会变成空值。
@@ -66,9 +70,11 @@ export async function runModalAction(action) {
   if (typeof action.handler === 'function') return action.handler()
 }
 
+// 等弹窗完成一次绘制后执行回调。
 function afterModalPaint() {
   return new Promise((resolve) => {
     let settled = false
+    // 完成绘制等待并清理动画帧。
     const done = () => {
       if (settled) return
       settled = true
@@ -83,11 +89,14 @@ function afterModalPaint() {
 }
 
 // 弹窗内容由 Vue 异步挂载；需要操作其中 DOM 的代码用这个助手等它进入文档。
+// 等弹窗内容渲染后执行依赖 DOM 的回调。
 export function afterModalRender(callback) {
+  // 连续等待两个动画帧，确保异步挂载的弹窗 DOM 已进入文档。
   const run = () => requestAnimationFrame(() => requestAnimationFrame(callback))
   run()
 }
 
+// 显示需要用户确认的警告信息。
 export function alert(title, message, callback = null) {
   openModal(
     title,
@@ -96,6 +105,7 @@ export function alert(title, message, callback = null) {
       {
         text: '确定',
         class: 'themed-button-primary px-4 py-2 rounded',
+        // 用户确认后调用调用方提供的收尾回调。
         handler: () => {
           if (typeof callback === 'function') callback()
         },
@@ -105,6 +115,7 @@ export function alert(title, message, callback = null) {
   )
 }
 
+// 请求用户确认高风险操作。
 export function confirm(title, message, onConfirm) {
   openModal(
     title,

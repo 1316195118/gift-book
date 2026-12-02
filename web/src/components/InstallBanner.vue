@@ -45,17 +45,20 @@ import { state as st } from '../store.js'
 const visible = ref(false)
 const iosGuide = ref(false)
 
+// 根据在线状态、家庭门和安装条件决定是否显示安装横幅。
 function refresh() {
   // 离线时让位给网络提示；还在家庭门时也不打扰（用户尚未进入系统）。
   const online = typeof navigator === 'undefined' ? true : navigator.onLine !== false
   visible.value = online && !st.familyGate && canPrompt()
 }
 
+// 记录用户关闭安装提示，并隐藏当前横幅。
 function onDismiss() {
   dismiss()
   visible.value = false
 }
 
+// 启动浏览器或系统的安装到主屏流程。
 async function onInstall() {
   if (isIOS()) {
     iosGuide.value = true
@@ -68,13 +71,16 @@ async function onInstall() {
   // dismissed：用户主动取消，不再提示
 }
 
+// 关闭手动安装说明。
 function closeGuide() {
   iosGuide.value = false
   // 看过引导后暂时收起横幅，但不清 dismissed——下次进来仍可再开。
   visible.value = false
 }
 
+// 接收安装能力变化并更新横幅可见性。
 function onAvailability() { refresh() }
+// 打开当前设备对应的手动安装说明。
 function onRequestGuide() { iosGuide.value = true }
 
 watch(() => st.familyGate, () => refresh())

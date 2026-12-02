@@ -5,6 +5,7 @@
 // 直接引入（CSP 是 script-src 'self'，内联脚本会被拦掉）。
 // 8 秒后仍停在骨架上就换成可操作的提示；清缓存 + 注销 SW 再重载。
 (function () {
+  // 用可操作的错误说明替换长时间未加载的启动骨架。
   function showFailure() {
     var app = document.getElementById('app')
     var skeleton = document.getElementById('gb-boot-skeleton')

@@ -60,6 +60,7 @@ func pbkdf2Key(password string, salt []byte, iterations, keyLen int) []byte {
 	return out[:keyLen]
 }
 
+// 构造加密备份使用的附加认证数据。
 func encAAD(counter uint32, final bool) []byte {
 	aad := make([]byte, 5)
 	binary.BigEndian.PutUint32(aad[:4], counter)
@@ -69,6 +70,7 @@ func encAAD(counter uint32, final bool) []byte {
 	return aad
 }
 
+// 生成加密备份所需的随机 nonce。
 func encNonce(prefix []byte, counter uint32) []byte {
 	nonce := make([]byte, 12)
 	copy(nonce, prefix)

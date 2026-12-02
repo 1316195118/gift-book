@@ -149,6 +149,7 @@ func (s *Server) personalizeIndex(data []byte, r *http.Request) []byte {
 	return bytes.Replace(data, []byte("</head>"), append(insert, []byte("</head>")...), 1)
 }
 
+// 只替换文本中首次出现的指定片段。
 func replaceFirst(data []byte, pattern *regexp.Regexp, replacement string) []byte {
 	loc := pattern.FindIndex(data)
 	if loc == nil {
@@ -161,6 +162,7 @@ func replaceFirst(data []byte, pattern *regexp.Regexp, replacement string) []byt
 	return out
 }
 
+// 按请求能力压缩响应正文。
 func gzipPayload(data []byte) []byte {
 	if len(data) < 1024 {
 		return nil
@@ -176,6 +178,7 @@ func gzipPayload(data []byte) []byte {
 	return buf.Bytes()
 }
 
+// 从嵌入式文件系统读取静态资源并处理压缩版本。
 func loadStaticAsset(fsys fs.FS, name string, cache *sync.Map) (*staticAsset, error) {
 	if hit, ok := cache.Load(name); ok {
 		return hit.(*staticAsset), nil
@@ -208,11 +211,13 @@ func loadStaticAsset(fsys fs.FS, name string, cache *sync.Map) (*staticAsset, er
 	return actual.(*staticAsset), nil
 }
 
+// 判断构建资源是否确实存在于嵌入文件系统。
 func exists(fsys fs.FS, name string) bool {
 	_, err := fs.Stat(fsys, name)
 	return err == nil
 }
 
+// 判断嵌入式文件系统中的路径存在且指向目录。
 func isDirectory(fsys fs.FS, name string) bool {
 	info, err := fs.Stat(fsys, name)
 	return err == nil && info.IsDir()

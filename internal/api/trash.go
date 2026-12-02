@@ -15,6 +15,7 @@ import (
 // ---- GET /api/trash ----
 // 只读列出 data/.trash 里能识别的快照，供首页「回收站」展示。
 
+// 只读列出当前家庭可识别的账簿回收站快照。
 func (s *Server) handleListTrash(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {
@@ -46,6 +47,7 @@ func (s *Server) handleListTrash(w http.ResponseWriter, r *http.Request) {
 // ---- POST /api/trash/restore/{name} ----
 // 只恢复「删除的单本账簿」快照；整站导入快照需从首页备份自行判断，避免一键覆盖现有账簿。
 
+// 校验快照归属后恢复单本账簿，不触碰整站数据。
 func (s *Server) handleRestoreTrash(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {
@@ -95,6 +97,7 @@ func (s *Server) handleRestoreTrash(w http.ResponseWriter, r *http.Request) {
 // 这些目录不是标准备份包，不能一键还原（会绕过家庭与账簿的校验），
 // 但此前只能上服务器用命令行取回，这里补上「看得到、下得走」。
 
+// 仅向站点管理员列出服务器快照。
 func (s *Server) handleListSnapshots(w http.ResponseWriter, r *http.Request) {
 	if !s.isSiteAdmin(r) {
 		fail(w, http.StatusForbidden, "只有站点管理员可以查看服务器快照")
@@ -108,6 +111,7 @@ func (s *Server) handleListSnapshots(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, response{Success: true, Data: items})
 }
 
+// 校验管理员权限和快照路径后下载指定服务器快照。
 func (s *Server) handleDownloadSnapshot(w http.ResponseWriter, r *http.Request) {
 	if !s.isSiteAdmin(r) {
 		fail(w, http.StatusForbidden, "只有站点管理员可以下载服务器快照")
@@ -128,6 +132,7 @@ func (s *Server) handleDownloadSnapshot(w http.ResponseWriter, r *http.Request) 
 	})
 }
 
+// 校验管理员权限和快照路径后删除指定服务器快照。
 func (s *Server) handleDeleteSnapshot(w http.ResponseWriter, r *http.Request) {
 	if !s.isSiteAdmin(r) {
 		fail(w, http.StatusForbidden, "只有站点管理员可以删除服务器快照")

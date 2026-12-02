@@ -27,6 +27,7 @@ initHints()
 
 // 全局错误兜底：渲染异常或未捕获异常时给出可操作提示，避免「白屏没反应」。
 let errorNotifiedAt = 0
+// 上报客户端异常并按防抖策略提示用户。
 function reportClientError(kind, detail) {
   console.error(`[giftbook] ${kind}`, detail)
   const now = Date.now()
@@ -47,6 +48,7 @@ app.mount('#app')
 // 发布后旧页面懒加载的 chunk 会 404：这不是数据问题，自动刷新一次即可恢复。
 // 用 sessionStorage 记一次标记，避免真正的代码错误导致无限刷新。
 const CHUNK_ERROR = /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i
+// 检测发布后的旧分块错误并安全刷新一次。
 function recoverFromStaleChunk(detail) {
   const message = String(detail?.message || detail || '')
   if (!CHUNK_ERROR.test(message)) return false
@@ -76,6 +78,7 @@ window.setTimeout(() => {
 }, 15000)
 
 // 首屏稳定后再分批预取体积较大的按需模块，避免和首页数据请求抢带宽。
+// 在空闲阶段预取非首屏功能模块。
 function prefetchHeavyModules() {
   const connection = navigator.connection
   const constrained = connection?.saveData ||
@@ -83,6 +86,7 @@ function prefetchHeavyModules() {
     (Number.isFinite(connection?.downlink) && connection.downlink < 2)
   const publicPolicy = /^\/(?:privacy|terms)\/?$/.test(window.location.pathname)
   if (constrained || publicPolicy) return
+  // 浏览器空闲时启动非关键的后台初始化任务。
   const idle = (run) => {
     if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 2800 })
     else window.setTimeout(run, 900)
@@ -95,7 +99,6 @@ function prefetchHeavyModules() {
     window.setTimeout(() => {
       idle(() => {
         import('./lib/changelog.js').catch(() => {})
-        import('./lib/ocr-entry.js').catch(() => {})
       })
     }, 1400)
   }, 2200)

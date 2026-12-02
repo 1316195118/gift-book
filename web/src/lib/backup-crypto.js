@@ -2,8 +2,10 @@
 import { openModal, closeModal } from './modal.js'
 import { safeFileName } from './crypto.js'
 
+// 根据 `.gbenc` 后缀判断文件是否为加密备份。
 export const isEncryptedName = (name) => /\.gbenc$/i.test(String(name || ''))
 
+// 请求并确认备份加密密码。
 export function askBackupPassword() {
   return new Promise((resolve) => {
     const html = `
@@ -14,11 +16,13 @@ export function askBackupPassword() {
         <div id="gb-enc-error" class="gb-inline-error" role="alert"></div>
       </div>`
     openModal('加密备份', { type: 'html', html }, [
+      // 取消输入备份口令。
       { text: '取消', class: 'modal-btn-ghost', handler: () => resolve('') },
       {
         text: '生成备份',
         class: 'modal-btn-primary',
         keepOpen: true,
+        // 校验并接受用户输入的备份口令。
         handler: () => {
           const first = document.getElementById('gb-enc-pwd')?.value || ''
           const second = document.getElementById('gb-enc-pwd2')?.value || ''
@@ -40,6 +44,7 @@ export function askBackupPassword() {
 }
 
 // 还原加密包时只问一次口令，不要求二次输入。
+// 请求用户输入备份解锁密码。
 export function askBackupUnlock() {
   return new Promise((resolve) => {
     const html = `
@@ -49,11 +54,13 @@ export function askBackupUnlock() {
         <div id="gb-unlock-error" class="gb-inline-error" role="alert"></div>
       </div>`
     openModal('解锁备份', { type: 'html', html }, [
+      // 取消解锁加密备份。
       { text: '取消', class: 'modal-btn-ghost', handler: () => resolve('') },
       {
         text: '继续',
         class: 'modal-btn-primary',
         keepOpen: true,
+        // 提交加密备份解锁口令。
         handler: () => {
           const pwd = document.getElementById('gb-unlock-pwd')?.value || ''
           if (!pwd) {
@@ -69,6 +76,7 @@ export function askBackupUnlock() {
   })
 }
 
+// 加密生成备份并触发浏览器下载。
 export async function downloadEncryptedBackup(url, password, baseName) {
   const res = await fetch(url, {
     method: 'POST',

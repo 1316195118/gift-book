@@ -11,6 +11,7 @@ import (
 
 // ---- GET /api/auth ----
 
+// 返回管理员密码是否启用、当前会话是否已认证以及是否仍可完成首次设置。
 func (s *Server) handleAuthState(w http.ResponseWriter, r *http.Request) {
 	enabled := s.auth.Enabled()
 	authenticated := s.auth.Check(r)
@@ -28,6 +29,7 @@ func (s *Server) handleAuthState(w http.ResponseWriter, r *http.Request) {
 
 // ---- POST /api/auth 登录 ----
 
+// 校验管理员密码并签发会话 Cookie；未启用密码时直接返回已认证。
 func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	if !s.auth.Enabled() {
 		enabled, authenticated := false, true
@@ -64,6 +66,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 
 // ---- PUT /api/auth 设置 / 修改管理员密码 ----
 
+// 校验当前密码后设置、修改或关闭管理员密码，多家庭模式禁止关闭。
 func (s *Server) handleUpdateAuth(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Enabled         *bool  `json:"enabled"`
@@ -140,6 +143,7 @@ func (s *Server) handleUpdateAuth(w http.ResponseWriter, r *http.Request) {
 
 // ---- DELETE /api/auth 退出登录 ----
 
+// 退出管理员登录并轮换签名密钥，使已签发的会话 Cookie 立即失效。
 func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 	// 轮换签名密钥，让已签发的无状态 Cookie 立即失效，避免退出后仍可复用。
 	if err := s.auth.RotateSecret(); err != nil {
@@ -151,6 +155,7 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 
 // ---- GET /api/ping ----
 
+// 返回无缓存的最小存活响应，供探针确认 HTTP 服务可访问。
 func (s *Server) handlePing(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -158,6 +163,7 @@ func (s *Server) handlePing(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write([]byte(`{"success":true,"pong":true}`))
 }
 
+// 把非负整数转换为十进制文本。
 func itoa(n int) string {
 	if n == 0 {
 		return "0"

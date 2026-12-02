@@ -317,6 +317,7 @@ export const COVER_MOTIFS = {
 
 export const COVER_TASSEL = '<svg class="cover-tassel" viewBox="0 0 24 64" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" aria-hidden="true"><path d="M12 0v18"/><path d="M9 22l3-4 3 4-3 4z"/><path d="M12 30v6"/><path d="M8 38c0 8 1 16 4 24M16 38c0 8-1 16-4 24M12 38v24" opacity=".75"/></svg>'
 
+// 判断账簿是否属于肃穆类别。
 export function isSolemnEvent(ev, homeCategory = 'red') {
   if (!ev) return homeCategory === 'white'
   const template = String(ev.template || '').trim()
@@ -333,12 +334,14 @@ export function isSolemnEvent(ev, homeCategory = 'red') {
   return /丧|白事|追思|周年|迁坟/.test(ev.name || '')
 }
 
+// 解析账簿所属的家庭首页分类。
 export function categoryForEvent(ev, homeCategory = 'red') {
   if (ev?.category === 'custom' || ev?.theme === 'theme-custom') return 'custom'
   if (ev?.category === 'white' || ev?.theme === 'theme-solemn') return 'white'
   if (ev?.category === 'red' || ev?.theme === 'theme-festive') return 'red'
 
   const template = String(ev?.template || '').trim()
+  // 判断页面元数据是否匹配当前路由和查询条件。
   const matches = (list) => list.some((item) => item.key === template || item.name === template)
   const coverStyle = String(ev?.coverStyle || '').trim()
   const styleTheme = COVER_STYLES.find((item) => item.id === coverStyle)?.theme
@@ -360,28 +363,34 @@ export function categoryForEvent(ev, homeCategory = 'red') {
   return isSolemnEvent(ev, homeCategory) ? 'white' : 'red'
 }
 
+// 判断账簿是否包含可向搜索引擎公开的人工作品信息。
 export const isHumanLedgerEvent = (ev) => categoryForEvent(ev) !== 'custom'
 
+// 返回账簿使用的主题名称。
 export function eventTheme(ev, homeCategory = 'red') {
   const category = categoryForEvent(ev, homeCategory)
   return category === 'white' ? 'theme-solemn' : category === 'custom' ? 'theme-custom' : 'theme-festive'
 }
 
+// 返回家庭分类对应的默认主题。
 export function themeForCategory(category = 'red') {
   return category === 'white' ? 'theme-solemn' : category === 'custom' ? 'theme-custom' : 'theme-festive'
 }
 
+// 返回账簿所属分类的界面文案。
 export function copyOf(ev, homeCategory = 'red') {
   const category = ev ? categoryForEvent(ev, homeCategory) : homeCategory
   return UX_COPY[category] || UX_COPY.festive
 }
 
+// 筛选当前分类可用的账簿模板。
 export function templatesFor(category) {
   if (category === 'white') return WHITE_TEMPLATES
   if (category === 'custom') return CUSTOM_TEMPLATES
   return RED_TEMPLATES
 }
 
+// 返回账簿当前使用的封面模板。
 export function getCoverTemplate(ev = {}, homeCategory = 'red') {
   const category = categoryForEvent(ev, homeCategory)
   const list = templatesFor(category)
@@ -393,6 +402,7 @@ export function getCoverTemplate(ev = {}, homeCategory = 'red') {
   return list[0]
 }
 
+// 返回账簿当前使用的封面样式。
 export function getCoverStyle(ev = {}, homeCategory = 'red') {
   const theme = categoryForEvent(ev, homeCategory)
   const list = COVER_STYLES.filter((item) => item.theme === theme)

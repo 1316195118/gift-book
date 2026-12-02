@@ -8,6 +8,7 @@
 (function () {
   "use strict";
 
+  // 把字符串编码为 UTF-8 字节。
   const enc = (text) => new TextEncoder().encode(text);
 
   /* ---------- CRC32 ---------- */
@@ -21,6 +22,7 @@
     return table;
   })();
 
+  // 计算 ZIP 文件条目所需的 CRC32 校验值。
   function crc32(bytes) {
     let c = 0xffffffff;
     for (let i = 0; i < bytes.length; i += 1) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
@@ -28,12 +30,14 @@
   }
 
   /* ---------- ZIP（store） ---------- */
+  // 把日期转换为 ZIP 使用的时间或日期字段。
   function dosTime(date) {
     const time = ((date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1)) & 0xffff;
     const day = (((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate()) & 0xffff;
     return { time, day };
   }
 
+  // 把多个文件按无压缩 ZIP 结构打包，并生成中央目录与结束记录。
   function buildZip(files) {
     const chunks = [];
     const central = [];
@@ -111,6 +115,7 @@
   }
 
   /* ---------- XML 工具 ---------- */
+  // 转义动态文本，避免其被当作 HTML 解释。
   const esc = (v) =>
     String(v == null ? "" : v)
       .replace(/&/g, "&amp;")
@@ -120,6 +125,7 @@
       .replace(/'/g, "&apos;")
       .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
 
+  // 把从零开始的列序号转换为 Excel 列名。
   function colName(index) {
     let n = index + 1;
     let name = "";
@@ -141,12 +147,15 @@
    * 6 金额（¥ #,##0.00，右对齐，细边框）
    * 7 合计（加粗主题色，浅底，右对齐，细边框）
    */
+  // 生成 Excel 单元格字体样式 XML。
   const FONT = (size, bold, color) =>
     `<font><sz val="${size}"/>${bold ? "<b/>" : ""}<color rgb="${color}"/><name val="宋体"/><charset val="134"/></font>`;
+  // 生成 Excel 单元格填充样式 XML。
   const FILL = (rgb) =>
     `<fill><patternFill patternType="solid"><fgColor rgb="${rgb}"/><bgColor indexed="64"/></patternFill></fill>`;
 
   // 主题化样式：accent / soft / paper / line 跟随红事或白事；索引 0-7 与旧版一致。
+  // 生成工作簿共享样式表 XML。
   function stylesXml(theme = {}) {
     const accent = theme.accent || "FFA3261E";
     const soft = theme.soft || "FFFBE9E2";
@@ -193,6 +202,7 @@ ${FONT(13, false, accent)}
   }
 
   /* ---------- 工作表 ---------- */
+  // 把工作表行、列宽、合并单元格和筛选条件序列化为 Excel XML。
   function buildSheetXml(sheet) {
     const rows = sheet.rows || [];
     const widths = sheet.widths || [];
@@ -241,6 +251,7 @@ ${FONT(13, false, accent)}
   }
 
   /* ---------- 工作簿 ---------- */
+  // 生成工作簿、工作表关系和命名空间声明，供 XLSX 打包使用。
   function buildWorkbook(sheets) {
     const list = Array.isArray(sheets) ? sheets : [sheets];
     const sheetTags = list
@@ -288,6 +299,7 @@ ${FONT(13, false, accent)}
     return buildZip(files);
   }
 
+  // 把字节数组包装为可下载文件。
   function downloadBytes(bytes, filename) {
     const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
     const url = URL.createObjectURL(blob);
@@ -301,11 +313,13 @@ ${FONT(13, false, accent)}
   }
 
   /** 兼容旧接口：二维数组 → 单工作表 */
+  // 触发浏览器下载生成的工作簿文件。
   function download(rows, filename, sheetName, widths) {
     downloadBytes(buildWorkbook([{ name: sheetName || "Sheet1", rows, widths }]), filename);
   }
 
   /** 新版接口：多工作表 + 样式 */
+  // 生成并下载完整 Excel 工作簿。
   function downloadWorkbook(sheets, filename) {
     downloadBytes(buildWorkbook(sheets), filename);
   }

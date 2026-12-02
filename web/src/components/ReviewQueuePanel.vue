@@ -74,11 +74,13 @@ const activeTypes = computed(() => Object.entries(REVIEW_TYPES).map(([code, meta
 })).filter((type) => type.count))
 const rows = computed(() => filter.value ? visible.value.filter((item) => item.issues.some((issue) => issue.code === filter.value)) : visible.value)
 
+// 返回队列中最高的风险等级。
 function topSeverity(item) {
   const order = { high: 3, medium: 2, low: 1 }
   return [...item.issues].sort((a, b) => order[b.severity] - order[a.severity])[0]?.severity || 'low'
 }
 
+// 关闭复核面板并定位到对应礼金记录。
 async function locate(item) {
   closeModal()
   await new Promise((resolve) => setTimeout(resolve, 140))
@@ -86,12 +88,14 @@ async function locate(item) {
   setTimeout(() => openGiftDetails(item.giftIndex), 260)
 }
 
+// 将当前问题标记为已人工复核。
 function complete(item) {
   reviewed.value = { ...reviewed.value, [item.signature]: Date.now() }
   saveReviewed(st.currentEvent?.id, [item.signature])
   notify.success('已标为核对完成', '该版本记录不会再提示；再次修改后会重新进入队列。')
 }
 
+// 清空本机复核标记，让全部问题重新出现。
 function resetReviewed() {
   reviewed.value = {}
   clearReviewed(st.currentEvent?.id)

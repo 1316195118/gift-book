@@ -73,6 +73,7 @@ const error = ref('')
 const codeDisabled = computed(() => !family.value.hasCode && !family.value.admin)
 const newCodeHint = computed(() => (removeCode.value ? { level: '', text: '' } : familyCodeHint(newCode.value)))
 
+// 校验家庭名称和访问码变更，并保存家庭设置。
 async function save() {
   if (busy.value) return
   error.value = ''
@@ -128,6 +129,7 @@ async function save() {
   }
 }
 
+// 撤销当前家庭的全部设备会话。
 function logoutAll() {
   confirm(
     '退出所有设备',

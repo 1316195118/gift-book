@@ -43,6 +43,7 @@ import { showHome, showSetup } from '../bootstrap.js'
 
 const templates = computed(() => templatesFor(st.homeCategory))
 
+// 为模板分类选择对应的封面资源。
 const coverFor = (key) =>
   renderCoverMarkup(
     { theme: themeForCategory(st.homeCategory), template: key },
@@ -50,6 +51,7 @@ const coverFor = (key) =>
     st.homeCategory,
   )
 
+// 保存所选模板并进入新账簿设置页。
 function select(key) {
   showSetup({ template: key })
 }

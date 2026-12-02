@@ -8,6 +8,7 @@ export { soundEnabled, setSoundEnabled } from './prefs.js'
 
 let ctx = null
 
+// 获取或创建共享音频上下文。
 function audio() {
   if (!soundEnabled() || prefersReducedMotion()) return null
   try {
@@ -21,6 +22,7 @@ function audio() {
   }
 }
 
+// 按频率和时长合成一次提示音。
 function tone(ac, { freq, dur = 0.12, type = 'sine', gain = 0.05, delay = 0, endFreq = 0 }) {
   const t0 = ac.currentTime + delay
   const osc = ac.createOscillator()
@@ -37,12 +39,14 @@ function tone(ac, { freq, dur = 0.12, type = 'sine', gain = 0.05, delay = 0, end
 }
 
 /** 点击：一声极轻的短促高音。 */
+// 播放轻量点击反馈音。
 export function playTap() {
   const ac = audio()
   if (ac) tone(ac, { freq: 880, dur: 0.055, type: 'triangle', gain: 0.022 })
 }
 
 /** 落印：印章压在纸上的闷响；白事更低更素。 */
+// 播放盖章反馈音。
 export function playStamp(solemn = false) {
   const ac = audio()
   if (!ac) return
@@ -51,6 +55,7 @@ export function playStamp(solemn = false) {
 }
 
 /** 红事建簿：上行清亮音阶。只在 celebrate() 里调用，白事永不触发。 */
+// 播放庆祝完成反馈音。
 export function playCelebrate() {
   const ac = audio()
   if (!ac) return
@@ -60,6 +65,7 @@ export function playCelebrate() {
 }
 
 /** 成功类操作（保存、导入、导出完成）：一声干净的短音。 */
+// 播放操作成功反馈音。
 export function playSuccess() {
   const ac = audio()
   if (!ac) return
@@ -68,12 +74,14 @@ export function playSuccess() {
 }
 
 /** 警告/校验失败：一声低沉的短音，不刺耳。 */
+// 播放操作失败反馈音。
 export function playError() {
   const ac = audio()
   if (ac) tone(ac, { freq: 220, dur: 0.16, type: 'sine', gain: 0.035, endFreq: 165 })
 }
 
 /** 礼簿翻页：纸张擦过的一声极轻噪声感（用短滑音模拟）。 */
+// 播放翻页反馈音。
 export function playPage(direction = 1) {
   const ac = audio()
   if (!ac) return
@@ -82,12 +90,14 @@ export function playPage(direction = 1) {
 }
 
 /** 主题切换：红事略亮、白事更沉，绝不使用喜庆音阶。 */
+// 播放当前主题的短提示音。
 export function playTheme(solemn = false) {
   const ac = audio()
   if (ac) tone(ac, { freq: solemn ? 196 : 392, dur: 0.14, type: 'sine', gain: 0.026 })
 }
 
 /** 白事确认：一声克制的素音，配合素银淡墨反馈。 */
+// 播放肃穆主题的低音提示。
 export function playSolemn() {
   const ac = audio()
   if (!ac) return

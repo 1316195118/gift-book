@@ -7,17 +7,20 @@ import { escapeHtml } from './crypto.js'
 import { notify } from './notify.js'
 import { loadEvents } from '../bootstrap.js'
 
+// 把回收站时间格式化为本地文本。
 function displayTime(raw) {
   const match = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$/.exec(raw || '')
   return match ? `${match[1]}-${match[2]}-${match[3]} ${match[4]}:${match[5]}` : raw || '—'
 }
 
+// 把字节数格式化为便于阅读的容量文本。
 function sizeText(bytes) {
   const value = Number(bytes) || 0
   if (value >= 1024 * 1024) return `${(value / 1024 / 1024).toFixed(1)} MB`
   return `${Math.max(1, Math.round(value / 1024))} KB`
 }
 
+// 打开回收站并加载可恢复条目。
 export async function showTrashModal() {
   let items = []
   let snapshots = []

@@ -11,6 +11,7 @@ export const activityState = reactive({
   revision: 0,
 })
 
+// 根据活动计数同步全局忙碌状态。
 function syncState() {
   const values = [...labels.values()]
   activityState.active = labels.size
@@ -18,6 +19,7 @@ function syncState() {
   activityState.revision += 1
 }
 
+// 登记一项进行中的用户操作，并启动界面忙碌状态。
 export function beginActivity(label = '正在加载数据') {
   const id = ++seq
   labels.set(id, String(label || '正在加载数据'))
@@ -26,12 +28,14 @@ export function beginActivity(label = '正在加载数据') {
   return id
 }
 
+// 结束指定用户操作，并在全部完成后解除忙碌状态。
 export function endActivity(id, { failed = false } = {}) {
   labels.delete(id)
   activityState.tone = labels.size ? 'loading' : failed ? 'error' : 'done'
   syncState()
 }
 
+// 根据请求方法、路径和状态生成用户可读的活动说明。
 export function activityLabelFor(url, method = 'GET') {
   const path = String(url || '')
   if (path.includes('/api/update/check')) return '正在检查更新'

@@ -62,10 +62,12 @@ const enabled = ref(st.enabledCategories.includes
   ? [...st.enabledCategories]
   : [...CATEGORY_KEYS])
 
+// 恢复显示全部分类设置项。
 function showAll() {
   enabled.value = [...CATEGORY_KEYS]
 }
 
+// 保存首页可见分类；当前分类被隐藏时切换到首个可用分类。
 function save() {
   const next = saveEnabledCategories(enabled.value)
   st.enabledCategories = next

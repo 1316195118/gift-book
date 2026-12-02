@@ -29,6 +29,7 @@ const items = ref([])
 const loading = ref(true)
 const error = ref('')
 
+// 读取可恢复的家庭归档，并刷新列表与错误状态。
 async function load() {
   loading.value = true
   error.value = ''
@@ -42,6 +43,7 @@ async function load() {
   }
 }
 
+// 恢复指定归档或备份，并在完成后刷新界面。
 function restore(item) {
   confirm(
     '恢复家庭归档',

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { buildReviewQueue, clearReviewed, filterReviewed, markReviewed } from '../review-queue.js'
 
+// 构造满足测试约束的礼金记录。
 const gift = (id, data) => ({ id, data: { kind: 'gift', type: '现金', ...data } })
 
 describe('review queue', () => {

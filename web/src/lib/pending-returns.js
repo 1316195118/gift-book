@@ -17,10 +17,12 @@ const MIN_AMOUNT = 0.01
 const MAX_AMOUNT = 1000000
 const XLSX_THEME = { accent: 'FFAB2B21', soft: 'FFF9EAE4', paper: 'FFFAF4E9', line: 'FFE9DDC7', ink: 'FF241C14' }
 
+// 筛选尚未回礼的礼金记录。
 function pendingGifts() {
   return (Array.isArray(st.gifts) ? st.gifts : []).filter((gift) => gift?.data && !hasReturned(gift.data))
 }
 
+// 打开待回礼清单和批量回礼面板。
 export function openPendingReturns() {
   const ev = st.currentEvent
   if (!ev) return
@@ -58,11 +60,13 @@ export function openPendingReturns() {
       ${isArchived() ? '<p class="gb-inline-warn">这本账簿已结簿，处于只读状态；需要登记回礼请先到「设置」解除结簿。</p>' : ''}
     </div>`
 
+  // 显示批量回礼错误，传入空文本时清除。
   const setError = (text) => {
     const el = document.getElementById('gb-pending-error')
     if (el) el.textContent = text || ''
   }
 
+  // 按姓名和备注关键词筛选待回礼记录。
   const visible = () => {
     const kw = keyword.trim().toLowerCase()
     return all.filter((gift) => {
@@ -72,11 +76,13 @@ export function openPendingReturns() {
   }
 
   // 勾选时只更新计数，不重建列表：否则正在输入的金额框会失焦、长列表会跳回顶部。
+  // 更新待回礼面板的已选人数和总人数。
   const updateCounter = () => {
     const counter = document.getElementById('gb-pending-count')
     if (counter) counter.textContent = `已选 ${selected.size} 位 / 共 ${all.length} 位待回礼`
   }
 
+  // 按当前筛选和显示数量重绘待回礼记录列表。
   const render = () => {
     const list = document.getElementById('gb-pending-list')
     if (!list) return
@@ -102,6 +108,7 @@ export function openPendingReturns() {
     updateCounter()
   }
 
+  // 返回批量回礼弹窗中已勾选且有效的记录。
   const checkedRows = () => {
     const common = Number(document.getElementById('gb-pending-common')?.value)
     const note = String(document.getElementById('gb-pending-note')?.value || '').trim().slice(0, 200)
@@ -116,6 +123,7 @@ export function openPendingReturns() {
     return rows
   }
 
+  // 导出当前筛选后的待回礼清单。
   const exportList = () => {
     const chosen = new Set(selected)
     // 勾了人只导勾中的；没勾时导当前筛选结果，避免导出一堆无关姓名。
@@ -125,6 +133,7 @@ export function openPendingReturns() {
   }
 
   let busy = false
+  // 校验勾选记录的回礼金额，并逐条写入回礼状态。
   const submit = async () => {
     if (busy) return
     if (isArchived()) return setError('账簿已结簿，请先解除结簿再登记回礼。')
@@ -250,6 +259,7 @@ export function openPendingReturns() {
   })
 }
 
+// 生成并下载待回礼清单 Excel 文件。
 export function exportPendingExcel(list) {
   const ev = st.currentEvent
   if (!ev) return

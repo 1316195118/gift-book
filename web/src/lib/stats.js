@@ -9,6 +9,7 @@ import { openAnnualReport } from './insights.js'
 export { computeStats }
 
 // 同名记录：同名不等于重复（可能真是两位同名客人），只列出来供核对。
+// 找出姓名或金额疑似重复的记录组。
 export function duplicateGroups(gifts = st.gifts) {
   const map = new Map()
   gifts.forEach((gift) => {
@@ -27,6 +28,7 @@ export function duplicateGroups(gifts = st.gifts) {
     .sort((a, b) => b.list.length - a.list.length)
 }
 
+// 展示疑似重复记录供人工核对。
 export function openDuplicateNames() {
   const groups = duplicateGroups()
   if (!groups.length) return
@@ -46,6 +48,7 @@ export function openDuplicateNames() {
   openModal('同名记录', { type: 'html', html }, [{ text: '关闭', class: 'modal-btn-ghost' }], { size: 'large', dismissable: true })
 }
 
+// 打开账簿统计分析面板。
 export function openStats() {
   const stats = computeStats(st.gifts)
   const copy = copyOf(st.currentEvent, st.homeCategory)
@@ -103,6 +106,7 @@ export function openStats() {
     actions.push({
       text: '跨账簿汇总',
       class: 'themed-button-primary px-4 py-2 rounded',
+      // 关闭当前统计弹窗并打开跨账簿年度汇总。
       handler: () => {
         closeModal()
         setTimeout(() => openCrossSummary(), 80)
@@ -123,6 +127,7 @@ export function openStats() {
   })
 }
 
+// 根据统计数据绘制图表。
 function renderCharts(stats, table) {
   const typeBox = document.getElementById('stats-by-type-chart')
   if (typeBox) {
@@ -185,6 +190,7 @@ function renderCharts(stats, table) {
   }
 }
 
+// 渲染支持筛选和分页的统计表格。
 function renderStatsTable(container, columns, rows) {
   if (!container) return
   const PAGE_SIZE = 20
@@ -202,6 +208,7 @@ function renderStatsTable(container, columns, rows) {
   const prevBtn = container.querySelector('#stats-prev')
   const nextBtn = container.querySelector('#stats-next')
 
+  // 按当前搜索条件筛选礼金记录。
   const filtered = () => {
     const q = state.q.trim().toLowerCase()
     let list = rows
@@ -218,6 +225,7 @@ function renderStatsTable(container, columns, rows) {
     return list
   }
 
+  // 按筛选、排序和分页结果重绘统计表格主体。
   const paint = () => {
     const list = filtered()
     const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE))
@@ -252,6 +260,7 @@ function renderStatsTable(container, columns, rows) {
     paint()
   })
   container.querySelectorAll('th').forEach((th) => {
+    // 切换统计详情分组的展开状态。
     const toggle = () => {
       const col = Number(th.dataset.col)
       if (state.sortCol === col) state.sortDir = -state.sortDir
@@ -280,6 +289,7 @@ function renderStatsTable(container, columns, rows) {
   })
   paint()
   return {
+    // 保存统计弹窗内的筛选条件。
     setQuery(query) {
       const q = String(query || '')
       const input = container.querySelector('#stats-search')

@@ -10,6 +10,7 @@ export const qr = reactive({
   image: '',
 })
 
+// 打开指定链接的二维码图片。
 export function showQrImage(image) {
   qr.image = image
   if (!qr.positioned) {

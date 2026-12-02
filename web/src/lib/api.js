@@ -5,23 +5,30 @@
 import { clientId } from './client-id.js'
 import { activityLabelFor, beginActivity, endActivity } from './activity.js'
 
+// 保存收到 401 时打开管理员登录门的回调。
 let authGateHandler = () => {}
+// 保存需要选择家庭或输入访问码时打开家庭门的回调。
 let familyGateHandler = () => {}
+// 按请求路径和请求体解析当前账簿密钥，敏感值只进入请求头。
 let ledgerKeyForRequest = () => ''
 
+// 注册管理员认证失败时打开登录门的回调。
 export function setAuthGateHandler(fn) {
   authGateHandler = fn
 }
 
+// 注册家庭会话失效时打开家庭门的回调。
 export function setFamilyGateHandler(fn) {
   familyGateHandler = fn
 }
 
+// 注册按账簿读取内存密钥的解析器，供受保护请求使用。
 export function setLedgerKeyResolver(fn) {
   ledgerKeyForRequest = fn
 }
 
 export class ApiError extends Error {
+  // 创建带业务错误码、HTTP 状态和可选响应数据的错误对象。
   constructor(message, { code = 'REJECT', status = 0, data = null } = {}) {
     super(message)
     this.name = 'ApiError'
@@ -37,6 +44,7 @@ const RETRY_DELAY = 400
 const inFlightGets = new Map()
 
 // 只把「连接层面失败」视作可重试；超时（AbortError）不重试，避免用户干等 30s。
+// 判断错误是否属于可重试的网络中断或超时。
 function isNetworkFailure(error) {
   return Boolean(error && (
     error instanceof TypeError ||
@@ -44,6 +52,7 @@ function isNetworkFailure(error) {
   ))
 }
 
+// 在固定超时内执行 fetch，并在请求结束后清理计时器。
 async function fetchWithTimeout(url, init) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT)
@@ -54,6 +63,7 @@ async function fetchWithTimeout(url, init) {
   }
 }
 
+// 发起经过统一鉴权、超时与错误处理的 API 请求。
 export function apiRequest(url, method = 'GET', data = null, options = {}) {
   method = String(method || 'GET').toUpperCase()
   const ledgerKey = options.ledgerKey ?? ledgerKeyForRequest(url, data)
@@ -73,6 +83,7 @@ export function apiRequest(url, method = 'GET', data = null, options = {}) {
   return request
 }
 
+// 统一处理鉴权、超时、幂等重试、错误分类和活动状态，并返回响应体。
 async function performApiRequest(url, method, data, options, ledgerKey) {
   const activityId = beginActivity(activityLabelFor(url, method))
   let activityFailed = false
@@ -157,12 +168,16 @@ async function performApiRequest(url, method, data, options, ledgerKey) {
 }
 
 export const api = {
+  // 探测服务是否在线，供网络状态与探针脚本使用。
   ping: () => apiRequest('/api/ping'),
 
+  // 读取当前构建号和发布版本。
   build: () => apiRequest('/api/build'),
 
+  // 读取服务端已启用的可选能力，例如 OCR。
   capabilities: () => apiRequest('/api/capabilities'),
 
+  // 读取管理员登录状态；网络失败时按免登录状态降级。
   authState: async () => {
     const activityId = beginActivity('正在检查访问状态')
     try {
@@ -175,60 +190,85 @@ export const api = {
     }
   },
 
+  // 使用管理员密码登录，登录失败时不跳转全局登录页。
   login: (password) => apiRequest('/api/auth', 'POST', { password }, { skipAuthRedirect: true }),
 
+  // 首次设置、修改或关闭管理员密码。
   updateAuth: (payload) => apiRequest('/api/auth', 'PUT', payload),
 
+  // 退出管理员会话并让服务端轮换会话密钥。
   logout: () => apiRequest('/api/auth', 'DELETE'),
 
+  // 读取账簿列表。
   listEvents: () => apiRequest('/api/events'),
 
+  // 读取指定账簿详情。
   getEvent: (id) => apiRequest(`/api/events/${encodeURIComponent(id)}`),
 
+  // 创建新账簿并返回服务端记录。
   createEvent: (payload) => apiRequest('/api/events', 'POST', payload),
 
+  // 保存指定账簿的设置。
   updateEvent: (id, payload) => apiRequest(`/api/events/${encodeURIComponent(id)}`, 'PUT', payload),
 
+  // 删除指定账簿及其关联数据。
   deleteEvent: (id) => apiRequest(`/api/events/${encodeURIComponent(id)}`, 'DELETE'),
 
+  // 把账簿迁移到指定家庭。
   moveEvent: (id, familyId) => apiRequest(`/api/events/${encodeURIComponent(id)}/move`, 'POST', { familyId }),
 
+  // 校验账簿密钥能否解锁指定账簿。
   verifyEvent: (id, ledgerKey) =>
     apiRequest(`/api/events/${encodeURIComponent(id)}/verify`, 'POST', { action: 'verify' }, { ledgerKey }),
 
+  // 读取指定账簿的礼金记录。
   listGifts: (eventId, ledgerKey) => apiRequest(`/api/gifts?eventId=${encodeURIComponent(eventId)}`, 'GET', null, ledgerKey !== undefined ? { ledgerKey } : {}),
 
   /** 新建礼金：payload = { eventId, encryptedContent, requestId, clientAt?, nameHash? }；返回体可能带 warning（近邻重复提醒）。 */
   createGift: (payload) => apiRequest('/api/gifts', 'POST', payload),
+  // 读取尚未成功同步的加密礼金草稿。
   listPendingDrafts: () => apiRequest('/api/pending-drafts'),
+  // 保存待同步草稿，供断网或刷新后恢复。
   savePendingDrafts: (drafts) => apiRequest('/api/pending-drafts', 'POST', { drafts }),
+  // 按请求 ID 删除已经落库或明确放弃的草稿。
   deletePendingDrafts: (qids) => apiRequest('/api/pending-drafts', 'DELETE', { qids }),
 
+  // 保存指定礼金记录的修改。
   updateGift: (eventId, giftId, payload) =>
     apiRequest(`/api/gifts/${encodeURIComponent(giftId)}?eventId=${encodeURIComponent(eventId)}`, 'PUT', {
       ...payload,
       eventId,
     }),
 
+  // 删除指定礼金记录。
   deleteGift: (eventId, giftId) =>
     apiRequest(`/api/gifts/${encodeURIComponent(giftId)}?eventId=${encodeURIComponent(eventId)}`, 'DELETE'),
 
+  // 读取整站备份概况。
   backupInfo: () => apiRequest('/api/backup/info'),
 
+  // 读取整站自动备份配置。
   autobackupGet: () => apiRequest('/api/autobackup'),
 
+  // 保存整站自动备份的开关、周期和保留数量。
   autobackupSave: (payload) => apiRequest('/api/autobackup', 'PUT', payload),
 
+  // 立即执行一次整站自动备份。
   autobackupRun: () => apiRequest('/api/autobackup/run', 'POST', {}),
 
+  // 从指定自动备份恢复整站数据。
   autobackupRestore: (name) => apiRequest(`/api/autobackup/restore/${encodeURIComponent(name)}`, 'POST', {}),
 
+  // 删除指定的整站自动备份文件。
   autobackupDelete: (name) => apiRequest(`/api/autobackup/file/${encodeURIComponent(name)}`, 'DELETE'),
 
+  // 读取当前家庭会话及其公开信息。
   familyMe: () => apiRequest('/api/family/me'),
 
+  // 由家庭成员修改本家庭名称、访问码或开放状态。
   familySelfUpdate: (payload) => apiRequest('/api/family/self', 'PUT', payload),
 
+  // 列出当前家庭可以恢复的自动备份。
   familyAutoBackups: () => apiRequest('/api/family/auto-backups'),
 
   // 家庭还原要重新验证一次访问码：服务端读 X-Family-Code，管理员登录时可留空。
@@ -236,54 +276,82 @@ export const api = {
     apiRequest(`/api/family/auto-backups/restore/${encodeURIComponent(name)}`, 'POST', {},
       accessCode ? { headers: { 'X-Family-Code': accessCode } } : {}),
 
+  // 读取管理员可见的家庭汇总。
   familyOverview: () => apiRequest('/api/families'),
 
+  // 读取各家庭最近的账簿活动。
   familyActivity: () => apiRequest('/api/families/activity'),
 
+  // 开启或关闭宾客登记，并可轮换公开令牌。
   guestToggle: (id, enabled, { regenerate = false } = {}) =>
     apiRequest(`/api/events/${encodeURIComponent(id)}/guest`, 'POST', { enabled, regenerate: Boolean(regenerate) }),
+  // 列出来自宾客登记、等待主家确认的记录。
   guestPending: (id) => apiRequest(`/api/events/${encodeURIComponent(id)}/guest/pending`),
+  // 忽略一条尚未确认的宾客登记。
   guestDismiss: (id, entry) => apiRequest(`/api/events/${encodeURIComponent(id)}/guest/pending/${encodeURIComponent(entry)}`, 'DELETE'),
+  // 读取宾客登记页的公开信息。
   guestInfo: (token) => apiRequest(`/api/guest/${encodeURIComponent(token)}`),
+  // 提交宾客登记，并等待家庭确认。
   guestSubmit: (token, body) => apiRequest(`/api/guest/${encodeURIComponent(token)}/gifts`, 'POST', body),
 
+  // 开启或关闭来访登记，并可轮换公开令牌。
   visitToggle: (id, enabled, { regenerate = false } = {}) =>
     apiRequest(`/api/events/${encodeURIComponent(id)}/visit`, 'POST', { enabled, regenerate: Boolean(regenerate) }),
+  // 读取指定账簿的来访登记列表。
   visitList: (id) => apiRequest(`/api/events/${encodeURIComponent(id)}/visit`),
+  // 删除指定账簿中的一条来访登记。
   visitDelete: (id, visitID) => apiRequest(`/api/events/${encodeURIComponent(id)}/visit/${encodeURIComponent(visitID)}`, 'DELETE'),
+  // 读取来访登记页的公开信息。
   visitInfo: (token) => apiRequest(`/api/visit/${encodeURIComponent(token)}`),
+  // 提交一条来访登记。
   visitSubmit: (token, body) => apiRequest(`/api/visit/${encodeURIComponent(token)}`, 'POST', body),
 
+  // 列出站点管理员可恢复的家庭归档。
   listFamilyArchives: () => apiRequest('/api/family/archives'),
 
+  // 从指定家庭归档恢复家庭数据。
   restoreFamilyArchive: (name) => apiRequest(`/api/family/archives/restore/${encodeURIComponent(name)}`, 'POST', {}),
 
+  // 让指定家庭的所有已登录设备重新验证。
   logoutAllDevices: (id) => apiRequest(`/api/families/${encodeURIComponent(id)}/logout-all`, 'POST', {}),
 
+  // 读取最近的管理员操作审计记录。
   auditLog: (limit = 400) => apiRequest(`/api/audit?limit=${encodeURIComponent(limit)}`),
 
+  // 使用家庭访问码登录家庭会话。
   familyLogin: (payload) => apiRequest('/api/family/login', 'POST', payload, { skipAuthRedirect: true }),
+  // 读取当前家庭保存在服务端的偏好设置。
   familyPreferences: () => apiRequest('/api/family/preferences'),
+  // 保存当前家庭的分类、声音和显示偏好。
   saveFamilyPreferences: (prefs) => apiRequest('/api/family/preferences', 'PUT', { preferences: prefs }),
 
+  // 清除当前家庭会话 Cookie。
   familyLogout: () => apiRequest('/api/family/logout', 'POST', {}),
 
+  // 读取管理员可见的完整家庭列表。
   listFamilies: () => apiRequest('/api/families'),
 
+  // 创建家庭并初始化访问控制。
   createFamily: (payload) => apiRequest('/api/families', 'POST', payload),
 
+  // 保存家庭管理设置。
   updateFamily: (id, payload) => apiRequest(`/api/families/${encodeURIComponent(id)}`, 'PUT', payload),
 
+  // 读取家庭门可展示的免访问码家庭。
   openFamilies: () => apiRequest('/api/families/open'),
 
   // 删除家庭用管理员密码二次验证：401 是密码错误，不是登录过期，别弹管理员登录。
   deleteFamily: (id, payload) => apiRequest(`/api/families/${encodeURIComponent(id)}`, 'DELETE', payload, { skipAuthRedirect: true }),
 
+  // 列出当前家庭可恢复的账簿快照。
   listTrash: () => apiRequest('/api/trash'),
 
+  // 列出仅站点管理员可见的服务器快照。
   listSnapshots: () => apiRequest('/api/trash/snapshots'),
 
+  // 删除指定的服务器快照。
   deleteSnapshot: (name) => apiRequest(`/api/trash/snapshots/${encodeURIComponent(name)}`, 'DELETE'),
 
+  // 恢复指定账簿快照。
   restoreTrash: (name) => apiRequest(`/api/trash/restore/${encodeURIComponent(name)}`, 'POST', {}),
 }

@@ -5,6 +5,7 @@ import (
 	"testing"
 )
 
+// 验证更新代理配置保存后可完整读取，包括认证信息。
 func TestProxyConfigRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	m := New(dir, "2.4.38")
@@ -30,6 +31,7 @@ func TestProxyConfigRoundTrip(t *testing.T) {
 	}
 }
 
+// 验证协议或地址非法的更新代理配置被拒绝。
 func TestProxyRejectsInvalid(t *testing.T) {
 	m := New(t.TempDir(), "2.4.38")
 	for _, bad := range []string{"10.10.10.254:7890", "socks5://x:1", "http://"} {
@@ -39,6 +41,7 @@ func TestProxyRejectsInvalid(t *testing.T) {
 	}
 }
 
+// 验证清除代理配置后恢复直连更新状态。
 func TestProxyClearRestoresDirect(t *testing.T) {
 	m := New(t.TempDir(), "2.4.38")
 	if err := m.SaveConfig(Config{Proxy: "http://10.10.10.254:7890"}); err != nil {

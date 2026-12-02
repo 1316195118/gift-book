@@ -2,6 +2,7 @@
 import { openModal } from './modal.js'
 import { escapeHtml } from './crypto.js'
 
+// 上传备份文件并返回完整性校验结果。
 export async function checkBackupFile(path, file) {
   const form = new FormData()
   form.append('file', file, file.name)
@@ -11,6 +12,7 @@ export async function checkBackupFile(path, file) {
   return payload.data || {}
 }
 
+// 执行备份校验并把结果显示给用户。
 export async function showBackupCheck(path, file) {
   const data = await checkBackupFile(path, file)
   const mismatch = data.matches === false

@@ -24,6 +24,7 @@ const links = ref([])
 const busy = ref(false)
 let timer = null
 
+// 显示离线或网络提示，并在 15 秒后自动隐藏。
 function show(payload) {
   text.value = payload.text || ''
   links.value = payload.links || []
@@ -32,11 +33,13 @@ function show(payload) {
   timer = setTimeout(hide, 15000)
 }
 
+// 隐藏网络提示并清除自动关闭计时器。
 function hide() {
   visible.value = false
   clearTimeout(timer)
 }
 
+// 重新执行失败的操作，并更新重试状态。
 async function retry() {
   busy.value = true
   try {

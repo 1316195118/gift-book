@@ -38,6 +38,7 @@ describe('查找过滤', () => {
     ]
     const got = filterGifts(gifts, '', parseAmountQuery(''), {
       unreturned: true,
+      // 模拟礼金记录是否已标记回礼的判定。
       hasReturned: (data) => data.returned,
     })
     expect(got.map((g) => g.data.name)).toEqual(['乙'])

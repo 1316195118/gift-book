@@ -10,11 +10,13 @@ let applying = false
 
 // 拉取后写回本机时会调用各 save 函数并派发事件，此标志避免回写循环。
 
+// 读取或规范化当前家庭标识。
 function familyId() {
   return st.family?.id || ''
 }
 
 // 读取当前本机偏好，组装成服务端 bundle。
+// 从本机设置中收集当前家庭需要同步的偏好。
 async function collect() {
   const p = await import('./prefs.js')
   return {
@@ -30,6 +32,7 @@ async function collect() {
 }
 
 // 把服务端偏好写回本机。只覆盖偏好，不动设备级数据。
+// 把服务端家庭偏好应用到本机设置和页面状态。
 async function apply(prefs) {
   if (!prefs || typeof prefs !== 'object') return
   const p = await import('./prefs.js')
@@ -61,6 +64,7 @@ async function apply(prefs) {
 }
 
 /** 登录后拉取家庭偏好覆盖本机；失败时保留本机缓存，不影响使用。 */
+// 拉取当前家庭偏好，并用本机较新的设置补齐差异。
 export async function pullFamilyPrefs() {
   if (!familyId() || pulling) return
   pulling = true
@@ -83,6 +87,7 @@ export async function pullFamilyPrefs() {
 }
 
 /** 本地偏好变更后调用：防抖写回服务端。 */
+// 串行上传当前家庭的待同步偏好。
 async function doSync() {
   if (!familyId() || pulling) return
   try {
@@ -93,6 +98,7 @@ async function doSync() {
   }
 }
 
+// 延迟合并多次家庭偏好变化后再同步。
 export function scheduleFamilyPrefsSync() {
   if (!familyId()) return
   clearTimeout(syncTimer)
@@ -100,6 +106,7 @@ export function scheduleFamilyPrefsSync() {
 }
 
 /** 用户点「保存」时调用：立即写回服务端，避免保存后立刻刷新丢失设置。 */
+// 立即提交尚未发送的家庭偏好。
 export function flushFamilyPrefsSync() {
   if (!familyId()) return
   clearTimeout(syncTimer)

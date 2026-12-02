@@ -50,6 +50,7 @@ self.addEventListener('activate', (event) => {
   )
 })
 
+// 在指定毫秒后以超时错误结束等待。
 function timeout(ms) {
   return new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
 }

@@ -17,6 +17,7 @@ import (
 
 var errVisitLedgerEnded = errors.New("visit ledger ended")
 
+// 根据来访令牌定位仍有效的账簿。
 func (s *Server) findVisitEvent(token string) (string, store.Record, bool) {
 	if len(token) < 16 || len(token) > 64 {
 		return "", nil, false

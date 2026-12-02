@@ -42,6 +42,7 @@ const filtered = computed(() => {
 })
 
 // 导出当前筛选结果：Excel 打开中文不乱码需要 BOM。
+// 把当前审计记录导出为 CSV 文件。
 function exportCsv() {
   const rows = [['时间', '操作', '家庭', '详情', 'IP']]
   filtered.value.forEach((item) => rows.push([item.at || '', item.action || '', item.family || '', item.detail || '', item.ip || '']))
@@ -57,6 +58,7 @@ function exportCsv() {
   setTimeout(() => URL.revokeObjectURL(url), 3000)
 }
 
+// 判断审计动作是否属于删除、重置等高风险操作。
 function isDanger(action) {
   return /删除|还原|下线|关闭/.test(action)
 }

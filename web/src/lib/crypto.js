@@ -17,12 +17,15 @@ export {
 export const NO_PASSWORD_KEY = 'giftbook-local-nopass'
 export const NO_PASSWORD_HASH = LedgerCrypto.sha256('')
 
+// 生成账簿密码的不可逆校验值。
 export const hashPassword = (password) => LedgerCrypto.sha256(password)
 
+// 从密码和账簿标识派生稳定的加解密密钥。
 export const ledgerKeyFor = (password) =>
   !password || password === NO_PASSWORD_KEY ? NO_PASSWORD_HASH : hashPassword(password)
 
 // 姓名哈希：服务端只能比对、不能还原姓名，用于「10 分钟内同名」近邻提醒。
+// 计算输入的 SHA-256 摘要并编码为十六进制。
 export async function sha256Hex(text) {
   const value = String(text)
   try {

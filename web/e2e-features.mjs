@@ -5,7 +5,9 @@ const page = await (await browser.newContext({ viewport: { width: 1280, height: 
 const errors = []
 page.on('pageerror', (e) => errors.push((e.stack || e.message).split('\n')[0]))
 const results = []
+// 记录一条端到端断言结果，失败时也继续执行剩余场景。
 const ok = (name, cond) => { results.push(`${cond ? 'ok' : 'FAIL'}: ${name}`) }
+// 循环关闭建账后的自动备份引导；优先点“暂不开启”，否则按 Esc。
 const dismiss = async () => {
   for (let i = 0; i < 3; i += 1) {
     if (!(await page.locator('#modal-container').count())) return
@@ -14,6 +16,7 @@ const dismiss = async () => {
     await page.keyboard.press('Escape'); await page.waitForTimeout(200)
   }
 }
+// 通过主录入表单新增礼金，并关闭可能出现的重复确认框。
 const add = async (name, amount, rel) => {
   await page.locator('#guest-name').fill(name)
   await page.locator('#gift-amount').fill(String(amount))

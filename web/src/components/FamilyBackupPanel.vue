@@ -86,8 +86,10 @@ const autoOffText = computed(() => {
   return '管理员还没有开启「家庭自动备份」。'
 })
 
+// 把字节数格式化为便于阅读的容量文本。
 const sizeText = (bytes) => (bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`)
 
+// 读取当前家庭自动备份列表并刷新面板。
 async function loadAuto() {
   try {
     const result = await api.familyAutoBackups()
@@ -103,6 +105,7 @@ async function loadAuto() {
   }
 }
 
+// 下载指定的家庭自动备份文件。
 async function downloadAuto(file) {
   try {
     const res = await fetch(`/api/family/auto-backups/${encodeURIComponent(file.name)}`, { credentials: 'same-origin' })
@@ -124,11 +127,13 @@ async function downloadAuto(file) {
   }
 }
 
+// 从指定家庭自动备份发起还原确认。
 function restoreAuto(file) {
   confirmRestore(file, { server: true })
 }
 
 let pickMode = 'restore'
+// 打开家庭备份文件选择器，并记录校验或还原模式。
 function pickFile(mode = 'restore') {
   if (busy.value) return
   pickMode = mode
@@ -136,6 +141,7 @@ function pickFile(mode = 'restore') {
   fileInput.value?.click()
 }
 
+// 下载当前家庭的 zip 备份并更新最近备份时间。
 async function download() {
   if (busy.value) return
   busy.value = true
@@ -172,6 +178,7 @@ async function download() {
   }
 }
 
+// 读取用户选择的文件，校验后进入后续处理。
 async function onFilePicked(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
@@ -192,6 +199,7 @@ async function onFilePicked(event) {
 }
 
 // 加密下载：服务端生成 .gbenc，口令不会离开这次请求。
+// 使用一次性口令下载当前家庭的加密备份。
 async function encryptedDownload() {
   const password = await askBackupPassword()
   if (!password) return
@@ -208,6 +216,7 @@ async function encryptedDownload() {
   }
 }
 
+// 校验家庭归属、确认词和访问码后还原当前家庭。
 async function confirmRestore(file, options = {}) {
   const server = Boolean(options.server)
   let password = ''
@@ -241,9 +250,11 @@ async function confirmRestore(file, options = {}) {
       text: '确认还原',
       class: 'modal-btn-danger',
       keepOpen: true,
+      // 校验还原确认信息并提交家庭备份。
       handler: async () => {
         const typed = (document.getElementById('family-restore-text')?.value || '').trim()
         const code = String(document.getElementById('family-restore-code')?.value || '').trim()
+        // 在家庭备份还原面板中显示输入校验或服务端错误。
         const fail = (message) => {
           const el = document.getElementById('family-restore-error')
           if (el) {

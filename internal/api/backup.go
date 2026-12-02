@@ -102,6 +102,7 @@ func (s *Server) writeExportToResponse(w http.ResponseWriter, r *http.Request, f
 	return true
 }
 
+// 校验全局备份权限后导出整站数据为 zip。
 func (s *Server) handleBackup(w http.ResponseWriter, r *http.Request) {
 	if !s.requireGlobalBackup(w, r) {
 		return
@@ -127,6 +128,7 @@ type parsedBackup struct {
 	checksums  map[string]string
 }
 
+// 校验上传文件是否满足类型和大小限制。
 func (p *parsedBackup) accept(name string, content []byte) error {
 	switch {
 	case name == "manifest.json":
@@ -367,6 +369,7 @@ func (s *Server) applyBackup(p *parsedBackup) (map[string]any, error) {
 	}, nil
 }
 
+// 校验整站备份包和全局权限后原子替换现有数据。
 func (s *Server) handleRestore(w http.ResponseWriter, r *http.Request) {
 	if !s.requireGlobalBackup(w, r) {
 		return
@@ -419,6 +422,7 @@ func (s *Server) backupSummary(parsed *parsedBackup, filename string) map[string
 
 // ---- 检查备份包（只解析，不改数据） ----
 
+// 只解析并校验整站备份包，返回摘要而不修改现有数据。
 func (s *Server) handleVerifyBackup(w http.ResponseWriter, r *http.Request) {
 	if !s.requireGlobalBackup(w, r) {
 		return
@@ -434,6 +438,7 @@ func (s *Server) handleVerifyBackup(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, response{Success: true, Data: s.backupSummary(parsed, filename)})
 }
 
+// 只解析并校验当前家庭备份，拒绝其他家庭的数据包。
 func (s *Server) handleVerifyFamilyBackup(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {
@@ -538,6 +543,7 @@ func (s *Server) readBackupUpload(w http.ResponseWriter, r *http.Request) (*pars
 	return parsed, header.Filename, true
 }
 
+// 统计备份中包含的礼金记录数量。
 func countGifts(gifts map[string]map[string]store.Record) int {
 	total := 0
 	for _, items := range gifts {
@@ -587,6 +593,7 @@ func (s *Server) zipToEncrypt(dir string, buildZip func(io.Writer) error, out io
 	return encryptBackup(tmp, out, password)
 }
 
+// 使用一次性口令把整站备份流式加密后下载，口令不落盘、不写日志。
 func (s *Server) handleEncryptedBackup(w http.ResponseWriter, r *http.Request) {
 	if !s.requireGlobalBackup(w, r) {
 		return
@@ -604,6 +611,7 @@ func (s *Server) handleEncryptedBackup(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// 使用一次性口令把当前家庭备份流式加密后下载。
 func (s *Server) handleEncryptedFamilyBackup(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
 	if !ok {
@@ -624,6 +632,7 @@ func (s *Server) handleEncryptedFamilyBackup(w http.ResponseWriter, r *http.Requ
 
 // ---- GET /api/backup/info 备份概况 ----
 
+// 返回整站账簿数、礼金数和最近备份概况。
 func (s *Server) handleBackupInfo(w http.ResponseWriter, r *http.Request) {
 	if !s.requireGlobalBackup(w, r) {
 		return
@@ -760,6 +769,7 @@ func sanitizeFilename(name string) string {
 	return replaced
 }
 
+// 对路径片段进行 URL 转义。
 func urlEscape(text string) string {
 	return strings.ReplaceAll(url.QueryEscape(text), "+", "%20")
 }

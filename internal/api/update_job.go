@@ -32,6 +32,7 @@ type updateJob struct {
 	FinishedAt string `json:"finishedAt,omitempty"`
 }
 
+// 复制更新任务快照，避免并发读取时出现数据竞争。
 func cloneUpdateJob(job *updateJob) *updateJob {
 	if job == nil {
 		return nil
@@ -40,6 +41,7 @@ func cloneUpdateJob(job *updateJob) *updateJob {
 	return &copy
 }
 
+// 创建更新任务并为其分配唯一标识。
 func (s *Server) beginUpdateJob(version, tag string) (*updateJob, bool) {
 	s.updateJobMu.Lock()
 	defer s.updateJobMu.Unlock()
@@ -66,12 +68,14 @@ func (s *Server) beginUpdateJob(version, tag string) (*updateJob, bool) {
 	return cloneUpdateJob(s.updateJob), true
 }
 
+// 读取当前更新任务的最新安全快照。
 func (s *Server) currentUpdateJob() *updateJob {
 	s.updateJobMu.Lock()
 	defer s.updateJobMu.Unlock()
 	return cloneUpdateJob(s.updateJob)
 }
 
+// 仅当任务 ID 仍匹配且仍在运行时，写入最新下载进度。
 func (s *Server) updateJobProgress(id string, progress update.Progress) {
 	s.updateJobMu.Lock()
 	defer s.updateJobMu.Unlock()
@@ -85,6 +89,7 @@ func (s *Server) updateJobProgress(id string, progress update.Progress) {
 	s.updateJob.Total = progress.Total
 }
 
+// 把更新检查得到的版本、标签和总大小写入当前任务。
 func (s *Server) updateJobAvailable(id string, available *update.Available) {
 	s.updateJobMu.Lock()
 	defer s.updateJobMu.Unlock()
@@ -99,6 +104,7 @@ func (s *Server) updateJobAvailable(id string, available *update.Available) {
 	}
 }
 
+// 写入更新任务最终状态并通知等待方。
 func (s *Server) finishUpdateJob(id string, result *update.Result, err error) {
 	s.updateJobMu.Lock()
 	defer s.updateJobMu.Unlock()
@@ -128,6 +134,7 @@ func (s *Server) finishUpdateJob(id string, result *update.Result, err error) {
 	}
 }
 
+// 执行下载、校验和安装更新包的后台流程。
 func (s *Server) runUpdateJob(id string, mgr *update.Manager, requestedTag string) {
 	available, err := mgr.Check()
 	if err != nil {

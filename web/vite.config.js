@@ -27,6 +27,7 @@ export default defineConfig({
       '/api': {
         target: process.env.GIFTBOOK_API || 'http://127.0.0.1:8099',
         changeOrigin: true,
+        // 改写开发代理的 Origin 和 Referer，满足后端同源写请求校验。
         configure(proxy, options) {
           const origin = String(options.target).replace(/\/$/, '')
           proxy.on('proxyReq', (proxyReq) => {

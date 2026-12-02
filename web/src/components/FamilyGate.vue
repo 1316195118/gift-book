@@ -88,6 +88,7 @@ const lastOpen = computed(() => {
   return openFamilies.value.find((item) => item.id === lastFamily.value.id) || null
 })
 
+// 在本机记录最近进入的家庭摘要，供下次快速选择。
 function rememberFamily(family) {
   if (!family || !family.id) return
   try {
@@ -101,20 +102,24 @@ function rememberFamily(family) {
   }
 }
 
+// 聚焦家庭访问码输入框，减少一步手动操作。
 function focusCode() {
   codeInput.value?.focus()
 }
 
+// 打开管理员登录门。
 function openAdminLogin() {
   st.authGateMode = 'login'
   st.authGate = true
 }
 
+// 打开管理员密码首次设置门。
 function openAdminSetup() {
   st.authGateMode = 'setup'
   st.authGate = true
 }
 
+// 提交家庭访问码；重码时展示候选家庭供用户选择。
 async function submit() {
   if (!code.value || busy.value) return
   busy.value = true
@@ -136,6 +141,7 @@ async function submit() {
   }
 }
 
+// 按管理员登录状态加载开放家庭或完整家庭列表。
 async function loadFamilyOptions() {
   const request = ++optionsRequest
   if (!st.authChecked) return
@@ -180,6 +186,7 @@ onMounted(async () => {
   }
 })
 
+// 直接进入免访问码家庭，并在需要时提示输入访问码。
 async function enterOpen(item) {
   if (busy.value) return
   busy.value = true
@@ -204,6 +211,7 @@ async function enterOpen(item) {
 }
 
 // 重码时用「家庭 + 刚输入的访问码」一起登录，服务端按指定家庭校验。
+// 使用用户选择的家庭 ID 和访问码解决同名家庭歧义。
 async function enterCandidate(item) {
   if (busy.value) return
   busy.value = true

@@ -20,6 +20,7 @@ type FamilyArchive struct {
 	GiftFiles  int    `json:"giftFiles"`
 }
 
+// 构造指定家庭归档文件的受控路径。
 func (s *Store) familyArchivePath(name string) (string, error) {
 	if !strings.HasPrefix(name, "family-") || strings.ContainsAny(name, "/\\") || strings.Contains(name, "..") {
 		return "", ErrNotFound

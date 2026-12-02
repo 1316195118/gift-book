@@ -65,6 +65,7 @@ export const CATEGORY_LABEL = { red: '红事', white: '白事', custom: '自定�
 const ROUTE_DEPTH = { home: 0, template: 1, setup: 2, main: 3 }
 let themeTimer = null
 
+// 切换当前页面路由，并为入场动画标记前进或返回方向。
 export function setRoute(route) {
   const from = state.route
   const deeper = (ROUTE_DEPTH[route] ?? 0) >= (ROUTE_DEPTH[from] ?? 0)
@@ -73,6 +74,7 @@ export function setRoute(route) {
   state.route = route
 }
 
+// 规范化并切换家庭首页分类。
 export function setHomeCategoryState(cat) {
   state.homeCategory = cat === 'white' || cat === 'custom' ? cat : 'red'
 }
@@ -80,6 +82,7 @@ export function setHomeCategoryState(cat) {
 // 手机浏览器的状态栏/地址栏跟随当前主题的主色：白事不该顶一条大红边。
 const THEME_CHROME = { 'theme-festive': '#ab2b21', 'theme-solemn': '#33475a', 'theme-custom': '#7d4036' }
 
+// 把移动浏览器地址栏主题色同步为当前主题主色。
 function syncThemeColor(theme) {
   const meta = document.querySelector('meta[name="theme-color"]')
   if (!meta) return
@@ -87,6 +90,7 @@ function syncThemeColor(theme) {
   meta.setAttribute('content', accent || THEME_CHROME[theme] || '#ab2b21')
 }
 
+// 应用页面主题、场合标记和切换过渡，并同步浏览器主题色。
 export function setBodyTheme(themeName) {
   const theme = ['theme-solemn', 'theme-custom'].includes(themeName) ? themeName : 'theme-festive'
   const changed = !document.body.classList.contains(theme)
@@ -103,26 +107,32 @@ export function setBodyTheme(themeName) {
   }
 }
 
+// 应用大字模式并持久化用户偏好。
 export function applyLargeText(on) {
   state.largeText = on
   saveLargeText(on)
 }
 
+// 在当前标签页内存中记住账簿密钥和临时密码。
 export function rememberLedgerKey(eventId, password) {
   if (!eventId || !password) return
   state.ledgerKeys.set(String(eventId), ledgerKeyFor(password))
   state.ledgerPasswords.set(String(eventId), password)
 }
 
+// 返回指定账簿已解锁的请求密钥。
 export function ledgerKeyForEvent(eventId) {
   return state.ledgerKeys.get(String(eventId)) || ''
 }
 
+// 判断当前会话是否已持有指定账簿的内存解密密钥。
 export const hasLedgerKey = (eventId) => Boolean(state.ledgerKeys.get(String(eventId)))
 
+// 返回当前标签页内保存的账簿临时密码。
 export const ledgerPasswordForEvent = (eventId) => state.ledgerPasswords.get(String(eventId)) || ''
 
 // 会话恢复：每个标签页独立密钥，10 分钟内刷新可回到原账簿。
+// 获取或生成当前标签页专属的会话加密密钥。
 const sessionKey = () => {
   try {
     let secret = sessionStorage.getItem('giftbook_session_secret')
@@ -138,6 +148,7 @@ const sessionKey = () => {
   }
 }
 
+// 把账簿、家庭和加密后的临时密码写入会话存储。
 export function storeSession(event, password) {
   try {
     const encryptedPassword = LedgerCrypto.encrypt(password, sessionKey())
@@ -150,6 +161,7 @@ export function storeSession(event, password) {
   }
 }
 
+// 刷新会话最后活动时间，避免有效会话过早过期。
 export function touchSession() {
   try {
     const raw = sessionStorage.getItem('activeEventSession')
@@ -162,6 +174,7 @@ export function touchSession() {
   }
 }
 
+// 用最新账簿设置更新会话内当前账簿和目标账簿摘要。
 export function updateSessionEvent(event) {
   try {
     const raw = sessionStorage.getItem('activeEventSession')
@@ -175,6 +188,7 @@ export function updateSessionEvent(event) {
   }
 }
 
+// 清除本机保存的最近家庭和账簿会话。
 export function clearSession() {
   try {
     sessionStorage.removeItem('activeEventSession')
@@ -183,6 +197,7 @@ export function clearSession() {
   }
 }
 
+// 读取本机保存的最近家庭与账簿会话，非法数据返回 null。
 export function readSession() {
   try {
     const raw = sessionStorage.getItem('activeEventSession')
@@ -192,6 +207,7 @@ export function readSession() {
   }
 }
 
+// 使用当前标签页会话密钥解密恢复的账簿密码。
 export function decryptSessionPassword(encryptedPassword) {
   return LedgerCrypto.decrypt(encryptedPassword, sessionKey())
 }
