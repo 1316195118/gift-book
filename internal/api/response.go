@@ -115,6 +115,11 @@ func (s *Server) sameOrigin(r *http.Request) bool {
 	if expected == actual {
 		return true
 	}
+	// 配置公网域名后，管理员仍可能从局域网 IP 直接操作；请求本身的协议与主机
+	// 也是可信同源候选，避免保存域名后旧浏览器把站内写请求误判为跨站。
+	if direct, directOK := parseOrigin(s.detectedSiteOrigin(r)); directOK && direct == actual {
+		return true
+	}
 	// HTTPS 反向代理通常会改写内部 Host 或协议，导致服务端看到的 origin
 	// 与浏览器不同。该请求头由浏览器控制且页面脚本无法伪造，可证明前端与
 	// API 在浏览器侧仍是同一 origin；cross-site 已在上面明确拒绝。

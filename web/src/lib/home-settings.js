@@ -6,6 +6,7 @@ import { showTrashModal } from './trash.js'
 import { showFamilyAdmin } from './family-admin.js'
 import { showFamilyBackup } from './family-backup.js'
 import { showFamilySettings, showFamilyArchives, showFamilyOverview, showAuditLog, showAboutPanel, showBackupHealth, showCategorySettings } from './home-panels.js'
+import { openPublicURLSettings } from './public-url-settings.js'
 import { escapeHtml } from './crypto.js'
 
 const ICONS = {
@@ -20,6 +21,7 @@ const ICONS = {
   overview: '<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="13" width="8" height="8"/>',
   audit: '<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
   category: '<path d="M4 5h16v5H4z"/><path d="M7 10v9M17 10v9"/><path d="M10 19h4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/>',
 }
 
@@ -97,7 +99,12 @@ export function showHomeSettings() {
     })
   }
 
-  groups.push({ title: '关于', items: [item('about', '本机与关于', '版本、网络、大字、音效、更新说明与许可', 'about')] })
+  const aboutItems = []
+  if (isAdmin) {
+    aboutItems.push(item('publicurl', '公开访问地址', '给宾客码和来访码设置公网 HTTPS 域名', 'globe'))
+  }
+  aboutItems.push(item('about', '本机与关于', '版本、网络、大字、音效、更新说明与许可', 'about'))
+  groups.push({ title: '关于', items: aboutItems })
 
   const codeText = family.hasCode ? '已设访问码' : '免访问码'
   const latestBackup = [family.lastBackupAt, family.lastAutoBackupAt].filter(Boolean).sort().pop() || ''
@@ -156,6 +163,7 @@ export function showHomeSettings() {
         if (act === 'overview') showFamilyOverview()
         if (act === 'audit') showAuditLog()
         if (act === 'categories') showCategorySettings()
+        if (act === 'publicurl') openPublicURLSettings()
         if (act === 'about') showAboutPanel()
       }, 140)
     })

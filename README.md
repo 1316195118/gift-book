@@ -24,6 +24,7 @@
 - **安全防护**：管理员密码 + 家庭访问码 + 账簿管理密码 + IP 防爆破
 - **仪式感反馈**：录入落「囍 / 寿 / 奠」印、红事建簿撒喜字金点；遵循系统减动效偏好，也可手动选完整动效，白事不出现任何喜庆元素
 - **备份迁移**：一键导出整站 zip 换机即恢复；另有定时自动备份和备份健康中心，`data/` 只放账簿、`config/` 放认证与备份包
+- **公网扫码**：宾客码和来访码可共用一个自定义 HTTPS 域名，复制链接与二维码始终使用同一地址；支持 NAS 自带外网中转接入
 
 ## 界面预览
 
@@ -168,11 +169,28 @@ node scripts/build.mjs        # npm run build → webapp/dist → 写 build.json
 | `GIFTBOOK_TRUST_PROXY=1` | 关闭 | 仅在可信反向代理后开启，允许读取 `X-Forwarded-For` / `X-Forwarded-Host` / `X-Forwarded-Proto` |
 | `GIFTBOOK_TRUST_PROXY_HOPS` | 1 | 可信代理层数。`X-Forwarded-For` 从右往左取第 N 个地址；单层反代保持默认，CDN → Nginx → 应用这类两层链路设为 2 |
 | `GIFTBOOK_FORCE_HTTPS=1` | 关闭 | 仅在前方已有可信 HTTPS 终止层时开启；HTTP 请求会 308 跳转，HTTPS 响应带 HSTS |
-| `GIFTBOOK_PUBLIC_URL` | 自动 | 如 `https://giftbook.example.com`，用于 `robots.txt`、`sitemap.xml` 和绝对社交分享地址 |
+| `GIFTBOOK_PUBLIC_URL` | 自动 | 如 `https://giftbook.example.com`，用于宾客/来访链接、`robots.txt`、`sitemap.xml` 和绝对社交分享地址；网页保存的公开地址优先 |
 | `GIFTBOOK_SETUP_TOKEN` | 空 | 首次设置管理员密码时额外要求的部署口令 |
 | `GIFTBOOK_UPDATE_PROXY` | 空 | 容器内检查/下载更新所用的 HTTP 代理 |
 
 局域网直接通过 `http://10.x.x.x:8099` 访问时不要开启 `GIFTBOOK_FORCE_HTTPS`，否则浏览器会被重定向到一个没有 HTTPS 监听的地址。同一实例既需要局域网 HTTP 直连、又偶尔通过 HTTPS 反向代理访问时，也应保持 `GIFTBOOK_FORCE_HTTPS` 为空；反向代理应传递原始 `Host` 与 `X-Forwarded-Proto`，写请求会同时兼容直连和代理后的同源访问。只有所有访问都固定经过 HTTPS 代理时，才开启强制 HTTPS。
+
+### 公网宾客码、来访码与绿联 HTTPS 中转
+
+站点管理员可在「设置 → 公开访问地址」或宾客/来访登记面板中填写自己的 `https://` 根域名。保存后会写入 `config/site-config.json`，无需重启，复制链接与新生成的二维码立即生效。家庭成员只能查看当前地址与来源，不能修改；多家庭部署仍必须先设置管理员密码。
+
+地址优先级为：网页保存的域名 → `GIFTBOOK_PUBLIC_URL` → 当前页面自动检测。只接受 `http://` / `https://` 根地址，不接受账号密码、查询参数、`#` 片段或 `/giftbook/` 这类子路径。清除网页保存值后会回退到环境变量或自动检测。
+
+绿联 UGOS、群晖或其他 NAS 自带的公网反向代理可以作为通用 HTTPS 入口使用，不需要专用接口。注意：绿联客户端通过 UGREENlink / `ugdocker.link` 生成的桌面快捷入口通常先跳转绿联账户登录，外部宾客无法匿名打开，不能直接作为扫码地址。请先在手机无痕窗口和移动流量下验证“无需 NAS 或绿联账户即可访问”，再继续配置：
+
+1. 在 NAS 的外网访问中心启用 HTTPS 域名或中转地址，并确认它能从手机流量打开。
+2. 将该域名的根路径 `/` 反向代理到礼簿容器映射的 `8099` 端口；目标可填 NAS 局域网 IP 的 `http://<NAS-IP>:8099/`，或反代容器内的对应地址。
+3. 把 NAS 给出的 HTTPS 根地址（例如 `https://giftbook.example.com`）填到「公开访问地址」。
+4. 只有当反向代理确实传入可信的 `X-Forwarded-For`、`X-Forwarded-Host`、`X-Forwarded-Proto` 时，才设置 `GIFTBOOK_TRUST_PROXY=1`；不要为了隐藏配置问题而盲目开启。
+5. 如果仍保留局域网 `http://<NAS-IP>:8099` 直连，不要设置 `GIFTBOOK_FORCE_HTTPS=1`。只有所有访问都固定经过 HTTPS 反代时才启用强制跳转。
+6. 保存后分别用酒店/会场 Wi-Fi 和手机流量打开复制链接，并实际扫描新生成的二维码；旧二维码不会自动改写，需要重新生成或重新分享。
+
+服务端不会硬编码某家 NAS 的中转域名或接口。网页保存失败、配置损坏或中转暂时不可用时，会安全回退到环境变量或当前主机；自动检测地址可能只在内网可用，面板会明确提示。
 
 **旧版 `rundata/` 自动迁移**：使用默认目录启动时，若可执行文件旁存在旧的 `rundata/`，且 `data/events.json` 尚不存在，启动时会把 `events.json`、`gifts_*.json`、`.trash/` 复制到 `data/`，把认证状态、自动备份设置、`backups/` 等其余文件复制到 `config/`。迁移只复制、不删除、不覆盖已有文件，`rundata/` 原样保留，确认无误后可自行归档；之后每次启动检测到 `data/events.json` 已存在就自动跳过。显式指定 `-data` / `-config` 或对应环境变量时视为自定义部署，不自动迁移，需自行把旧文件放进对应目录。
 

@@ -19,6 +19,7 @@ import { openVisitPanel } from './visit-panel.js'
 import { notify } from './notify.js'
 import { showAboutPanel } from './home-panels.js'
 import { netState } from './network.js'
+import { openPublicURLSettings } from './public-url-settings.js'
 
 const MAX_COVER_IMAGE_SIZE = 2 * 1024 * 1024
 let selectedPerPage = 12
@@ -228,6 +229,7 @@ export function openSettings({ section = 'general' } = {}) {
         <h4 class="settings-title">数据${hintIcon('导出的是当前账簿的密文数据，可在首页「备份」里还原；要备份全部账簿请用首页的备份。')}</h4>
         <button type="button" id="edit-guest-btn" class="themed-button-secondary field-action">宾客扫码登记…</button>
         <button type="button" id="edit-visit-btn" class="themed-button-secondary field-action">来访签到登记…</button>
+        ${st.family?.admin ? '<button type="button" id="edit-public-url-btn" class="themed-button-secondary field-action">宾客 / 来访公开访问地址…</button>' : ''}
         ${st.family?.admin ? '<button type="button" id="edit-move-family-btn" class="themed-button-secondary field-action">转移到其他家庭</button>' : ''}
         <button type="button" id="edit-backup-btn" class="themed-button-secondary field-action">导出这本账簿</button>
         <button type="button" id="edit-delete-btn" class="field-danger">删除这本账簿</button>
@@ -341,6 +343,10 @@ export function openSettings({ section = 'general' } = {}) {
     document.getElementById('edit-visit-btn')?.addEventListener('click', () => {
       closeModal()
       setTimeout(() => openVisitPanel(ev), 150)
+    })
+    document.getElementById('edit-public-url-btn')?.addEventListener('click', () => {
+      closeModal()
+      setTimeout(() => openPublicURLSettings(), 150)
     })
     document.getElementById('edit-move-family-btn')?.addEventListener('click', () => {
       closeModal()

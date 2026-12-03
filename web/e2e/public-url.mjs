@@ -1,0 +1,136 @@
+// 公开访问地址端到端回归：管理员保存域名后，宾客码和来访码共用同一公网根地址。
+import { existsSync } from 'node:fs'
+import { chromium } from 'playwright-core'
+import { setFamilyCategory } from './prefs-helper.mjs'
+
+const BASE = process.env.BASE_URL || 'http://127.0.0.1:18199'
+const PUBLIC_ORIGIN = 'https://giftbook.example.com'
+const browserPath = [
+  process.env.E2E_BROWSER,
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  chromium.executablePath(),
+].find((candidate) => candidate && existsSync(candidate))
+if (!browserPath) throw new Error('找不到浏览器：请设置 E2E_BROWSER')
+
+const browser = await chromium.launch({ executablePath: browserPath, headless: true })
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+await context.addInitScript(() => {
+  localStorage.setItem('giftbook-backup-prompted', '1')
+})
+const page = await context.newPage()
+const failures = []
+const browserErrors = []
+let eventId = ''
+page.on('pageerror', (error) => browserErrors.push((error.stack || error.message).split('\n')[0]))
+
+// 记录一条测试断言结果，并输出可定位失败的用例名称。
+function check(label, ok, detail = '') {
+  console.log(`${ok ? '✓' : '✗'} ${label}${detail ? ` — ${detail}` : ''}`)
+  if (!ok) failures.push(`${label}: ${detail}`)
+}
+
+// 在浏览器同源环境中调用测试接口，保留 Cookie 与 Origin 语义。
+async function api(path, method = 'GET', body = null) {
+  return page.evaluate(async ({ path, method, body }) => {
+    const response = await fetch(path, {
+      method,
+      credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    return { status: response.status, data: await response.json().catch(() => ({})) }
+  }, { path, method, body })
+}
+
+// 关闭首次使用时的备份提示，避免遮挡账簿操作。
+async function dismissLightModals() {
+  for (let index = 0; index < 4; index += 1) {
+    const skip = page.getByText('暂不开启', { exact: true }).first()
+    if (await skip.count()) {
+      await skip.click({ force: true }).catch(() => {})
+      await page.waitForTimeout(180)
+      continue
+    }
+    if (!(await page.locator('#modal').isVisible().catch(() => false))) return
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(150)
+  }
+}
+
+// 从账簿首页进入设置中的指定公开登记面板。
+async function openRegistrationPanel(buttonSelector, panelSelector) {
+  await page.locator('#settings-btn').click()
+  await page.locator('#modal').waitFor({ state: 'visible' })
+  await page.locator(buttonSelector).click()
+  await page.locator(panelSelector).waitFor({ state: 'visible', timeout: 5000 })
+}
+
+try {
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' })
+  await dismissLightModals()
+  await setFamilyCategory(page, 'red')
+
+  const created = await api('/api/events', 'POST', {
+    name: `公开地址回归-${Date.now().toString(36)}`,
+    passwordHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+    template: '婚宴',
+    category: 'red',
+    startDateTime: '2026-12-03T08:00',
+    endDateTime: '2026-12-05T23:59',
+  })
+  eventId = created.data?.data?.id || created.data?.id || ''
+  if (!eventId) throw new Error(`创建回归账簿失败：${JSON.stringify(created.data)}`)
+
+  await page.reload({ waitUntil: 'networkidle' })
+  console.log('… 打开刚创建的账簿')
+  const row = page.locator('.recent-item').filter({ hasText: '公开地址回归-' }).first()
+  await row.locator('.recent-open').click()
+  await page.locator('#main-screen').waitFor({ state: 'visible', timeout: 10000 })
+  await dismissLightModals()
+
+  console.log('… 开启来访登记')
+  const visitState = await api(`/api/events/${eventId}/visit`, 'POST', { enabled: true })
+  if (!visitState.data?.success) throw new Error(`开启来访登记失败：${JSON.stringify(visitState.data)}`)
+
+  console.log('… 打开宾客登记设置')
+  await openRegistrationPanel('#edit-guest-btn', '#gb-guest-panel')
+  console.log('… 打开公开地址设置')
+  await page.locator('[data-guest-public-url]').click()
+  await page.locator('#gb-public-url-input').fill('giftbook.example.com')
+  console.log('… 保存公开地址')
+  await page.locator('#modal-actions .modal-btn-primary').click()
+  await page.locator('#gb-guest-panel').waitFor({ state: 'visible', timeout: 5000 })
+  const guestLink = await page.locator('#gb-guest-link-input').inputValue()
+  check('宾客链接使用保存的公网 HTTPS 域名', guestLink.startsWith(`${PUBLIC_ORIGIN}/?gift=`), guestLink)
+  check('宾客面板显示地址来源', (await page.locator('#gb-guest-panel').innerText()).includes('网页保存的域名'))
+  check('宾客二维码入口仍可使用', await page.locator('[data-guest-share]').isVisible())
+
+  await page.keyboard.press('Escape')
+  await openRegistrationPanel('#edit-visit-btn', '#gb-visit-panel')
+  const visitLink = await page.locator('#gb-visit-link-input').inputValue()
+  check('来访链接与宾客链接共用同一域名', visitLink.startsWith(`${PUBLIC_ORIGIN}/?visit=`), visitLink)
+  check('来访面板显示地址来源', (await page.locator('#gb-visit-panel').innerText()).includes('网页保存的域名'))
+  check('来访二维码入口仍可使用', await page.locator('[data-visit-share]').isVisible())
+
+  const saved = await api('/api/site/public-url')
+  check(
+    '公开地址持久化且来源正确',
+    saved.data?.data?.effectiveUrl === PUBLIC_ORIGIN
+      && saved.data?.data?.source === 'saved'
+      && saved.data?.data?.admin === true,
+    JSON.stringify(saved.data?.data),
+  )
+  check('公开地址回归无浏览器错误', browserErrors.length === 0, browserErrors.slice(0, 3).join(' | '))
+} catch (error) {
+  check('公开地址端到端链路', false, (error.stack || error.message).split('\n').slice(0, 3).join(' | '))
+} finally {
+  await api('/api/site/public-url', 'PUT', { url: '' }).catch(() => {})
+  if (eventId) await api(`/api/events/${eventId}`, 'DELETE').catch(() => {})
+  await context.close()
+  await browser.close()
+}
+
+if (failures.length) {
+  console.error(failures.join('\n'))
+  process.exit(1)
+}

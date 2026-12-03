@@ -7,19 +7,18 @@ import { escapeHtml } from './crypto.js'
 import { notify } from './notify.js'
 import { categoryForEvent } from './content.js'
 import { guestQrPosterInfo, renderGuestQrPoster } from './guest-qr-poster.js'
+import { buildPublicLink, fallbackPublicURLAccess, publicLinkHint } from './public-link.js'
+import { openPublicURLSettings } from './public-url-settings.js'
 
 let info = null
 let visits = []
 let currentEvent = null
+let publicAccess = fallbackPublicURLAccess()
 
 // 返回当前账簿的来访登记公开链接。
 function visitLink() {
   if (!info?.url) return ''
-  const target = new URL(info.url, window.location.origin)
-  const base = new URL('.', window.location.href)
-  base.search = target.search
-  base.hash = ''
-  return base.href
+  return buildPublicLink(info.url, publicAccess)
 }
 
 // 把来访链接过期时间转换为提示文字。
@@ -42,12 +41,16 @@ function summary() {
 
 // 并行刷新来访登记开关状态与已登记名单。
 async function refresh(ev) {
-  const [status, list] = await Promise.all([
+  const [status, list, access] = await Promise.all([
     api.visitToggle(ev.id, true),
     api.visitList(ev.id),
+    api.sitePublicURL()
+      .then((result) => result.data || fallbackPublicURLAccess(Boolean(st.family?.admin)))
+      .catch(() => fallbackPublicURLAccess(Boolean(st.family?.admin))),
   ])
   info = status.data || {}
   visits = Array.isArray(list.data) ? list.data : []
+  publicAccess = access
 }
 
 // 生成来访登记面板的完整 HTML。
@@ -81,7 +84,9 @@ function bodyHtml() {
       </div>
       <div class="gb-guest-tools">
         <button type="button" class="gb-link-btn" data-visit-share>生成二维码</button>
+        <button type="button" class="gb-link-btn" data-visit-public-url>${publicAccess.admin ? '设置公开访问地址' : '查看公开访问地址'}</button>
       </div>
+      <p class="gb-public-link-hint">${escapeHtml(publicLinkHint(publicAccess))}</p>
       <p class="gb-guest-validity">${escapeHtml(expiryText())}</p>
       <h4 class="gb-snapshot-section-title">来访名单（${households} 户 / ${people} 人）</h4>
       ${rows}
@@ -171,6 +176,18 @@ function show(ev) {
       }
       if (event.target.closest('[data-visit-share]')) {
         await showQr(ev)
+        return
+      }
+      if (event.target.closest('[data-visit-public-url]')) {
+        openPublicURLSettings({
+          // 取消设置时回到原来的来访登记面板。
+          onBack: () => show(ev),
+          // 保存域名后立即重开面板，让来访链接与二维码改用新地址。
+          onSaved: (next) => {
+            publicAccess = next
+            show(ev)
+          },
+        })
         return
       }
       const del = event.target.closest('[data-visit-delete]')

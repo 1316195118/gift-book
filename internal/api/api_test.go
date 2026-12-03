@@ -55,11 +55,17 @@ func newEnv(t *testing.T, extra ...Options) *testEnv {
 		"build.json":  {Data: []byte(`{"build":"test"}`)},
 		"assets/x.js": {Data: []byte("console.log(1)")},
 	}
-	opts := Options{Store: st, Auth: authMgr, Assets: assets, Build: "test", Version: "2.4.58"}
+	opts := Options{
+		Store: st, Auth: authMgr, Assets: assets, Build: "test", Version: "2.4.58",
+		ConfigDir: dir,
+	}
 	if len(extra) > 0 {
 		opts.ForceHTTPS = extra[0].ForceHTTPS
 		opts.PublicURL = extra[0].PublicURL
 		opts.TrustProxy = extra[0].TrustProxy
+		if extra[0].ConfigDir != "" {
+			opts.ConfigDir = extra[0].ConfigDir
+		}
 	}
 	srvAPI := New(opts)
 	srv := httptest.NewServer(srvAPI.Handler())

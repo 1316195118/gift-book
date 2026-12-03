@@ -1,7 +1,7 @@
 {
   "name": "giftbook-web",
   "private": true,
-  "version": "2.4.80",
+  "version": "2.4.81",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -28,6 +28,7 @@
     "e2e:admin-family": "node e2e/admin-family.mjs",
     "e2e:article": "node e2e/article-pages.mjs",
     "e2e:insights": "node e2e/insights.mjs",
+    "e2e:public-url": "node e2e/public-url.mjs",
     "e2e:perf": "node e2e/perf-audit.mjs",
     "e2e:pull": "node e2e/pull-refresh-check.mjs"
   },

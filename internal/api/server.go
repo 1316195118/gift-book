@@ -27,14 +27,17 @@ type Server struct {
 	configDir    string
 	forceHTTPS   bool
 	publicURL    string
+	envPublicURL string
 	trustProxy   bool
 	stream       *streamHub
 	guestLimiter *guestRateLimiter
 
-	auditMu       sync.Mutex
-	backupMu      sync.Mutex
-	lastBackupMu  sync.Mutex
-	lastBackupAt  time.Time
+	auditMu      sync.Mutex
+	backupMu     sync.Mutex
+	publicURLMu  sync.RWMutex
+	lastBackupMu sync.Mutex
+	lastBackupAt time.Time
+
 	lastBackupErr string
 
 	stopAutoBackup chan struct{}
@@ -67,7 +70,7 @@ type Options struct {
 	// 仅在应用前面已有可信 HTTPS 终止层时开启，避免内网直连被锁在 HTTP 循环里。
 	ForceHTTPS bool
 	// PublicURL 是可选的外网根地址（如 https://giftbook.example.com）。
-	// 配置后 robots.txt、sitemap.xml 与社交图片始终使用该地址。
+	// 网页保存过地址时优先使用网页配置；否则用该环境变量，最后回退到当前请求主机。
 	PublicURL string
 	// TrustProxy 表示部署在受控反向代理之后，可采信转发协议与主机。
 	TrustProxy bool
@@ -84,7 +87,7 @@ func New(opts Options) *Server {
 		ocr:            opts.OCR,
 		configDir:      opts.ConfigDir,
 		forceHTTPS:     opts.ForceHTTPS,
-		publicURL:      normalizePublicURL(opts.PublicURL),
+		envPublicURL:   normalizePublicURL(opts.PublicURL),
 		trustProxy:     opts.TrustProxy,
 		stream:         newStreamHub(),
 		guestLimiter:   newGuestRateLimiter(),
@@ -103,6 +106,8 @@ func New(opts Options) *Server {
 			}
 		}
 	}
+	// 网页保存的公开地址优先级最高，读取失败时保留环境变量与自动检测回退。
+	s.loadSavedPublicURL()
 	// 升级兼容：没有 families.json 时创建默认家庭，并把旧账簿归入默认家庭。
 	s.initFamilies()
 	return s
@@ -115,6 +120,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/ping", s.handlePing)
 	mux.HandleFunc("GET /api/build", s.handleBuild)
 	mux.HandleFunc("GET /api/capabilities", s.handleCapabilities)
+	mux.HandleFunc("GET /api/site/public-url", s.open(s.handleSitePublicURL))
+	mux.HandleFunc("PUT /api/site/public-url", s.open(s.handleSitePublicURLSave))
 	mux.HandleFunc("GET /api/update/status", s.open(s.handleUpdateStatus))
 	mux.HandleFunc("GET /api/update/check", s.open(s.handleUpdateCheck))
 	mux.HandleFunc("POST /api/update/apply", s.open(s.handleUpdateApply))
@@ -456,27 +463,9 @@ func (s *Server) isHTTPS(r *http.Request) bool {
 	return s.auth != nil && s.auth.IsHTTPS(r)
 }
 
-// 解析当前请求可信的站点来源。
+// 解析当前请求可信的站点来源，供同源校验、SEO 与社交分享地址复用。
 func (s *Server) siteOrigin(r *http.Request) string {
-	if s.publicURL != "" {
-		return s.publicURL
-	}
-	host := strings.TrimSpace(r.Host)
-	scheme := "http"
-	if s.trustProxy {
-		if forwardedProto := firstForwardedValue(r.Header.Get("X-Forwarded-Proto")); forwardedProto == "http" || forwardedProto == "https" {
-			scheme = forwardedProto
-		}
-		if forwardedHost := firstForwardedValue(r.Header.Get("X-Forwarded-Host")); validRequestHost(forwardedHost) {
-			host = forwardedHost
-		}
-	} else if s.isHTTPS(r) {
-		scheme = "https"
-	}
-	if !validRequestHost(host) {
-		return ""
-	}
-	return scheme + "://" + host
+	return s.sitePublicURLAccess(r).EffectiveURL
 }
 
 // 读取代理请求头中的第一个有效转发值。
@@ -485,18 +474,23 @@ func firstForwardedValue(raw string) string {
 	return strings.ToLower(strings.TrimSpace(value))
 }
 
-// 规范化公开站点地址并拒绝不安全协议。
+// 规范化公开站点根地址，拒绝凭据、查询、片段、非根路径与不安全协议。
 func normalizePublicURL(raw string) string {
 	value := strings.TrimSpace(raw)
-	if value == "" {
+	if value == "" || len(value) > 2048 {
 		return ""
 	}
 	parsed, err := url.Parse(value)
-	if err != nil || parsed.User != nil || parsed.Host == "" ||
-		(parsed.Scheme != "http" && parsed.Scheme != "https") {
+	if err != nil || parsed.Opaque != "" || parsed.User != nil || parsed.Hostname() == "" ||
+		parsed.RawQuery != "" || parsed.ForceQuery || parsed.Fragment != "" ||
+		strings.Contains(value, "#") || (parsed.Path != "" && parsed.Path != "/") {
 		return ""
 	}
-	return parsed.Scheme + "://" + parsed.Host
+	scheme := strings.ToLower(parsed.Scheme)
+	if scheme != "http" && scheme != "https" {
+		return ""
+	}
+	return scheme + "://" + parsed.Host
 }
 
 // 校验请求 Host 是否属于允许访问的站点。

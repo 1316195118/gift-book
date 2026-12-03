@@ -8,19 +8,17 @@ import { encryptData, loadEvents } from '../bootstrap.js'
 import { notify } from './notify.js'
 import { categoryForEvent } from './content.js'
 import { guestQrPosterInfo, renderGuestQrPoster } from './guest-qr-poster.js'
+import { buildPublicLink, fallbackPublicURLAccess, publicLinkHint } from './public-link.js'
+import { openPublicURLSettings } from './public-url-settings.js'
 
 let info = null
 let pending = []
+let publicAccess = fallbackPublicURLAccess()
 
 // 返回当前账簿可分享的宾客登记链接。
 function guestLink() {
   if (!info?.url) return ''
-  // 保留当前部署路径，兼容反向代理挂在 /giftbook/ 这类子路径的情况。
-  const target = new URL(info.url, window.location.origin)
-  const base = new URL('.', window.location.href)
-  base.search = target.search
-  base.hash = ''
-  return base.href
+  return buildPublicLink(info.url, publicAccess)
 }
 
 // 把宾客链接过期时间转换为面向用户的说明。
@@ -40,9 +38,16 @@ function guestExpiryText(expiresAt = info?.expiresAt) {
 
 // 并行刷新宾客登记开关状态与待确认记录。
 async function refresh(ev) {
-  const [status, list] = await Promise.all([api.guestToggle(ev.id, true), api.guestPending(ev.id)])
+  const [status, list, access] = await Promise.all([
+    api.guestToggle(ev.id, true),
+    api.guestPending(ev.id),
+    api.sitePublicURL()
+      .then((result) => result.data || fallbackPublicURLAccess(Boolean(st.family?.admin)))
+      .catch(() => fallbackPublicURLAccess(Boolean(st.family?.admin))),
+  ])
   info = status.data || {}
   pending = Array.isArray(list.data) ? list.data : []
+  publicAccess = access
 }
 
 // 生成宾客登记开关、二维码和待确认列表的弹窗内容。
@@ -74,7 +79,9 @@ function bodyHtml() {
       </div>
       <div class="gb-guest-tools">
         <button type="button" class="gb-link-btn" data-guest-share>生成二维码</button>
+        <button type="button" class="gb-link-btn" data-guest-public-url>${publicAccess.admin ? '设置公开访问地址' : '查看公开访问地址'}</button>
       </div>
+      <p class="gb-public-link-hint">${escapeHtml(publicLinkHint(publicAccess))}</p>
       <p class="gb-guest-validity">${escapeHtml(guestExpiryText())}</p>
       <h4 class="gb-snapshot-section-title">待确认登记（${pending.length}）</h4>
       ${pending.length ? '<div class="gb-guest-bulk"><button type="button" class="gb-link-btn" data-guest-all>全选</button><button type="button" class="gb-link-btn" data-guest-confirm-all>确认所选</button></div>' : ''}
@@ -228,6 +235,18 @@ function show(ev) {
       }
       if (event.target.closest('[data-guest-share]')) {
         await showGuestQr(ev)
+        return
+      }
+      if (event.target.closest('[data-guest-public-url]')) {
+        openPublicURLSettings({
+          // 取消设置时回到原来的宾客登记面板。
+          onBack: () => show(ev),
+          // 保存域名后立即重开面板，让复制框和二维码改用新地址。
+          onSaved: (next) => {
+            publicAccess = next
+            show(ev)
+          },
+        })
         return
       }
       if (event.target.closest('[data-guest-all]')) {

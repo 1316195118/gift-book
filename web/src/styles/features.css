@@ -1299,7 +1299,8 @@
   gap: var(--sp-2);
 }
 
-.gb-guest-validity {
+.gb-guest-validity,
+.gb-public-link-hint {
   margin: var(--sp-2) 0;
   color: var(--muted);
   font-size: var(--fs-xs);

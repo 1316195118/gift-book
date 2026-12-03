@@ -177,6 +177,12 @@ export const api = {
   // 读取服务端已启用的可选能力，例如 OCR。
   capabilities: () => apiRequest('/api/capabilities'),
 
+  // 读取宾客码、来访码与 SEO 共用的当前公开访问地址及来源。
+  sitePublicURL: () => apiRequest('/api/site/public-url'),
+
+  // 保存或清除站点级公开根地址；空字符串表示回退环境变量或自动检测。
+  saveSitePublicURL: (url) => apiRequest('/api/site/public-url', 'PUT', { url }),
+
   // 读取管理员登录状态；网络失败时按免登录状态降级。
   authState: async () => {
     const activityId = beginActivity('正在检查访问状态')
