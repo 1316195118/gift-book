@@ -42,6 +42,15 @@ async function api(path, method = 'GET', body = null) {
   }, { path, method, body })
 }
 
+// 把今天的日期按天偏移后格式化为日期输入框使用的值，避免写死日期随时间过期。
+function dateInput(offsetDays = 0) {
+  const value = new Date()
+  value.setDate(value.getDate() + offsetDays)
+  // 按固定宽度补零，保证日期字符串格式一致。
+  const pad = (number) => String(number).padStart(2, '0')
+  return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`
+}
+
 // 关闭首次使用时的备份提示，避免遮挡账簿操作。
 async function dismissLightModals() {
   for (let index = 0; index < 4; index += 1) {
@@ -75,8 +84,8 @@ try {
     passwordHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
     template: '婚宴',
     category: 'red',
-    startDateTime: '2026-12-03T08:00',
-    endDateTime: '2026-12-05T23:59',
+    startDateTime: `${dateInput(0)}T08:00`,
+    endDateTime: `${dateInput(2)}T23:59`,
   })
   eventId = created.data?.data?.id || created.data?.id || ''
   if (!eventId) throw new Error(`创建回归账簿失败：${JSON.stringify(created.data)}`)

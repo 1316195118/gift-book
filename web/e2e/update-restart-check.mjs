@@ -99,13 +99,23 @@ try {
     await page.waitForTimeout(160)
     const visible = await page.locator('#gb-update-overlay').isVisible().catch(() => false)
     if (!visible) continue
-    const t = (await page.locator('#gb-update-overlay').innerText()).replace(/\s+/g, ' ')
-    overlayText = t
-    if (/75%/.test(t)) {
+    // 文字与环形读数必须在同一帧内取，否则中途切到完成态时圆弧已被移除，
+    // 会出现「读到 75% 但 offset 为空」的假失败。
+    const snap = await page.evaluate(() => {
+      const root = document.getElementById('gb-update-overlay')
+      const circle = document.getElementById('gb-update-overlay-ring-value')
+      return {
+        text: (root?.innerText || '').replace(/\s+/g, ' '),
+        label: document.getElementById('gb-update-overlay-ring-label')?.textContent || '',
+        offset: circle ? circle.getAttribute('stroke-dashoffset') : '',
+      }
+    })
+    overlayText = snap.text
+    if (/75%/.test(snap.text)) {
       sawSeventyFive = true
-      // 环形读数与圆弧偏移一起抓，确认环形确实随百分比绘制。
-      ringLabelText = await page.locator('#gb-update-overlay-ring-label').textContent().catch(() => '')
-      ringDashOffset = await page.locator('#gb-update-overlay-ring-value').getAttribute('stroke-dashoffset').catch(() => '')
+      // 环形读数与圆弧偏移来自同一帧，确认环形确实随百分比绘制。
+      ringLabelText = snap.label
+      ringDashOffset = snap.offset
     }
   }
 

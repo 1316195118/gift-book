@@ -177,18 +177,6 @@ jobs:
           BASE_URL: http://127.0.0.1:18199
         run: npm run e2e:categories
 
-      - name: Run family code E2E
-        working-directory: web
-        env:
-          BASE_URL: http://127.0.0.1:18199
-        run: npm run e2e:family-code
-
-      - name: Run admin family E2E
-        working-directory: web
-        env:
-          BASE_URL: http://127.0.0.1:18199
-        run: npm run e2e:admin-family
-
       - name: Run article pages E2E
         working-directory: web
         env:
@@ -207,3 +195,18 @@ jobs:
         env:
           BASE_URL: http://127.0.0.1:18199
         run: npm run e2e:update-restart
+
+      # 家庭类 E2E 会在同一实例上创建第二个家庭并常驻多家庭模式，
+      # 之后任何「匿名建账 / 直接进首页」的用例都会撞 401 family_required。
+      # 因此这两步必须固定排在最后，新增 E2E 请插到它们之前。
+      - name: Run family code E2E
+        working-directory: web
+        env:
+          BASE_URL: http://127.0.0.1:18199
+        run: npm run e2e:family-code
+
+      - name: Run admin family E2E
+        working-directory: web
+        env:
+          BASE_URL: http://127.0.0.1:18199
+        run: npm run e2e:admin-family
