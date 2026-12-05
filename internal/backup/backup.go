@@ -51,13 +51,13 @@ func sha256Hex(payload []byte) string {
 
 // Write 把全部账簿以 zip 格式流式写入 w，内存占用与数据量无关。
 // 服务端定时备份走这里，避免整库 zip 全部驻留内存。
-func Write(w io.Writer, st *store.Store, buildLabel string, authEnabled bool, authState []byte) (Manifest, error) {
+func Write(w io.Writer, st *store.Store, buildLabel string, authEnabled bool, authState, siteState []byte) (Manifest, error) {
 	// 单锁快照：events/gifts/families/inbox 必须来自同一时刻。
 	bundle, err := st.ReadBackupBundle("")
 	if err != nil {
 		return Manifest{}, fmt.Errorf("读取备份快照失败: %w", err)
 	}
-	return writeArchive(w, bundle.Events, bundle.Gifts, bundle.Families, buildLabel, authEnabled, authState, "", "", "", bundle.GuestInbox)
+	return writeArchive(w, bundle.Events, bundle.Gifts, bundle.Families, buildLabel, authEnabled, authState, siteState, "", "", "", bundle.GuestInbox)
 }
 
 // WriteFamily 只打包指定家庭的账簿与礼金，不含管理员密码状态。
@@ -66,7 +66,7 @@ func WriteFamily(w io.Writer, st *store.Store, familyID, familyName, buildLabel 
 	if err != nil {
 		return Manifest{}, fmt.Errorf("读取家庭备份快照失败: %w", err)
 	}
-	return writeArchive(w, bundle.Events, bundle.Gifts, nil, buildLabel, false, nil, "family", familyID, familyName, bundle.GuestInbox)
+	return writeArchive(w, bundle.Events, bundle.Gifts, nil, buildLabel, false, nil, nil, "family", familyID, familyName, bundle.GuestInbox)
 }
 
 // eventFamilyMatches 判断账簿是否属于指定家庭。
@@ -79,7 +79,7 @@ func eventFamilyMatches(event store.Record, familyID string) bool {
 }
 
 // 将备份清单和数据文件写入归档，并用临时文件保证完整性。
-func writeArchive(w io.Writer, events map[string]store.Record, gifts map[string]map[string]store.Record, families map[string]store.Record, buildLabel string, authEnabled bool, authState []byte, scope, familyID, familyName string, inbox ...map[string][]store.GuestEntry) (Manifest, error) {
+func writeArchive(w io.Writer, events map[string]store.Record, gifts map[string]map[string]store.Record, families map[string]store.Record, buildLabel string, authEnabled bool, authState, siteState []byte, scope, familyID, familyName string, inbox ...map[string][]store.GuestEntry) (Manifest, error) {
 	total := 0
 	for _, items := range gifts {
 		total += len(items)
@@ -129,6 +129,9 @@ func writeArchive(w io.Writer, events map[string]store.Record, gifts map[string]
 	if len(authState) > 0 {
 		checksums["config/auth-state.json"] = sha256Hex(authState)
 	}
+	if scope == "" && len(siteState) > 0 {
+		checksums["config/site-config.json"] = sha256Hex(siteState)
+	}
 
 	manifest := Manifest{
 		Format:     Format,
@@ -171,6 +174,11 @@ func writeArchive(w io.Writer, events map[string]store.Record, gifts map[string]
 			return manifest, err
 		}
 	}
+	if scope == "" && len(siteState) > 0 {
+		if err := writeEntry("config/site-config.json", siteState); err != nil {
+			return manifest, err
+		}
+	}
 	if err := zw.Close(); err != nil {
 		return manifest, err
 	}
@@ -178,9 +186,9 @@ func writeArchive(w io.Writer, events map[string]store.Record, gifts map[string]
 }
 
 // Build 生成 zip 字节流，供测试与需要内存缓冲的场景使用。
-func Build(st *store.Store, buildLabel string, authEnabled bool, authState []byte) ([]byte, Manifest, error) {
+func Build(st *store.Store, buildLabel string, authEnabled bool, authState, siteState []byte) ([]byte, Manifest, error) {
 	var buf bytes.Buffer
-	manifest, err := Write(&buf, st, buildLabel, authEnabled, authState)
+	manifest, err := Write(&buf, st, buildLabel, authEnabled, authState, siteState)
 	if err != nil {
 		return nil, manifest, err
 	}

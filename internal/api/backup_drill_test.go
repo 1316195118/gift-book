@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"io"
+	"net/http"
 	"testing"
 
 	"giftbook/internal/backup"
@@ -35,7 +36,7 @@ func TestBackupRestoreDrill(t *testing.T) {
 	}
 
 	// 导出：与线上 GET /api/backup 共用同一实现。
-	data, manifest, err := backup.Build(src.store, "drill-build", false, nil)
+	data, manifest, err := backup.Build(src.store, "drill-build", false, nil, nil)
 	if err != nil {
 		t.Fatalf("导出备份失败: %v", err)
 	}
@@ -85,6 +86,33 @@ func TestBackupRestoreDrill(t *testing.T) {
 	}
 }
 
+// 整站还原必须带回网页保存的公开域名，避免恢复后二维码回退到错误地址。
+func TestBackupRestoreCarriesPublicURL(t *testing.T) {
+	src := newEnv(t)
+	res, payload := src.do(t, "PUT", "/api/site/public-url", map[string]any{
+		"url": "https://giftbook.example.com",
+	}, nil)
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("保存公开地址失败: %d %v", res.StatusCode, payload)
+	}
+
+	data, _, err := backup.Build(src.store, "drill-site", false, nil, src.api.exportSiteState())
+	if err != nil {
+		t.Fatalf("导出备份失败: %v", err)
+	}
+	targetEnv := newEnv(t)
+	parsed, err := targetEnv.api.parseBackupZip(data)
+	if err != nil {
+		t.Fatalf("备份校验失败: %v", err)
+	}
+	if _, err := targetEnv.api.applyBackup(parsed); err != nil {
+		t.Fatalf("还原失败: %v", err)
+	}
+	if got := targetEnv.api.savedPublicURL(); got != "https://giftbook.example.com" {
+		t.Fatalf("还原后公开地址 = %q", got)
+	}
+}
+
 // 被篡改的备份必须在还原前被拦下，不能把坏数据写进账簿。
 // 做法与字节搜索无关：解开 zip、改掉账簿名、重新打包，保证任何平台上
 // 校验和都能发现内容被改（原来在压缩流里搜明文，store/deflate 差异会让测试时灵时不灵）。
@@ -96,7 +124,7 @@ func TestBackupRestoreRejectsTampered(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	original, _, err := backup.Build(src.store, "drill", false, nil)
+	original, _, err := backup.Build(src.store, "drill", false, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

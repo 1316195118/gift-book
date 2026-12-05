@@ -3768,7 +3768,32 @@
 .gb-update-card-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .gb-update-card-title b { color: var(--ink); font-size: var(--fs-base); }
 .gb-update-card-title small { color: var(--muted); font-size: var(--fs-xs); line-height: 1.5; }
-.gb-update-percent { flex: none; color: var(--accent); font-size: 18px; font-variant-numeric: tabular-nums; }
+/* 环形进度：绕中心的圆弧按 stroke-dashoffset 收拢，中心放百分比；
+   轨道与进度都只取令牌色，reduced-motion 下关闭补间、保留静态读数。 */
+.gb-update-ring {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.gb-update-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gb-update-ring circle { fill: none; stroke-width: 3; }
+.gb-update-ring-track { stroke: var(--surface-sunken); }
+.gb-update-ring-value {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 240ms var(--ease-out);
+}
+.gb-update-ring b {
+  position: absolute;
+  color: var(--accent);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+.gb-update-ring.is-settled b { font-size: var(--fs-lg); }
 .gb-update-track {
   height: 7px;
   border-radius: 99px;
@@ -3845,5 +3870,6 @@
 @media (prefers-reduced-motion: reduce) {
   :root:not(.motion-full) .gb-update-overlay,
   :root:not(.motion-full) .gb-update-card { animation: none; }
-  :root:not(.motion-full) .gb-update-track span { transition: none; }
+  :root:not(.motion-full) .gb-update-track span,
+  :root:not(.motion-full) .gb-update-ring-value { transition: none; }
 }

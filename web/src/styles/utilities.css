@@ -160,6 +160,17 @@
 .hover\:bg-gray-50:hover { background-color: var(--surface-sunken); }
 .hover\:underline:hover { text-decoration: underline; text-underline-offset: 3px; }
 
+/* ---- 发光分割线：中间亮、两端渐隐到透明，只给重点分区用 ----------------
+   高度 1px，亮度压在令牌的淡度范围，不做霓虹；reduced-motion 下本就无动画。
+   -------------------------------------------------------------------------- */
+.gb-glow-rule {
+  height: 1px;
+  border: 0;
+  margin: var(--sp-2) 0;
+  background: linear-gradient(90deg, transparent, var(--accent) 42%, var(--gold) 58%, transparent);
+  opacity: .55;
+}
+
 /* ---- 响应式 ---- */
 @media (min-width: 768px) {
   .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }

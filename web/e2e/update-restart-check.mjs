@@ -33,6 +33,8 @@ let applyProgressBase = 0
 let pingCalls = 0
 let sawSeventyFive = false
 let overlayText = ''
+let ringLabelText = ''
+let ringDashOffset = ''
 let modalClosedAfterApply = false
 
 try {
@@ -99,10 +101,16 @@ try {
     if (!visible) continue
     const t = (await page.locator('#gb-update-overlay').innerText()).replace(/\s+/g, ' ')
     overlayText = t
-    if (/75%/.test(t)) sawSeventyFive = true
+    if (/75%/.test(t)) {
+      sawSeventyFive = true
+      // 环形读数与圆弧偏移一起抓，确认环形确实随百分比绘制。
+      ringLabelText = await page.locator('#gb-update-overlay-ring-label').textContent().catch(() => '')
+      ringDashOffset = await page.locator('#gb-update-overlay-ring-value').getAttribute('stroke-dashoffset').catch(() => '')
+    }
   }
 
   check('进度先显示到 75%（running 阶段）', sawSeventyFive)
+  check('环形进度随百分比绘制', /75%/.test(ringLabelText) && Number(ringDashOffset) > 0, `label=${ringLabelText} offset=${ringDashOffset}`)
   check('读到 idle 后进入重启收尾（发起探活 ping）', pingCalls > 0, `ping=${pingCalls}`)
   check('浮层不再停在 75% 下载态', !/正在下载更新包/.test(overlayText))
   check('浮层显示更新已完成', /更新已完成|正在刷新|已安装/.test(overlayText), overlayText.slice(-60))

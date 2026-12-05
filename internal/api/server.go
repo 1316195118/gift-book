@@ -463,6 +463,14 @@ func (s *Server) isHTTPS(r *http.Request) bool {
 	return s.auth != nil && s.auth.IsHTTPS(r)
 }
 
+// 判断当前请求来源是否允许采信转发头；未挂载认证管理器时沿用旧开关。
+func (s *Server) trustProxyFor(r *http.Request) bool {
+	if s.auth != nil {
+		return s.auth.TrustedProxy(r)
+	}
+	return s.trustProxy
+}
+
 // 解析当前请求可信的站点来源，供同源校验、SEO 与社交分享地址复用。
 func (s *Server) siteOrigin(r *http.Request) string {
 	return s.sitePublicURLAccess(r).EffectiveURL

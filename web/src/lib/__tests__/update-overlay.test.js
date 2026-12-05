@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { stageToStep, UPDATE_STEPS } from '../update-overlay.js'
+import { progressRingMarkup, stageToStep, UPDATE_STEPS } from '../update-overlay.js'
 
 describe('更新进度四段步骤条', () => {
   it('步骤条固定为检查/下载/校验/安装四段', () => {
@@ -29,5 +29,32 @@ describe('更新进度四段步骤条', () => {
 
   it('无任务时为检查版本起点', () => {
     expect(stageToStep(null)).toBe(0)
+  })
+})
+
+describe('更新进度环形', () => {
+  it('百分比映射为圆弧偏移，中心显示同一读数', () => {
+    const html = progressRingMarkup(75, 'running')
+    expect(html).toContain('更新进度 75%')
+    expect(html).toContain('>75%<')
+    // 周长 2πr；75% 时应剩余约 1/4 周长的偏移。
+    const offsetMatch = html.match(/stroke-dashoffset="([\d.]+)"/)
+    expect(offsetMatch).not.toBeNull()
+    const circumference = 2 * Math.PI * 16
+    expect(Number(offsetMatch[1])).toBeCloseTo(circumference * 0.25, 1)
+  })
+
+  it('百分比被夹在 0–100 之间', () => {
+    expect(progressRingMarkup(-20)).toContain('更新进度 0%')
+    expect(progressRingMarkup(180)).toContain('更新进度 100%')
+  })
+
+  it('完成态不画进度弧，中心改为对勾', () => {
+    const done = progressRingMarkup(100, 'succeeded')
+    expect(done).not.toContain('gb-update-ring-value')
+    expect(done).toContain('>✓<')
+    expect(done).toContain('is-settled')
+    const failed = progressRingMarkup(50, 'failed')
+    expect(failed).toContain('>!<')
   })
 })

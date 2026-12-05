@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -128,6 +129,51 @@ func (s *Server) writeSavedPublicURL(value string) error {
 	return nil
 }
 
+// 导出公开地址配置供整站备份使用；配置损坏时不把坏文件带进备份。
+func (s *Server) exportSiteState() []byte {
+	path := s.siteConfigPath()
+	if path == "" {
+		return nil
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil || validateSiteState(raw) != nil {
+		return nil
+	}
+	return raw
+}
+
+// 校验备份里的公开地址配置，避免还原时写入被篡改的域名。
+func validateSiteState(raw []byte) error {
+	var cfg siteConfig
+	if err := json.Unmarshal(raw, &cfg); err != nil {
+		return errors.New("公开地址配置损坏")
+	}
+	value := strings.TrimSpace(cfg.PublicURL)
+	if value != "" && normalizePublicURL(value) == "" {
+		return errors.New("公开地址配置无效")
+	}
+	return nil
+}
+
+// 从整站备份还原公开地址配置；旧备份缺少该条目时不会调用。
+func (s *Server) importSiteState(raw []byte) error {
+	if err := validateSiteState(raw); err != nil {
+		return err
+	}
+	var cfg siteConfig
+	if err := json.Unmarshal(raw, &cfg); err != nil {
+		return err
+	}
+	normalized := normalizePublicURL(strings.TrimSpace(cfg.PublicURL))
+	if err := s.writeSavedPublicURL(normalized); err != nil {
+		return err
+	}
+	s.publicURLMu.Lock()
+	s.publicURL = normalized
+	s.publicURLMu.Unlock()
+	return nil
+}
+
 // 尽量刷新配置目录项；Windows 不允许目录同步时静默跳过。
 func syncSiteConfigDir(dir string) {
 	handle, err := os.Open(dir)
@@ -152,7 +198,7 @@ func (s *Server) detectedSiteOrigin(r *http.Request) string {
 	}
 	host := strings.TrimSpace(r.Host)
 	scheme := "http"
-	if s.trustProxy {
+	if s.trustProxyFor(r) {
 		if forwardedProto := firstForwardedValue(r.Header.Get("X-Forwarded-Proto")); forwardedProto == "http" || forwardedProto == "https" {
 			scheme = forwardedProto
 		}

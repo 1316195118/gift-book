@@ -114,7 +114,7 @@ func (s *Server) runAutoBackup() error {
 	if err != nil {
 		return err
 	}
-	_, err = backup.Write(f, s.store, s.buildLabel(), s.auth.Enabled(), s.auth.ExportState())
+	_, err = backup.Write(f, s.store, s.buildLabel(), s.auth.Enabled(), s.auth.ExportState(), s.exportSiteState())
 	if err == nil {
 		err = f.Sync()
 	}

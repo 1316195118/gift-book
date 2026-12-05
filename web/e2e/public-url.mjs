@@ -96,6 +96,15 @@ try {
   await openRegistrationPanel('#edit-guest-btn', '#gb-guest-panel')
   console.log('… 打开公开地址设置')
   await page.locator('[data-guest-public-url]').click()
+  await page.locator('#gb-public-url-input').waitFor({ state: 'visible' })
+  check('自动检测的内网地址显示外网风险提示', await page.locator('[data-public-url-private]').isVisible())
+
+  console.log('… 非法输入应被拦截')
+  await page.locator('#gb-public-url-input').fill('https://giftbook.example.com/subpath')
+  await page.locator('#modal-actions .modal-btn-primary').click()
+  await page.waitForFunction(() => (document.getElementById('gb-public-url-error')?.textContent || '').includes('根地址'), null, { timeout: 3000 }).catch(() => {})
+  check('带子路径的非法地址被拒绝且弹窗保留', (await page.locator('#gb-public-url-error').innerText().catch(() => '')).includes('根地址') && await page.locator('#gb-public-url-input').isVisible())
+
   await page.locator('#gb-public-url-input').fill('giftbook.example.com')
   console.log('… 保存公开地址')
   await page.locator('#modal-actions .modal-btn-primary').click()
@@ -104,6 +113,14 @@ try {
   check('宾客链接使用保存的公网 HTTPS 域名', guestLink.startsWith(`${PUBLIC_ORIGIN}/?gift=`), guestLink)
   check('宾客面板显示地址来源', (await page.locator('#gb-guest-panel').innerText()).includes('网页保存的域名'))
   check('宾客二维码入口仍可使用', await page.locator('[data-guest-share]').isVisible())
+
+  console.log('… 验证二维码海报与 SEO 地址采用公网域名')
+  await page.locator('[data-guest-share]').click()
+  await page.locator('#gb-guest-qr-poster').waitFor({ state: 'visible', timeout: 15000 })
+  check('宾客二维码海报可渲染', (await page.locator('#gb-guest-qr-poster').getAttribute('src')).startsWith('data:image'))
+  await page.keyboard.press('Escape')
+  const robotsText = await page.evaluate(async () => (await fetch('/robots.txt')).text())
+  check('SEO robots.txt 使用公网域名', robotsText.includes(PUBLIC_ORIGIN), robotsText.split('\n').find((line) => line.includes('Sitemap')) || '')
 
   await page.keyboard.press('Escape')
   await openRegistrationPanel('#edit-visit-btn', '#gb-visit-panel')

@@ -44,13 +44,39 @@ export function publicURLSourceLabel(source) {
   return '当前页面自动检测'
 }
 
-// 生成登记面板中的地址提示，自动检测或非 HTTPS 时明确提醒外网访问风险。
+// 判断公开地址是否为私网、本机或环回地址：这类地址宾客用手机流量通常无法访问。
+export function isPrivatePublicURL(raw) {
+  let parsed
+  try {
+    parsed = new URL(String(raw || ''))
+  } catch {
+    return false
+  }
+  const host = parsed.hostname.replace(/^\[|\]$/g, '').toLowerCase()
+  if (host === 'localhost' || host.endsWith('.localhost') || host === '::1') return true
+  const parts = host.split('.').map(Number)
+  if (parts.length === 4 && parts.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)) {
+    if (parts[0] === 10 || parts[0] === 127) return true
+    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true
+    if (parts[0] === 192 && parts[1] === 168) return true
+    if (parts[0] === 169 && parts[1] === 254) return true
+  }
+  const compact = host.replace(/:/g, '')
+  if (/^(fc|fd)/.test(compact)) return true
+  if (/^fe[89ab]/.test(compact)) return true
+  return false
+}
+
+// 生成登记面板中的地址提示，自动检测、私网或非 HTTPS 时明确提醒外网访问风险。
 export function publicLinkHint(access = {}) {
   const origin = String(access?.effectiveUrl || '').replace(/\/$/, '')
   const source = publicURLSourceLabel(access?.source)
   const lines = [`共享链接当前使用：${origin || '未能检测到公开地址'}（${source}）`]
   if (access?.source === 'detected') {
     lines.push('自动检测地址可能只在当前 Wi-Fi 或内网可用，宾客用手机流量前请先设置公网域名。')
+  }
+  if (isPrivatePublicURL(origin)) {
+    lines.push('当前是内网或本机地址，宾客用手机流量通常打不开，建议填写公网域名。')
   }
   if (origin.startsWith('http://')) {
     lines.push('当前不是 HTTPS；公网使用建议配置 HTTPS，避免浏览器拦截或链接暴露。')

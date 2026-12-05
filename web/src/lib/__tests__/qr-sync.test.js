@@ -16,9 +16,12 @@ describe('收款码保存状态', () => {
     const modal = await import('../modal.js')
     const alertSpy = vi.spyOn(modal, 'alert').mockImplementation(() => {})
     vi.spyOn(modal, 'closeModal').mockImplementation(() => {})
+    // 同步失败是预期场景，静默生产代码里的告警，保持测试输出干净。
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
     const { saveQr } = await import('../qr-dialog.js')
     await saveQr('data:image/png;base64,AAAA')
+    expect(warnSpy).toHaveBeenCalled()
 
     expect(alertSpy).toHaveBeenCalledWith('未保存', expect.stringContaining('未能同步到服务器'))
     expect(state.currentEvent.qrcode).toBeNull()

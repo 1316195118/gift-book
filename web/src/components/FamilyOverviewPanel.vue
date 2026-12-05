@@ -10,6 +10,7 @@
       </div>
       <div v-if="recent.length" class="gb-overview-recent">
         <h4>最近账簿</h4>
+        <hr class="gb-glow-rule" aria-hidden="true" />
         <div v-for="item in recent" :key="item.id" class="gb-overview-row">
           <div class="gb-overview-main">
             <b>{{ item.name || '未命名账簿' }}</b>

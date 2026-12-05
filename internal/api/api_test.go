@@ -46,27 +46,36 @@ func newEnv(t *testing.T, extra ...Options) *testEnv {
 	if err != nil {
 		t.Fatal(err)
 	}
-	authMgr, err := auth.New(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
 	assets := fstest.MapFS{
 		"index.html":  {Data: []byte("<!doctype html><title>app</title>")},
 		"build.json":  {Data: []byte(`{"build":"test"}`)},
 		"assets/x.js": {Data: []byte("console.log(1)")},
 	}
 	opts := Options{
-		Store: st, Auth: authMgr, Assets: assets, Build: "test", Version: "2.4.58",
+		Store: st, Assets: assets, Build: "test", Version: "2.4.58",
 		ConfigDir: dir,
 	}
+	var trustProxy bool
 	if len(extra) > 0 {
 		opts.ForceHTTPS = extra[0].ForceHTTPS
 		opts.PublicURL = extra[0].PublicURL
 		opts.TrustProxy = extra[0].TrustProxy
+		trustProxy = extra[0].TrustProxy
 		if extra[0].ConfigDir != "" {
 			opts.ConfigDir = extra[0].ConfigDir
 		}
 	}
+	// 认证管理器与 Server 必须共用同一套代理信任配置，和生产环境保持一致。
+	var authMgr *auth.Manager
+	if trustProxy {
+		authMgr, err = auth.NewWithOptions(dir, auth.Options{TrustProxy: true})
+	} else {
+		authMgr, err = auth.New(dir)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	opts.Auth = authMgr
 	srvAPI := New(opts)
 	srv := httptest.NewServer(srvAPI.Handler())
 	t.Cleanup(srvAPI.StopAutoBackup)

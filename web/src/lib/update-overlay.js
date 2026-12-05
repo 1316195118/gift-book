@@ -5,6 +5,9 @@ import { escapeHtml } from './ledger-actions.js'
 import { updateSizeLabel, updateVersionLabel } from './update-format.js'
 
 const ID = 'gb-update-overlay'
+// 环形进度半径与周长：stroke-dashoffset 按周长反推已走过的比例。
+const RING_RADIUS = 16
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
 const STEPS = [
   { key: 'checking', label: '检查版本' },
   { key: 'downloading', label: '下载安装包' },
@@ -38,6 +41,22 @@ function stepMarkup(current, done) {
       <span class="gb-update-step-label">${step.label}</span>
     </li>`
   }).join('')
+}
+
+// 环形进度：外圈为轨道、内圈按 percent 收拢，中心放百分比数字。
+// done/failed 时不画弧线，只留中心图标，避免完成态还显示进度环。
+export function progressRingMarkup(percent, state = 'running') {
+  const value = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)))
+  const offset = RING_CIRCUMFERENCE * (1 - value / 100)
+  const settled = state === 'succeeded' || state === 'failed'
+  const center = settled ? state === 'succeeded' ? '✓' : '!' : `${value}%`
+  return `<span class="gb-update-ring${settled ? ' is-settled' : ''}" id="gb-update-overlay-ring" role="img" aria-label="更新进度 ${value}%">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <circle class="gb-update-ring-track" cx="20" cy="20" r="${RING_RADIUS}"></circle>
+      ${settled ? '' : `<circle class="gb-update-ring-value" cx="20" cy="20" r="${RING_RADIUS}" id="gb-update-overlay-ring-value" stroke-dasharray="${RING_CIRCUMFERENCE.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>`}
+    </svg>
+    <b id="gb-update-overlay-ring-label">${center}</b>
+  </span>`
 }
 
 // 生成更新进度浮层结构。
@@ -74,7 +93,7 @@ function overlayMarkup(job) {
         <b id="gb-update-overlay-title">${title}</b>
         <small id="gb-update-overlay-sub">${sub}</small>
       </div>
-      <b class="gb-update-percent" id="gb-update-overlay-percent">${done ? '' : failed ? '' : `${percent}%`}</b>
+      ${progressRingMarkup(percent, job?.state || 'running')}
     </div>
     <div class="gb-update-track" id="gb-update-overlay-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}">
       <span id="gb-update-overlay-bar" style="width:${percent}%"></span>
@@ -120,11 +139,15 @@ export function paintUpdateOverlay(job) {
   const root = document.getElementById(ID)
   if (!root || root.hidden || !job) return
   const percent = Math.max(0, Math.min(100, Math.round(Number(job.percent) || 0)))
-  const percentEl = document.getElementById('gb-update-overlay-percent')
+  const ring = document.getElementById('gb-update-overlay-ring')
+  const ringValue = document.getElementById('gb-update-overlay-ring-value')
+  const ringLabel = document.getElementById('gb-update-overlay-ring-label')
   const bar = document.getElementById('gb-update-overlay-bar')
   const track = document.getElementById('gb-update-overlay-track')
   const meta = document.getElementById('gb-update-overlay-meta')
-  if (percentEl) percentEl.textContent = `${percent}%`
+  if (ring) ring.setAttribute('aria-label', `更新进度 ${percent}%`)
+  if (ringValue) ringValue.setAttribute('stroke-dashoffset', (RING_CIRCUMFERENCE * (1 - percent / 100)).toFixed(2))
+  if (ringLabel) ringLabel.textContent = `${percent}%`
   if (bar) bar.style.width = `${percent}%`
   if (track) track.setAttribute('aria-valuenow', String(percent))
   if (meta) {

@@ -27,6 +27,9 @@ jobs:
         working-directory: web
         run: npm ci
 
+      - name: Version consistency
+        run: node scripts/check-version.mjs
+
       - name: Frontend maintenance gates
         working-directory: web
         run: |
@@ -34,6 +37,7 @@ jobs:
           npm run check:fonts
           npm run license:report
           npm run security:secrets
+          npm run links:check
 
       # 先构建前端产物（embed 需要 webapp/dist 存在），再跑后端检查。
       - name: Build frontend + binary
@@ -47,6 +51,16 @@ jobs:
 
       - name: Go vet
         run: go vet ./...
+
+      # gofmt 不在 vet 覆盖范围内，缺了门禁就会出现只差对齐空格的未格式化文件。
+      - name: Go formatting
+        run: |
+          unformatted=$(gofmt -l ./cmd ./internal)
+          if [ -n "$unformatted" ]; then
+            echo "以下文件未通过 gofmt（本地执行 gofmt -w 修复）："
+            echo "$unformatted"
+            exit 1
+          fi
 
       - name: Go vulnerability scan
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
@@ -68,6 +82,12 @@ jobs:
       - name: Frontend unit tests
         working-directory: web
         run: npx vitest run --coverage
+
+      # 单测关闭了文件隔离（isolate: false）以提速，用例之间可能因加载顺序互相影响。
+      # 打乱顺序再跑一遍，防止「默认顺序侥幸通过、换顺序就红」的顺序依赖回归。
+      - name: Frontend unit tests (shuffled order)
+        working-directory: web
+        run: npx vitest run --sequence.shuffle --sequence.seed=${{ github.run_number }}
 
       - name: Frontend dependency audit
         working-directory: web
@@ -168,3 +188,22 @@ jobs:
         env:
           BASE_URL: http://127.0.0.1:18199
         run: npm run e2e:admin-family
+
+      - name: Run article pages E2E
+        working-directory: web
+        env:
+          BASE_URL: http://127.0.0.1:18199
+          SHOT_DIR: /tmp/gb-e2e/article-pages
+        run: npm run e2e:article
+
+      - name: Run pull-refresh E2E
+        working-directory: web
+        env:
+          BASE_URL: http://127.0.0.1:18199
+        run: npm run e2e:pull
+
+      - name: Run update restart E2E
+        working-directory: web
+        env:
+          BASE_URL: http://127.0.0.1:18199
+        run: npm run e2e:update-restart

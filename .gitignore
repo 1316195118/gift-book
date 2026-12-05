@@ -12,6 +12,8 @@
 # ---- 前端（Vue 3 + Vite）----
 /web/node_modules/
 /web/dist/
+# 从仓库根误跑 vitest/npx 时会在根目录生成缓存目录，统一忽略。
+/node_modules/
 
 # 前端产物由构建生成，但目录本身要留着：
 # embed.go 的 //go:embed all:webapp/dist 在目录不存在时无法编译。

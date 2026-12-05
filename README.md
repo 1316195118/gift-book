@@ -167,6 +167,7 @@ node scripts/build.mjs        # npm run build → webapp/dist → 写 build.json
 | 可选环境变量 | 默认 | 说明 |
 | --- | --- | --- |
 | `GIFTBOOK_TRUST_PROXY=1` | 关闭 | 仅在可信反向代理后开启，允许读取 `X-Forwarded-For` / `X-Forwarded-Host` / `X-Forwarded-Proto` |
+| `GIFTBOOK_TRUSTED_PROXY_CIDRS` | 空（信任所有来源） | 可信代理来源 IP/CIDR，逗号分隔，例如 `127.0.0.1/32,172.16.0.0/12`；非空时只采信这些来源的转发头 |
 | `GIFTBOOK_TRUST_PROXY_HOPS` | 1 | 可信代理层数。`X-Forwarded-For` 从右往左取第 N 个地址；单层反代保持默认，CDN → Nginx → 应用这类两层链路设为 2 |
 | `GIFTBOOK_FORCE_HTTPS=1` | 关闭 | 仅在前方已有可信 HTTPS 终止层时开启；HTTP 请求会 308 跳转，HTTPS 响应带 HSTS |
 | `GIFTBOOK_PUBLIC_URL` | 自动 | 如 `https://giftbook.example.com`，用于宾客/来访链接、`robots.txt`、`sitemap.xml` 和绝对社交分享地址；网页保存的公开地址优先 |
@@ -186,7 +187,7 @@ node scripts/build.mjs        # npm run build → webapp/dist → 写 build.json
 1. 在 NAS 的外网访问中心启用 HTTPS 域名或中转地址，并确认它能从手机流量打开。
 2. 将该域名的根路径 `/` 反向代理到礼簿容器映射的 `8099` 端口；目标可填 NAS 局域网 IP 的 `http://<NAS-IP>:8099/`，或反代容器内的对应地址。
 3. 把 NAS 给出的 HTTPS 根地址（例如 `https://giftbook.example.com`）填到「公开访问地址」。
-4. 只有当反向代理确实传入可信的 `X-Forwarded-For`、`X-Forwarded-Host`、`X-Forwarded-Proto` 时，才设置 `GIFTBOOK_TRUST_PROXY=1`；不要为了隐藏配置问题而盲目开启。
+4. 只有当反向代理确实传入可信的 `X-Forwarded-For`、`X-Forwarded-Host`、`X-Forwarded-Proto` 时，才设置 `GIFTBOOK_TRUST_PROXY=1`；建议同时设置 `GIFTBOOK_TRUSTED_PROXY_CIDRS` 为反代所在网段，避免直连端口伪造转发头。不要为了隐藏配置问题而盲目开启。
 5. 如果仍保留局域网 `http://<NAS-IP>:8099` 直连，不要设置 `GIFTBOOK_FORCE_HTTPS=1`。只有所有访问都固定经过 HTTPS 反代时才启用强制跳转。
 6. 保存后分别用酒店/会场 Wi-Fi 和手机流量打开复制链接，并实际扫描新生成的二维码；旧二维码不会自动改写，需要重新生成或重新分享。
 

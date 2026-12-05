@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildPublicLink,
+  isPrivatePublicURL,
   normalizePublicURLInput,
   publicLinkHint,
   publicURLSourceLabel,
@@ -47,5 +48,39 @@ describe('公开访问地址与登记链接', () => {
     expect(publicURLSourceLabel('saved')).toBe('网页保存的域名')
     expect(hint).toContain('手机流量')
     expect(hint).toContain('不是 HTTPS')
+    expect(hint).toContain('内网或本机地址')
+  })
+
+  it('识别私网、本机、环回与链路本地地址，放行公网域名', () => {
+    for (const value of [
+      'http://127.0.0.1:8099',
+      'http://localhost:8099',
+      'http://192.168.1.5:8099',
+      'http://10.0.0.2:8099',
+      'http://172.16.0.1:8099',
+      'http://172.31.255.1:8099',
+      'http://169.254.1.2:8099',
+      'http://[::1]:8099',
+      'http://[fd00::1]:8099',
+    ]) {
+      expect(isPrivatePublicURL(value), value).toBe(true)
+    }
+    for (const value of [
+      'https://giftbook.example.com',
+      'https://8.8.8.8',
+      'https://172.32.0.1',
+      'https://192.0.2.1',
+    ]) {
+      expect(isPrivatePublicURL(value), value).toBe(false)
+    }
+  })
+
+  it('保存的私网地址即使不是自动检测也会提示外网风险', () => {
+    const hint = publicLinkHint({ source: 'saved', effectiveUrl: 'http://192.168.1.5:8099' })
+    expect(hint).toContain('内网或本机地址')
+    expect(hint).toContain('手机流量')
+    const publicHint = publicLinkHint({ source: 'saved', effectiveUrl: 'https://giftbook.example.com' })
+    expect(publicHint).not.toContain('内网或本机地址')
+    expect(publicHint).not.toContain('不是 HTTPS')
   })
 })

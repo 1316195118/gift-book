@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/json"
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -36,7 +37,7 @@ func newStore(t *testing.T) *store.Store {
 // 验证整站备份包含账簿、礼金和配置等全部持久化数据。
 func TestBuildIncludesAllData(t *testing.T) {
 	s := newStore(t)
-	data, manifest, err := Build(s, "test-build", true, []byte(`{"enabled":true}`))
+	data, manifest, err := Build(s, "test-build", true, []byte(`{"enabled":true}`), nil)
 	if err != nil {
 		t.Fatalf("build: %v", err)
 	}
@@ -58,10 +59,57 @@ func TestBuildIncludesAllData(t *testing.T) {
 	}
 }
 
+// 验证整站备份带上公开地址配置，家庭备份不带上站点级配置。
+func TestBuildIncludesSiteConfigOnlyForSiteScope(t *testing.T) {
+	s := newStore(t)
+	siteState := []byte("{\n  \"publicUrl\": \"https://giftbook.example.com\"\n}\n")
+	data, _, err := Build(s, "site", false, nil, siteState)
+	if err != nil {
+		t.Fatalf("build site: %v", err)
+	}
+	reader, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, f := range reader.File {
+		if f.Name == "config/site-config.json" {
+			found = true
+			rc, openErr := f.Open()
+			if openErr != nil {
+				t.Fatal(openErr)
+			}
+			got, _ := io.ReadAll(rc)
+			rc.Close()
+			if !bytes.Equal(got, siteState) {
+				t.Fatalf("site config content = %q", got)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("整站备份应包含 config/site-config.json")
+	}
+
+	var familyBuf bytes.Buffer
+	if _, err := WriteFamily(&familyBuf, s, "fam_default", "默认家庭", "family"); err != nil {
+		t.Fatal(err)
+	}
+	familyData := familyBuf.Bytes()
+	familyReader, err := zip.NewReader(bytes.NewReader(familyData), int64(len(familyData)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range familyReader.File {
+		if f.Name == "config/site-config.json" {
+			t.Fatal("家庭备份不应包含站点级公开地址配置")
+		}
+	}
+}
+
 // 验证不存在认证状态文件时仍可生成可用备份。
 func TestBuildWithoutAuthState(t *testing.T) {
 	s := newStore(t)
-	data, _, err := Build(s, "b", false, nil)
+	data, _, err := Build(s, "b", false, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +165,7 @@ func TestPruneKeepsNothingWhenZero(t *testing.T) {
 // 验证备份清单是结构完整且可解析的 JSON。
 func TestManifestIsValidJSON(t *testing.T) {
 	s := newStore(t)
-	data, _, _ := Build(s, "b", false, nil)
+	data, _, _ := Build(s, "b", false, nil, nil)
 	reader, _ := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	for _, f := range reader.File {
 		if f.Name != "manifest.json" {
@@ -137,7 +185,7 @@ func TestManifestIsValidJSON(t *testing.T) {
 
 // writeOne 造一份小而独立的备份文件，用于列举与清理测试。
 func writeOne(s *store.Store, dir string, i int) (string, error) {
-	data, _, err := Build(s, "b", false, nil)
+	data, _, err := Build(s, "b", false, nil, nil)
 	if err != nil {
 		return "", err
 	}
@@ -156,7 +204,7 @@ func writeOne(s *store.Store, dir string, i int) (string, error) {
 func TestWriteStreamsSameEntries(t *testing.T) {
 	s := newStore(t)
 	var buf bytes.Buffer
-	manifest, err := Write(&buf, s, "stream", true, []byte(`{"enabled":true}`))
+	manifest, err := Write(&buf, s, "stream", true, []byte(`{"enabled":true}`), nil)
 	if err != nil {
 		t.Fatalf("write: %v", err)
 	}
@@ -210,7 +258,7 @@ func TestBackupIncludesGuestInbox(t *testing.T) {
 	}
 
 	var buf bytes.Buffer
-	if _, err := Write(&buf, st, "test", false, nil); err != nil {
+	if _, err := Write(&buf, st, "test", false, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	reader, err := zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))

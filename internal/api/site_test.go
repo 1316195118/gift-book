@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+
+	"giftbook/internal/auth"
 )
 
 // 验证公开地址只接受可安全拼接的 HTTP(S) 根地址。
@@ -193,5 +195,33 @@ func TestSitePublicURLCorruptConfigFallsBack(t *testing.T) {
 	request := httptest.NewRequest(http.MethodGet, "http://giftbook.local:8099/", nil)
 	if got := restarted.siteOrigin(request); got != "http://giftbook.local:8099" {
 		t.Fatalf("损坏配置应回退当前主机，实际 %q", got)
+	}
+}
+
+// 验证公开地址自动检测只采信可信代理来源的转发头。
+func TestDetectedSiteOriginHonorsProxyCIDRs(t *testing.T) {
+	m, err := auth.NewWithOptions(t.TempDir(), auth.Options{
+		TrustProxy:        true,
+		TrustedProxyCIDRs: []string{"127.0.0.1/32"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := &Server{auth: m, trustProxy: true}
+
+	trusted := httptest.NewRequest(http.MethodGet, "http://internal.example/", nil)
+	trusted.RemoteAddr = "127.0.0.1:1234"
+	trusted.Header.Set("X-Forwarded-Proto", "https")
+	trusted.Header.Set("X-Forwarded-Host", "public.example")
+	if got := srv.detectedSiteOrigin(trusted); got != "https://public.example" {
+		t.Fatalf("可信代理检测地址 = %q", got)
+	}
+
+	untrusted := httptest.NewRequest(http.MethodGet, "http://internal.example/", nil)
+	untrusted.RemoteAddr = "10.0.0.5:1234"
+	untrusted.Header.Set("X-Forwarded-Proto", "https")
+	untrusted.Header.Set("X-Forwarded-Host", "evil.example")
+	if got := srv.detectedSiteOrigin(untrusted); got != "http://internal.example" {
+		t.Fatalf("非可信来源检测地址 = %q", got)
 	}
 }

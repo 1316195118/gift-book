@@ -2089,9 +2089,25 @@ body.theme-solemn .hero-book-art .book {
   overflow-wrap: anywhere;
 }
 
+/* 重点总额卡：1px 渐变描边，从品牌朱砂过渡到赤金再淡出；其余汇总卡仍是普通灰边。
+   用伪元素画边而不是 border-image，才能保留圆角与既有布局尺寸。 */
 .summary-card.primary {
-  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+  border-color: transparent;
   background: var(--accent-soft);
+}
+.summary-card.primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--accent), var(--gold) 55%, transparent 92%);
+  /* 只保留边框这一圈，中间挖空露出卡片底色。 */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
 }
 
 .summary-card.primary > span:last-child {

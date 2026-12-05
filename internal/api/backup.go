@@ -110,7 +110,7 @@ func (s *Server) handleBackup(w http.ResponseWriter, r *http.Request) {
 	filename := fmt.Sprintf("giftbook-backup-%s.zip", time.Now().Format("20060102-150405"))
 	// 与定时备份共用同一实现：带 manifest 计数与逐文件 sha256 校验和。
 	s.writeZipToResponse(w, r, filename, func(out io.Writer) error {
-		_, err := backup.Write(out, s.store, s.buildLabel(), s.auth.Enabled(), s.auth.ExportState())
+		_, err := backup.Write(out, s.store, s.buildLabel(), s.auth.Enabled(), s.auth.ExportState(), s.exportSiteState())
 		return err
 	})
 }
@@ -124,6 +124,7 @@ type parsedBackup struct {
 	gifts      map[string]map[string]store.Record
 	families   map[string]store.Record
 	authState  []byte
+	siteState  []byte
 	guestInbox map[string][]store.GuestEntry
 	checksums  map[string]string
 }
@@ -162,6 +163,8 @@ func (p *parsedBackup) accept(name string, content []byte) error {
 		}
 	case name == "config/auth-state.json":
 		p.authState = content
+	case name == "config/site-config.json":
+		p.siteState = content
 	}
 	if p.checksums == nil {
 		p.checksums = map[string]string{}
@@ -340,6 +343,11 @@ func (s *Server) parseBackup(reader *zip.Reader) (*parsedBackup, error) {
 			}
 		}
 	}
+	if len(out.siteState) > 0 {
+		if err := validateSiteState(out.siteState); err != nil {
+			return nil, err
+		}
+	}
 	return out, nil
 }
 
@@ -358,6 +366,12 @@ func (s *Server) applyBackup(p *parsedBackup) (map[string]any, error) {
 	if len(p.authState) > 0 {
 		if err := s.auth.ImportState(p.authState); err != nil {
 			return nil, errors.New("访问保护状态导入失败：" + err.Error())
+		}
+	}
+	// 旧备份没有 site-config.json 时保留当前公开域名，不主动清空。
+	if len(p.siteState) > 0 {
+		if err := s.importSiteState(p.siteState); err != nil {
+			return nil, errors.New("公开访问地址导入失败：" + err.Error())
 		}
 	}
 	return map[string]any{
@@ -406,17 +420,18 @@ func (s *Server) backupSummary(parsed *parsedBackup, filename string) map[string
 		scope = "site"
 	}
 	return map[string]any{
-		"scope":       scope,
-		"familyId":    manifest.FamilyID,
-		"familyName":  manifest.FamilyName,
-		"createdAt":   createdAt,
-		"events":      len(parsed.events),
-		"gifts":       countGifts(parsed.gifts),
-		"families":    len(parsed.families),
-		"hasAuth":     manifest.HasAuth,
-		"app":         manifest.App,
-		"sourceName":  filename,
-		"checksummed": len(manifest.Checksums) > 0,
+		"scope":        scope,
+		"familyId":     manifest.FamilyID,
+		"familyName":   manifest.FamilyName,
+		"createdAt":    createdAt,
+		"events":       len(parsed.events),
+		"gifts":        countGifts(parsed.gifts),
+		"families":     len(parsed.families),
+		"hasAuth":      manifest.HasAuth,
+		"hasPublicURL": len(parsed.siteState) > 0,
+		"app":          manifest.App,
+		"sourceName":   filename,
+		"checksummed":  len(manifest.Checksums) > 0,
 	}
 }
 
@@ -605,7 +620,7 @@ func (s *Server) handleEncryptedBackup(w http.ResponseWriter, r *http.Request) {
 	filename := fmt.Sprintf("giftbook-backup-%s.gbenc", time.Now().Format("20060102-150405"))
 	s.writeExportToResponse(w, r, filename, "application/octet-stream", func(out io.Writer) error {
 		return s.zipToEncrypt(s.store.Dir(), func(zipOut io.Writer) error {
-			_, err := backup.Write(zipOut, s.store, s.buildLabel(), s.auth.Enabled(), s.auth.ExportState())
+			_, err := backup.Write(zipOut, s.store, s.buildLabel(), s.auth.Enabled(), s.auth.ExportState(), s.exportSiteState())
 			return err
 		}, out, password)
 	})

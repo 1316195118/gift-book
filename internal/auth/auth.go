@@ -11,6 +11,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"os"
@@ -51,6 +52,7 @@ func statFile(path string) fileStamp {
 type Manager struct {
 	configDir      string
 	trustProxy     bool
+	trustProxyNets []*net.IPNet
 	trustProxyHops int
 	setupToken     string
 	mu             sync.Mutex
@@ -73,6 +75,9 @@ type Options struct {
 	// TrustProxy 为 true 时才允许使用 X-Forwarded-For / X-Forwarded-Proto。
 	// 仅在应用确实位于受信任的反向代理之后时开启；直接暴露时保持 false。
 	TrustProxy bool
+	// TrustedProxyCIDRs 限制哪些来源可以写入转发头；留空时保持旧行为信任所有来源。
+	// 建议设为反代所在网段，例如 127.0.0.1/32 或 172.16.0.0/12。
+	TrustedProxyCIDRs []string
 	// TrustProxyHops 是可信反向代理的层数，默认 1。
 	// ClientIP 从 X-Forwarded-For 右端向左数第 Hops 个地址作为客户端真实 IP：
 	// 最右端由紧邻应用的反代写入，客户端伪造只能出现在更左侧，因此不会被采信。
@@ -107,13 +112,69 @@ func NewWithOptions(configDir string, opts Options) (*Manager, error) {
 	if _, err := rand.Read(attemptKey); err != nil {
 		return nil, err
 	}
+	nets, err := parseProxyCIDRs(opts.TrustedProxyCIDRs)
+	if err != nil {
+		return nil, err
+	}
 	return &Manager{
 		configDir:          configDir,
 		trustProxy:         opts.TrustProxy,
+		trustProxyNets:     nets,
 		trustProxyHops:     opts.TrustProxyHops,
 		setupToken:         opts.SetupToken,
 		throttleAttemptKey: attemptKey,
 	}, nil
+}
+
+// 把逗号分隔的 IP 或 CIDR 解析为可复用的网段列表。
+func parseProxyCIDRs(values []string) ([]*net.IPNet, error) {
+	var nets []*net.IPNet
+	for _, value := range values {
+		for _, part := range strings.Split(value, ",") {
+			item := strings.TrimSpace(part)
+			if item == "" {
+				continue
+			}
+			if strings.Contains(item, "/") {
+				_, network, err := net.ParseCIDR(item)
+				if err != nil {
+					return nil, fmt.Errorf("可信代理网段 %q 无效: %w", item, err)
+				}
+				nets = append(nets, network)
+				continue
+			}
+			ip := net.ParseIP(item)
+			if ip == nil {
+				return nil, fmt.Errorf("可信代理地址 %q 无效", item)
+			}
+			bits := 128
+			if ip.To4() != nil {
+				bits = 32
+			}
+			nets = append(nets, &net.IPNet{IP: ip, Mask: net.CIDRMask(bits, bits)})
+		}
+	}
+	return nets, nil
+}
+
+// TrustedProxy 报告当前请求来源是否允许采信转发头。
+func (m *Manager) TrustedProxy(r *http.Request) bool {
+	if !m.trustProxy || r == nil {
+		return false
+	}
+	if len(m.trustProxyNets) == 0 {
+		return true
+	}
+	ip := net.ParseIP(remoteIP(r.RemoteAddr))
+	if ip == nil {
+		return false
+	}
+	for _, network := range m.trustProxyNets {
+		if network.Contains(ip) {
+			return true
+		}
+	}
+	return false
 }
 
 // 构造认证状态文件的受控路径。
@@ -299,7 +360,7 @@ func (m *Manager) isHTTPS(r *http.Request) bool {
 	if r.TLS != nil {
 		return true
 	}
-	if !m.trustProxy {
+	if !m.TrustedProxy(r) {
 		return false
 	}
 	return strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
@@ -410,7 +471,7 @@ func newSecret() string {
 // 从右端向左数第 Hops 个地址：最右端由紧邻应用的反代追加，
 // 客户端自带的伪造值只会出现在更左边，不会被当作真实客户端 IP。
 func (m *Manager) ClientIP(r *http.Request) string {
-	if m.trustProxy {
+	if m.TrustedProxy(r) {
 		if fwd := r.Header.Get("X-Forwarded-For"); fwd != "" {
 			parts := strings.Split(fwd, ",")
 			hops := m.trustProxyHops

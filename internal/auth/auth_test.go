@@ -307,3 +307,45 @@ func TestUpdateRejectsWrongCurrentPassword(t *testing.T) {
 		t.Fatalf("期望 ErrWrongPassword，得到 %v", err)
 	}
 }
+
+// 验证可信代理 CIDR 同时约束 HTTPS 判断和客户端 IP 提取。
+func TestTrustedProxyCIDRsLimitForwardedHeaders(t *testing.T) {
+	m, err := NewWithOptions(t.TempDir(), Options{
+		TrustProxy:        true,
+		TrustedProxyCIDRs: []string{"127.0.0.1/32"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	trusted := httptest.NewRequest(http.MethodGet, "/", nil)
+	trusted.RemoteAddr = "127.0.0.1:1234"
+	trusted.Header.Set("X-Forwarded-Proto", "https")
+	trusted.Header.Set("X-Forwarded-For", "203.0.113.9")
+	if !m.TrustedProxy(trusted) || !m.IsHTTPS(trusted) {
+		t.Fatal("可信代理来源应采信转发头")
+	}
+	if got := m.ClientIP(trusted); got != "203.0.113.9" {
+		t.Fatalf("可信代理 ClientIP = %q", got)
+	}
+
+	untrusted := httptest.NewRequest(http.MethodGet, "/", nil)
+	untrusted.RemoteAddr = "10.0.0.5:1234"
+	untrusted.Header.Set("X-Forwarded-Proto", "https")
+	untrusted.Header.Set("X-Forwarded-For", "203.0.113.9")
+	if m.TrustedProxy(untrusted) || m.IsHTTPS(untrusted) {
+		t.Fatal("非可信来源不得采信转发头")
+	}
+	if got := m.ClientIP(untrusted); got != "10.0.0.5" {
+		t.Fatalf("非可信来源 ClientIP = %q", got)
+	}
+}
+
+// 验证非法可信代理网段会在启动时直接失败，而不是静默放宽信任边界。
+func TestInvalidTrustedProxyCIDRRejected(t *testing.T) {
+	if _, err := NewWithOptions(t.TempDir(), Options{
+		TrustProxy:        true,
+		TrustedProxyCIDRs: []string{"not-a-cidr"},
+	}); err == nil {
+		t.Fatal("非法可信代理网段应返回错误")
+	}
+}

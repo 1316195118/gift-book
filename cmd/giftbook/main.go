@@ -95,6 +95,17 @@ func main() {
 		log.Fatalf("无法打开数据目录 %s: %v", dataDir, err)
 	}
 	trustProxy := envBool("GIFTBOOK_TRUST_PROXY")
+	var trustedProxyCIDRs []string
+	if raw := strings.TrimSpace(os.Getenv("GIFTBOOK_TRUSTED_PROXY_CIDRS")); raw != "" {
+		for _, part := range strings.Split(raw, ",") {
+			if item := strings.TrimSpace(part); item != "" {
+				trustedProxyCIDRs = append(trustedProxyCIDRs, item)
+			}
+		}
+	}
+	if trustProxy && len(trustedProxyCIDRs) == 0 {
+		log.Printf("GIFTBOOK_TRUST_PROXY=1 但未设置 GIFTBOOK_TRUSTED_PROXY_CIDRS，将沿用旧行为信任所有来源的转发头")
+	}
 	trustProxyHops := 1
 	if raw := strings.TrimSpace(os.Getenv("GIFTBOOK_TRUST_PROXY_HOPS")); raw != "" {
 		if n, parseErr := strconv.Atoi(raw); parseErr == nil && n >= 1 && n <= 8 {
@@ -104,9 +115,10 @@ func main() {
 		}
 	}
 	authMgr, err := auth.NewWithOptions(configDir, auth.Options{
-		TrustProxy:     trustProxy,
-		TrustProxyHops: trustProxyHops,
-		SetupToken:     strings.TrimSpace(os.Getenv("GIFTBOOK_SETUP_TOKEN")),
+		TrustProxy:        trustProxy,
+		TrustedProxyCIDRs: trustedProxyCIDRs,
+		TrustProxyHops:    trustProxyHops,
+		SetupToken:        strings.TrimSpace(os.Getenv("GIFTBOOK_SETUP_TOKEN")),
 	})
 	if err != nil {
 		log.Fatalf("无法打开配置目录 %s: %v", configDir, err)
