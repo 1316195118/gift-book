@@ -10,6 +10,8 @@ import './styles/cover.css'
 import './styles/large-text.css'
 import './styles/motion.css'
 import './styles/features.css'
+// 必须最后加载：只抬高窄屏输入控件字号下限，靠层叠顺序覆盖前面各文件的同类规则。
+import './styles/mobile-inputs.css'
 
 import { createApp } from 'vue'
 import { fold } from './lib/fold.js'

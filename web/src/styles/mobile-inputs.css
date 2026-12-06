@@ -1,0 +1,37 @@
+/* 移动端输入控件字号下限。
+   字号小于 16px 时，iOS Safari 会在聚焦瞬间把整页放大，收起键盘后又停在放大态。
+   这里只抬高窄屏下的下限，桌面排版与 --fs-* 令牌本身都不改。
+   选择器与各原始规则保持同等特异性，靠加载顺序（main.js 最后一个）覆盖。 */
+@media (max-width: 900px) {
+  /* --fs-md（15px）：主屏记账、搜索、设置里的普通输入框与下拉 */
+  input:not([type="radio"]):not([type="checkbox"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: max(16px, var(--fs-md));
+  }
+
+  /* --fs-base（14px）：弹窗里的表单控件 */
+  #modal input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):not([type="file"]),
+  #modal select,
+  #modal textarea {
+    font-size: max(16px, var(--fs-base));
+  }
+
+  /* --fs-sm（12.5px）：文件选择、筛选、批量备注、统计表头、更新代理 */
+  input[type="file"],
+  input[type="file"]::file-selector-button,
+  .gb-form-grid input,
+  .gb-picker-filters input,
+  .gb-picker-filters select,
+  .gb-pick-amount-input,
+  .update-proxy-row input,
+  .stats-table-bar input {
+    font-size: max(16px, var(--fs-sm));
+  }
+
+  /* --fs-xs（11.5px）：宾客链接展示与搜索筛选下拉 */
+  .gb-guest-link input,
+  .search-filter-panel select {
+    font-size: max(16px, var(--fs-xs));
+  }
+}

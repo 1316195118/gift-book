@@ -196,6 +196,13 @@ jobs:
           BASE_URL: http://127.0.0.1:18199
         run: npm run e2e:update-restart
 
+      # 手机端输入框字号下限：低于 16px 会让 iOS Safari 聚焦时放大整页。
+      - name: Run mobile input font E2E
+        working-directory: web
+        env:
+          BASE_URL: http://127.0.0.1:18199
+        run: npm run e2e:input-font
+
       # 家庭类 E2E 会在同一实例上创建第二个家庭并常驻多家庭模式，
       # 之后任何「匿名建账 / 直接进首页」的用例都会撞 401 family_required。
       # 因此这两步必须固定排在最后，新增 E2E 请插到它们之前。

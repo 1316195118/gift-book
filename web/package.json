@@ -32,7 +32,8 @@
     "e2e:public-url": "node e2e/public-url.mjs",
     "e2e:perf": "node e2e/perf-audit.mjs",
     "e2e:pull": "node e2e/pull-refresh-check.mjs",
-    "e2e:update-restart": "node e2e/update-restart-check.mjs"
+    "e2e:update-restart": "node e2e/update-restart-check.mjs",
+    "e2e:input-font": "node e2e/input-font-check.mjs"
   },
   "dependencies": {
     "qrcode": "^1.5.4",
