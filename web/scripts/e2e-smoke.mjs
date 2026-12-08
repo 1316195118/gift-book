@@ -39,14 +39,16 @@ if (await legal.count()) {
   await page.waitForFunction(() => !document.querySelector('#modal-container'), null, { timeout: 3000 }).catch(() => {})
 }
 
-// 1) 首页版本号 → 更新说明
-const hasChip = (await page.locator('.version-chip').count()) > 0
-check('首页版本号存在', hasChip)
-if (hasChip) {
-  await page.locator('.version-chip').click()
-  await page.waitForTimeout(700)
-  const title = await page.locator('#modal-title').innerText().catch(() => '')
-  check('版本号点击打开更新说明', title.includes('更新说明'), title)
+// 1) 首页设置 → 本机与关于：版本号已从首页浮层迁到关于面板。
+const hasHomeSettings = (await page.locator('#home-settings-btn').count()) > 0
+check('首页设置入口存在', hasHomeSettings)
+if (hasHomeSettings) {
+  await page.locator('#home-settings-btn').click()
+  await page.locator('[data-settings-act="about"]').waitFor({ state: 'visible', timeout: 3000 })
+  await page.locator('[data-settings-act="about"]').click()
+  await page.locator('.gb-about-version').waitFor({ state: 'visible', timeout: 3000 })
+  const aboutVersion = await page.locator('.gb-about-version').innerText()
+  check('关于面板显示版本号', /电子礼簿 v\d+\.\d+\.\d+/.test(aboutVersion), aboutVersion.replace(/\s+/g, ' '))
   // 关闭键是否真的可点（不被遮罩/细框盖住）
   const closeHit = await page.evaluate(() => {
     const btn = document.querySelector('#modal-close')
@@ -100,6 +102,11 @@ for (const [sel, label] of tools) {
     check(`点击「${label}」有响应`, false, '按钮不存在')
     continue
   }
+  // 手机端统计、导出与打印收在「更多」抽屉；设置入口仍固定在顶栏。
+  if (sel !== '#settings-btn' && await page.locator('.mobile-app-nav').isVisible()) {
+    await page.locator('#mobile-more-btn').click()
+    await page.locator('#mobile-tools-panel').waitFor({ state: 'visible', timeout: 3000 })
+  }
   await page.locator(sel).click()
   await page.waitForTimeout(900)
   const opened = (await page.locator('#modal-container').count()) > 0
@@ -116,22 +123,20 @@ const faultCtx = await browser.newContext({ viewport: { width: 390, height: 844 
 const faultPage = await faultCtx.newPage()
 faultPage.on('pageerror', (err) => pageErrors.push(String(err)))
 
-// 4) chunk 404 → 必须提示刷新
+// 4) chunk 404 → 必须提示刷新。当前构建把「本机与关于」放进 changelog 懒加载分块。
 await faultPage.addInitScript(() => {
   // 把预取推迟到测试之后，避免模块提前进内存。
   window.requestIdleCallback = (cb) => setTimeout(cb, 60000)
 })
 await faultPage.route('**/assets/changelog-*.js', (route) => route.fulfill({ status: 404, body: '' }))
 await faultPage.goto(BASE, { waitUntil: 'domcontentloaded' })
-await faultPage.waitForTimeout(250)
-if ((await faultPage.locator('.version-chip').count()) > 0) {
-  await faultPage.locator('.version-chip').click()
-  await faultPage.waitForTimeout(1200)
-  const text = await faultPage.locator('#gb-toast-stack').innerText().catch(() => '')
-  check('懒加载失败有明确提示', /加载失败|刷新/.test(text), text.replace(/\s+/g, ' ').slice(0, 50))
-} else {
-  check('懒加载失败有明确提示', false, '未找到版本号')
-}
+await faultPage.waitForTimeout(600)
+await faultPage.locator('#home-settings-btn').click()
+await faultPage.locator('[data-settings-act="about"]').waitFor({ state: 'visible', timeout: 3000 })
+await faultPage.locator('[data-settings-act="about"]').click()
+await faultPage.waitForTimeout(1200)
+const lazyLoadText = await faultPage.locator('#gb-toast-stack').innerText().catch(() => '')
+check('懒加载失败有明确提示', /加载失败|刷新/.test(lazyLoadText), lazyLoadText.replace(/\s+/g, ' ').slice(0, 50))
 
 // 5) 版本更新 → 提示刷新
 await faultPage.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))

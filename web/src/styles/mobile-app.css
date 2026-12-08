@@ -1,0 +1,655 @@
+/* ==========================================================================
+   手机端 App 壳
+   手机不再把桌面左表单、右礼簿压缩进一屏，而是拆成「录入 / 查询 / 账页」
+   三个任务视图；桌面和平板宽屏继续使用原有双栏结构。
+   ========================================================================== */
+
+.mobile-app-nav,
+.mobile-tools-backdrop,
+.mobile-tools-head,
+.mobile-tool-group-title {
+  display: none;
+}
+
+.mobile-header-settings {
+  display: none;
+}
+
+/* 竖屏手机使用窄屏断点；横屏手机屏幕宽但高度低，仍应保留 App 式导航。
+   平板竖屏不属于这两类，继续沿用原来的单列大屏布局和完整工具栏。 */
+@media (max-width: 720px), (max-width: 900px) and (max-height: 500px) and (orientation: landscape) {
+  body:has(#app-container.mobile-more-open) {
+    overflow: hidden;
+  }
+
+  /* 页面入场位移会改变 fixed 元素的定位参照，手机壳内改由各视图自行过渡。 */
+  #main-screen {
+    animation: none;
+  }
+
+  #app-container {
+    --mobile-nav-height: 72px;
+    width: 100%;
+    max-width: none;
+    min-height: 100svh;
+    padding: 0 0 calc(var(--mobile-nav-height) + 16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .main-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin: 0;
+    padding:
+      calc(10px + env(safe-area-inset-top, 0px))
+      max(14px, env(safe-area-inset-right, 0px))
+      10px
+      max(14px, env(safe-area-inset-left, 0px));
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  /* 打开抽屉时抬高整个顶栏层叠上下文；抽屉位于其中，才能盖住遮罩并接收点击。 */
+  #app-container.mobile-more-open .main-header {
+    z-index: 95;
+    pointer-events: none;
+  }
+
+  #app-container.mobile-more-open .main-tools {
+    pointer-events: auto;
+  }
+
+  .main-header-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .main-back {
+    display: inline-flex;
+    width: 48px;
+    min-width: 48px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 7px;
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+  }
+
+  .main-back svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+
+  .main-back:hover {
+    border-color: var(--line);
+    background: var(--surface);
+  }
+
+  .main-title-block {
+    min-width: 0;
+  }
+
+  .event-switch {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: flex-start;
+    font-size: 18px;
+    font-weight: 650;
+    line-height: 1.28;
+  }
+
+  /* Material 3 移动顶栏要求标题保持完整可读；账簿名较长时自然换行，不再显示省略号。 */
+  .event-switch span {
+    min-width: 0;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .event-switch svg {
+    width: 15px;
+    height: 15px;
+    margin-top: 5px;
+  }
+
+  .main-sub {
+    overflow: hidden;
+    margin-top: 0;
+    font-size: var(--fs-2xs);
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-header-right {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .main-status {
+    display: flex;
+  }
+
+  .queue-chip {
+    min-width: 48px;
+    min-height: 44px;
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+
+  .mobile-header-settings {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--ink-2);
+    touch-action: manipulation;
+  }
+
+  .mobile-header-settings svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .mobile-header-settings:active,
+  .mobile-header-more[aria-expanded="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .mobile-header-settings:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .mobile-header-badge {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* 十个低频工具不再常驻首屏。 */
+  #app-container .main-tools {
+    position: fixed;
+    right: max(8px, env(safe-area-inset-right, 0px));
+    bottom: calc(var(--mobile-nav-height) + 8px + env(safe-area-inset-bottom, 0px));
+    left: max(8px, env(safe-area-inset-left, 0px));
+    z-index: 80;
+    display: none;
+    width: auto;
+    max-height: min(72dvh, 620px);
+    margin: 0;
+    padding: 0 14px 20px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    box-shadow: 0 18px 48px color-mix(in srgb, var(--ink) 24%, transparent);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  #app-container.mobile-more-open .main-tools {
+    display: block;
+    animation: gb-mobile-sheet-in 190ms var(--ease-out) both;
+  }
+
+  .mobile-tools-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 64px;
+    margin: 0 -14px 6px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .mobile-tools-head strong,
+  .mobile-tools-head span {
+    display: block;
+  }
+
+  .mobile-tools-head strong {
+    color: var(--ink);
+    font-size: var(--fs-base);
+    font-weight: 650;
+  }
+
+  .mobile-tools-head span {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: var(--fs-2xs);
+  }
+
+  .mobile-tools-close {
+    flex: none;
+    min-width: 48px;
+    height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface-sunken);
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+    touch-action: manipulation;
+  }
+
+  .main-tools .main-tool-group,
+  .main-tools .main-tool-group + .main-tool-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    margin: 8px 0 0;
+    padding: 14px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .main-tools .main-tool-group:first-of-type {
+    margin-top: 2px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .mobile-tool-group-title {
+    grid-column: 1 / -1;
+    display: block;
+    padding: 0 2px 2px;
+    color: var(--muted);
+    font-size: var(--fs-2xs);
+    font-weight: 600;
+    letter-spacing: .08em;
+  }
+
+  .main-tools .main-tool {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    height: 72px;
+    margin: 0;
+    padding: 8px 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface-sunken);
+    color: var(--ink-2);
+    font-size: var(--fs-xs);
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  .main-tools .main-tool-group.is-secondary .main-tool,
+  .main-tools #ocr-btn {
+    border-color: var(--line);
+    background: var(--surface-sunken);
+  }
+
+  .main-tools .main-tool::before {
+    position: static;
+    display: block;
+    width: 21px;
+    height: 21px;
+    margin: 0;
+    opacity: .78;
+  }
+
+  .main-tools .main-tool-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .main-tools .main-tool-badge {
+    top: 7px;
+    right: 8px;
+  }
+
+  .mobile-tools-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 94;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: color-mix(in srgb, var(--ink) 36%, transparent);
+    touch-action: manipulation;
+  }
+
+  .ledger-layout {
+    display: block;
+    padding:
+      12px
+      max(12px, env(safe-area-inset-right, 0px))
+      0
+      max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .mobile-view-entry .book-panel,
+  .mobile-view-query .entry-panel,
+  .mobile-view-ledger .entry-panel {
+    display: none;
+  }
+
+  .mobile-view-query .book-panel,
+  .mobile-view-ledger .book-panel {
+    display: flex;
+    animation: gb-mobile-view-in 150ms var(--ease-out) both;
+  }
+
+  .mobile-view-query .gift-book-frame {
+    display: none;
+  }
+
+  .entry-panel {
+    position: relative;
+    top: auto;
+    padding: 16px 16px 88px;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--accent);
+    border-radius: 2px var(--r-lg) var(--r-lg) 2px;
+    box-shadow: var(--shadow-1);
+  }
+
+  .entry-heading {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+  }
+
+  .entry-heading h2 {
+    font-size: var(--fs-lg);
+  }
+
+  .entry-heading-meta p {
+    margin-top: 3px;
+  }
+
+  /* 录入是现场最高频任务：确认键固定在拇指区，滚动查看备注时也不用回找。 */
+  .mobile-view-entry .entry-submit-row {
+    position: fixed;
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(var(--mobile-nav-height) + 6px + env(safe-area-inset-bottom, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    z-index: 45;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+
+  .mobile-view-entry .entry-submit-row > button {
+    min-height: 48px;
+  }
+
+  .book-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+
+  .book-search .search-field:not(.search-field-amount) {
+    grid-column: 1 / -1;
+  }
+
+  #search-top-btn {
+    grid-column: 1;
+    min-height: 48px;
+  }
+
+  #batch-note-btn {
+    grid-column: 2;
+  }
+
+  .mobile-view-ledger .book-search,
+  .mobile-view-ledger #search-filter-panel {
+    display: none;
+  }
+
+  .mobile-view-query .ledger-summary {
+    margin-bottom: 0;
+  }
+
+  .mobile-app-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 90;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+    min-height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px));
+    padding:
+      5px
+      max(8px, env(safe-area-inset-right, 0px))
+      max(6px, env(safe-area-inset-bottom, 0px))
+      max(8px, env(safe-area-inset-left, 0px));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: 0 -8px 24px color-mix(in srgb, var(--ink) 9%, transparent);
+  }
+
+  .mobile-app-tab {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 60px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: var(--r-md);
+    background: transparent;
+    color: var(--muted);
+    font-size: var(--fs-2xs);
+    font-weight: 550;
+    line-height: 1.2;
+    touch-action: manipulation;
+    transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  }
+
+  .mobile-app-tab:active {
+    background: var(--surface-sunken);
+  }
+
+  .mobile-app-tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .mobile-app-tab.is-active {
+    color: var(--accent);
+    font-weight: 650;
+  }
+
+  .mobile-app-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 32px;
+    border-radius: var(--r-pill);
+    background: transparent;
+    transition: background-color var(--dur-fast) var(--ease);
+  }
+
+  .mobile-app-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .mobile-app-tab.is-active .mobile-app-icon svg {
+    stroke-width: 2.25;
+  }
+
+  .mobile-app-tab.is-active .mobile-app-icon {
+    background: var(--accent-soft);
+  }
+
+  .lock-banner,
+  .gb-readonly-banner,
+  .sync-status {
+    margin: 10px max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .entry-receipt {
+    bottom: calc(var(--mobile-nav-height) + 6px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-view-entry .entry-receipt {
+    bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .offline-toast {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(var(--mobile-nav-height) + 6px + env(safe-area-inset-bottom, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    width: auto;
+  }
+
+  .mobile-view-entry .offline-toast {
+    bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 380px) {
+  .main-header {
+    gap: 6px;
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+  }
+
+  .main-back {
+    width: 48px;
+    min-width: 48px;
+    padding: 0;
+  }
+
+  .main-back span {
+    display: none;
+  }
+
+  .event-switch {
+    font-size: 17px;
+  }
+
+  .main-status:empty {
+    display: none;
+  }
+
+  .queue-chip {
+    min-width: 48px;
+    padding-inline: 8px;
+    font-size: var(--fs-2xs);
+  }
+
+  .queue-chip-label {
+    display: none;
+  }
+
+  .ledger-layout {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}
+
+/* 横屏手机空间更宽、高度更紧：沿用 Apple 的并排标签形式，减少底部占用。 */
+@media (max-width: 900px) and (max-height: 500px) and (orientation: landscape) {
+  #app-container {
+    --mobile-nav-height: 60px;
+  }
+
+  .mobile-app-nav {
+    padding-top: 4px;
+    padding-bottom: max(4px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-app-tab {
+    min-height: 52px;
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .mobile-app-icon {
+    width: 44px;
+    height: 30px;
+  }
+
+  .main-header {
+    padding-top: calc(6px + env(safe-area-inset-top, 0px));
+    padding-bottom: 6px;
+  }
+}
+
+@keyframes gb-mobile-sheet-in {
+  from {
+    opacity: .72;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gb-mobile-view-in {
+  from {
+    opacity: .68;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app-container.mobile-more-open .main-tools,
+  .mobile-view-query .book-panel,
+  .mobile-view-ledger .book-panel {
+    animation: none;
+  }
+}

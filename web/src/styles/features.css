@@ -1629,43 +1629,6 @@
   font-style: normal;
 }
 
-/* 手机端录入 / 礼簿快速跳转 */
-.mobile-jump {
-  display: none;
-}
-
-@media (max-width: 720px) {
-  .mobile-jump {
-    position: fixed;
-    left: 50%;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    z-index: 60;
-    display: flex;
-    gap: 6px;
-    padding: 4px;
-    border: 1px solid var(--line);
-    border-radius: var(--r-pill);
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, .12);
-    transform: translateX(-50%);
-    backdrop-filter: blur(6px);
-  }
-
-  .mobile-jump button {
-    padding: 6px 16px;
-    border: none;
-    border-radius: var(--r-pill);
-    background: transparent;
-    color: var(--ink-2);
-    font-size: var(--fs-sm);
-    cursor: pointer;
-  }
-
-  .mobile-jump button:active {
-    background: var(--surface-sunken);
-  }
-}
-
 /* 宾客待确认：勾选与批量操作 */
 .gb-guest-pick {
   flex: none;

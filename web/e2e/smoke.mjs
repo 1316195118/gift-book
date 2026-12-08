@@ -41,6 +41,21 @@ const dismiss = async () => {
     await page.keyboard.press('Escape')
   }
 }
+
+// 打开手机端「更多」抽屉，继续验证统计和导出入口。
+const openMobileTools = async () => {
+  if (!(await page.locator('#mobile-tools-panel').isVisible())) {
+    await page.locator('#mobile-more-btn').click()
+    await page.locator('#mobile-tools-panel').waitFor({ state: 'visible', timeout: 3000 })
+  }
+}
+
+// 从录入视图切到账页，点击或核对刚写入的礼簿行。
+const showMobileLedger = async () => {
+  await page.locator('#mobile-tab-ledger').click()
+  await page.waitForTimeout(180)
+}
+
 // 把日期对象转换为日期输入框使用的值。
 const dateInput = (offsetDays = 0) => {
   const date = new Date()
@@ -96,6 +111,7 @@ try {
   await step('占位删除可撤销', async () => {
     await page.locator('#submit-blank-btn').click(); await page.waitForTimeout(500)
     await page.getByText('跳过并占位', { exact: true }).first().click({ force: true }); await page.waitForTimeout(900)
+    await showMobileLedger()
     await page.locator('#gift-book-content .name-cell').filter({ hasText: '跳过' }).first().click({ force: true }); await page.waitForTimeout(700)
     await page.getByText('删除这一行', { exact: true }).first().click({ force: true }); await page.waitForTimeout(700)
     await page.locator('.modal-btn-danger').last().click({ force: true }); await page.waitForTimeout(900)
@@ -104,11 +120,13 @@ try {
     if (!(await page.locator('#gift-book-content .name-cell').filter({ hasText: '跳过' }).first().count())) throw new Error('撤销后未恢复')
   })
   await step('统计弹窗', async () => {
-    await page.getByText('统计', { exact: true }).first().click(); await page.waitForTimeout(500)
+    await openMobileTools()
+    await page.locator('#stats-btn').click(); await page.waitForTimeout(500)
     await page.keyboard.press('Escape'); await page.waitForTimeout(300)
   })
   await step('导出弹窗', async () => {
-    await page.getByText('导出', { exact: true }).first().click(); await page.waitForTimeout(500)
+    await openMobileTools()
+    await page.locator('#export-btn').click(); await page.waitForTimeout(500)
     await page.keyboard.press('Escape'); await page.waitForTimeout(300)
   })
 } catch (error) {

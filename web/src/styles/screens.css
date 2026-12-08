@@ -1589,7 +1589,7 @@ body.theme-solemn .hero-book-art .book {
   --tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 19 8.5 5h1L15 19M5.2 14h7.6M15.5 19l3-7.5h.5l3 7.5M16.6 16.5h4.3'/%3E%3C/svg%3E");
 }
 
-#settings-btn { --tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7'/%3E%3C/svg%3E"); }
+#settings-tool-btn { --tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7'/%3E%3C/svg%3E"); }
 #lock-btn { --tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5'/%3E%3C/svg%3E"); }
 #qr-show-btn { --tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='3.5' y='3.5' width='7' height='7' rx='1'/%3E%3Crect x='13.5' y='3.5' width='7' height='7' rx='1'/%3E%3Crect x='3.5' y='13.5' width='7' height='7' rx='1'/%3E%3Cpath d='M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM18 14h2.5M14 18v2.5'/%3E%3C/svg%3E"); }
 #stats-btn { --tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M4 20.5h16M7 17v-5M12 17V6.5M17 17v-8'/%3E%3C/svg%3E"); }
@@ -3439,7 +3439,6 @@ body.theme-solemn .hero-book-art .book {
 .book-page-label,
 .page-edge,
 .page-jump-btn,
-.mobile-jump button,
 .entry-receipt-link,
 .entry-receipt-close,
 .search-filter-toggle,
@@ -3457,7 +3456,6 @@ body.theme-solemn .hero-book-art .book {
 #modal-close,
 .amount-quick button,
 .page-edge,
-.mobile-jump button,
 .entry-receipt-close {
   min-width: 44px;
 }
@@ -3483,10 +3481,7 @@ body.theme-solemn .hero-book-art .book {
 /* --------------------------------------------------------------------------
    移动端底部浮层：内容要给固定条让位
    --------------------------------------------------------------------------
-   「快速跳转」条固定在距底 14px 处显示到 720px；回执条原来也用同一个
-   bottom，两条浮层正好叠在一起，回执的「在礼簿中查看」被压在跳转条后面。
-   这里统一算出浮层占位：跳转条 52px（44 触控 + 4×2 内边距）+ 14px 间距，
-   页面底部留出同样的高度，最后一屏的「确认录入」才不会被压住。
+   手机 App 导航固定在底部；回执与页面内容都要给导航和系统手势区让位。
    -------------------------------------------------------------------------- */
 
 @media (max-width: 720px) {
@@ -3494,14 +3489,7 @@ body.theme-solemn .hero-book-art .book {
     padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* 回执和跳转条不同时出现：回执自己带「在礼簿中查看」，本来就替代了跳转条。
-     原来两条上下叠着，回执正好压住「确认录入」，录入成功那几秒想再录一笔点不到。
-     回执接管底部这一条的高度（14 + 62 ≈ 76），正好用上面的留白。 */
-  #app-container:has(.entry-receipt) .mobile-jump {
-    display: none;
-  }
-
   .entry-receipt {
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   }
 }

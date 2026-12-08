@@ -10,8 +10,10 @@ import './styles/cover.css'
 import './styles/large-text.css'
 import './styles/motion.css'
 import './styles/features.css'
-// 必须最后加载：只抬高窄屏输入控件字号下限，靠层叠顺序覆盖前面各文件的同类规则。
+// 先抬高窄屏输入控件的字号下限，避免 iOS 聚焦输入框时自动放大页面。
 import './styles/mobile-inputs.css'
+// App 壳随后覆盖手机布局，负责底部导航、单视图切换与低频工具抽屉。
+import './styles/mobile-app.css'
 
 import { createApp } from 'vue'
 import { fold } from './lib/fold.js'

@@ -68,6 +68,22 @@ async function dismissLightModals(page) {
   }
 }
 
+// 打开手机端「更多」抽屉，让打印、统计和导出继续走原来的业务入口。
+async function openMobileTools(page) {
+  if (!(await page.locator('.mobile-app-nav').isVisible())) return
+  await page.locator('#mobile-more-btn').click()
+  await page.locator('#mobile-tools-panel').waitFor({ state: 'visible', timeout: 3000 })
+}
+
+// 切到账页视图，检查刚保存的礼金是否已刷新到礼簿。
+async function showMobileLedger(page) {
+  const tab = page.locator('#mobile-tab-ledger')
+  if (await tab.isVisible()) {
+    await tab.click()
+    await page.waitForTimeout(180)
+  }
+}
+
 const context = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true })
 await context.addInitScript(() => {
   localStorage.setItem('giftbook_category', 'custom')
@@ -198,8 +214,10 @@ try {
     `${themePalette.accent} / ${themePalette.paper} / ${themePalette.gold}`,
   )
   check('自定义录入页显示收款称谓', (await page.locator('#entry-panel').innerText()).includes('收款录入'))
+  await openMobileTools(page)
   check('手机端自定义账簿仍显示打印与收款码', (await page.locator('#print-btn').isVisible()) && (await page.locator('#qr-show-btn').isVisible()))
   check('自定义账簿不显示来宾档案入口', (await page.locator('#guest-profile-btn').count()) === 0)
+  await page.locator('.mobile-tools-close').click()
   check('自定义记账页无横向溢出', (await overflow(page)) <= 1)
 
   await page.locator('#guest-name').fill('测试付款人')
@@ -208,6 +226,7 @@ try {
   const confirm = page.locator('#modal-actions button').filter({ hasText: /^确定$/ }).last()
   await confirm.waitFor({ state: 'visible', timeout: 5000 })
   await confirm.click({ force: true })
+  await showMobileLedger(page)
   await page.locator('#gift-book-content .name-cell .name').first().waitFor({ state: 'visible', timeout: 15000 })
   check('自定义账簿可录入小数金额', (await page.locator('#gift-book-content').innerText()).includes('208.50'))
   await page.screenshot({ path: join(OUT, '03-custom-filled.png'), fullPage: true })
@@ -220,7 +239,11 @@ try {
   check('自定义分类已持久化', savedEvent?.category === 'custom' && savedEvent?.theme === 'theme-custom', `${savedEvent?.category || '-'} / ${savedEvent?.theme || '-'}`)
   check('自定义模板名称已持久化', savedEvent?.template === '活动收款', savedEvent?.template || '-')
 
-  await page.locator('#settings-btn').click()
+  const settingsSelector =
+    (await page.locator('.mobile-app-nav').isVisible())
+      ? '#settings-btn'
+      : '#settings-tool-btn'
+  await page.locator(settingsSelector).click()
   await page.locator('#modal').waitFor({ state: 'visible' })
   await page.locator('#edit-guest-btn').click()
   await page.locator('#gb-guest-panel').waitFor({ state: 'visible', timeout: 5000 })
@@ -284,6 +307,7 @@ try {
   check('重新生成后旧二维码失效、新二维码可用', oldGuestStatus === 404 && newGuestStatus === 200, `${oldGuestStatus} → ${newGuestStatus}`)
   await page.locator('#modal-actions button').filter({ hasText: /^关闭$/ }).click()
 
+  await openMobileTools(page)
   await page.locator('#stats-btn').click()
   await page.locator('#modal').waitFor({ state: 'visible' })
   await page.waitForTimeout(300)
@@ -299,6 +323,7 @@ try {
   )
   await page.getByRole('button', { name: '关闭', exact: true }).click()
 
+  await openMobileTools(page)
   await page.locator('#export-btn').click()
   await page.locator('#modal').waitFor({ state: 'visible' })
   const exportText = await page.locator('#modal-content').innerText()

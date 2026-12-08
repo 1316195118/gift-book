@@ -1,9 +1,17 @@
 <template>
-  <div id="app-container">
+  <div
+    id="app-container"
+    :class="[`mobile-view-${mobileTab}`, { 'mobile-more-open': mobileMoreOpen }]"
+  >
     <div id="main-screen" :class="{ 'main-locked': st.locked }">
       <header class="main-header">
         <div class="main-header-main">
-          <button class="main-back" type="button" @click="goHome" aria-label="返回首页">返回</button>
+          <button class="main-back" type="button" @click="goHome" aria-label="返回首页">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m14.5 5-7 7 7 7" />
+            </svg>
+            <span>返回</span>
+          </button>
           <div class="main-title-block">
             <div class="relative">
               <button
@@ -36,12 +44,32 @@
           <!-- 只有真有积压时才出现「待同步」。网络与版本这类诊断读数搬进了
                「设置 → 本机与关于」：平时它们既不影响操作，又占了标题旁一行。 -->
           <div v-if="queueCount" class="main-status">
-            <button id="queue-chip" type="button" class="queue-chip" @click="showQueueModal">待同步 {{ queueCount }} 条</button>
+            <button id="queue-chip" type="button" class="queue-chip" @click="showQueueModal">
+              <span class="queue-chip-label">待同步 </span><span>{{ queueCount }} 条</span>
+            </button>
           </div>
           <!-- 十个入口分两组：当场要点的五个做卡片，偶尔才用的五个只留图标和字。
                两排一样粗的格子等于没有排序，收掉第二排的描边之后才读得出一主一次。 -->
-          <div class="main-tools">
+          <div
+            id="mobile-tools-panel"
+            ref="mobileToolsPanel"
+            class="main-tools"
+            :class="{ 'is-mobile-open': mobileMoreOpen }"
+            :role="mobileMoreOpen ? 'dialog' : undefined"
+            :aria-modal="mobileMoreOpen ? 'true' : undefined"
+            :aria-label="mobileMoreOpen ? '更多工具' : undefined"
+            @click="onMobileToolAction"
+            @keydown="onMobileToolsKeydown"
+          >
+            <div class="mobile-tools-head">
+              <div>
+                <strong>更多工具</strong>
+                <span>统计、导出、扫描与账簿设置</span>
+              </div>
+              <button ref="mobileToolsClose" type="button" class="mobile-tools-close" aria-label="关闭更多工具" @click="closeMobileTools(true)">关闭</button>
+            </div>
             <div class="main-tool-group" role="group" aria-label="常用工具">
+              <span class="mobile-tool-group-title" aria-hidden="true">现场操作</span>
               <button id="qr-show-btn" class="main-tool" type="button" title="展示或上传收款码" @click="showQr">收款码</button>
               <button id="review-btn" class="main-tool" type="button" title="核对金额、同名、大额与低置信度记录" @click="openReviewQueue">
                 核对<span v-if="reviewCount" class="main-tool-badge">{{ reviewCount > 99 ? '99+' : reviewCount }}</span>
@@ -51,13 +79,38 @@
               <button id="export-btn" class="main-tool main-tool-primary" type="button" title="导出 Excel / PDF / Word" @click="openExport">导出</button>
             </div>
             <div class="main-tool-group is-secondary" role="group" aria-label="更多工具">
+              <span class="mobile-tool-group-title" aria-hidden="true">账簿与资料</span>
               <button id="ocr-btn" class="main-tool" type="button" :disabled="!st.ocrAvailable || readOnly" :title="st.ocrAvailable ? `扫描${copy.bookTitle}` : '当前部署未内置 OCR'" @click="openOcr">{{ canReturn ? '扫描礼簿' : '扫描' }}</button>
               <button v-if="canUseGuestProfiles" id="guest-profile-btn" class="main-tool" type="button" title="查看来宾在本会话已解锁账簿中的往来" @click="openGuestProfiles">档案</button>
               <button type="button" class="main-tool large-text-toggle" :aria-pressed="st.largeText" @click="onToggleLargeText">{{ st.largeText ? '标准' : '大字' }}</button>
-              <button id="settings-btn" class="main-tool" type="button" title="账簿设置：名称、时间、每页行数" @click="openSettings()">设置</button>
+              <button id="settings-tool-btn" class="main-tool" type="button" title="账簿设置：名称、时间、每页行数" @click="openSettings()">设置</button>
               <button id="lock-btn" class="main-tool" type="button" title="暂时锁定录入与修改" @click="onToggleLock">{{ st.locked ? '解锁' : '锁定' }}</button>
             </div>
           </div>
+          <button id="settings-btn" type="button" class="mobile-header-settings" aria-label="账簿设置" title="账簿设置" @click="openSettings()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
+            </svg>
+          </button>
+          <button
+            id="mobile-more-btn"
+            ref="mobileMoreButton"
+            type="button"
+            class="mobile-header-settings mobile-header-more"
+            aria-label="更多工具"
+            title="更多工具"
+            :aria-expanded="mobileMoreOpen"
+            aria-controls="mobile-tools-panel"
+            @click="toggleMobileTools"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.7" />
+              <circle cx="12" cy="12" r="1.7" />
+              <circle cx="19" cy="12" r="1.7" />
+            </svg>
+            <i v-if="reviewCount" class="mobile-header-badge" aria-hidden="true"></i>
+          </button>
         </div>
       </header>
 
@@ -103,14 +156,27 @@
               <label for="guest-name">{{ copy.nameLabel }} <span class="field-counter">{{ entry.name.length }}/20</span></label>
               <div class="field-shell">
                 <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6" /><path d="M4.8 19.5c.9-3.4 3.7-5.3 7.2-5.3s6.3 1.9 7.2 5.3" /></svg>
-                <input v-model="entry.name" type="text" id="guest-name" :placeholder="copy.namePlaceholder" required maxlength="20" autocomplete="off" :disabled="readOnly" />
+                <input
+                  v-model="entry.name"
+                  type="text"
+                  id="guest-name"
+                  :placeholder="copy.namePlaceholder"
+                  required
+                  maxlength="20"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  enterkeyhint="next"
+                  :disabled="readOnly"
+                />
               </div>
             </div>
 
             <div class="entry-field">
               <label for="gift-amount">{{ copy.amountLabel }} <small>人民币 / 元</small></label>
               <div class="field-shell">
-                <input v-model="entry.amount" type="number" id="gift-amount" data-suffix="元" placeholder="0.00" required min="0" max="1000000" step="0.01" inputmode="decimal" :disabled="readOnly" />
+                <input v-model="entry.amount" type="number" id="gift-amount" data-suffix="元" placeholder="0.00" required min="0" max="1000000" step="0.01" inputmode="decimal" enterkeyhint="done" :disabled="readOnly" />
                 <span class="field-suffix">元</span>
               </div>
               <div class="amount-quick" aria-label="常用金额">
@@ -163,12 +229,24 @@
             <div class="search-field">
               <div class="field-shell">
                 <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
-                <input v-model="searchName" type="text" id="search-name" aria-label="按姓名查找" placeholder="按姓氏或全名查找" autocomplete="off" />
+                <input
+                  ref="searchNameInput"
+                  v-model="searchName"
+                  type="search"
+                  id="search-name"
+                  aria-label="按姓名查找"
+                  placeholder="按姓氏或全名查找"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                />
               </div>
             </div>
             <div class="search-field search-field-amount">
               <div class="field-shell">
-                <input v-model="searchAmount" type="text" id="search-amount" aria-label="按金额或金额区间查找" placeholder="金额/区间" inputmode="decimal" />
+                <input v-model="searchAmount" type="text" id="search-amount" aria-label="按金额或金额区间查找" placeholder="金额/区间" inputmode="decimal" autocomplete="off" enterkeyhint="search" />
                 <span class="field-suffix">元</span>
               </div>
             </div>
@@ -249,11 +327,53 @@
       </div>
     </div>
 
-    <!-- 手机端快速跳转：录入与礼簿来回切换，不用长距离滚动。 -->
-    <div class="mobile-jump" aria-label="快速跳转">
-      <button type="button" @click="scrollToSection('entry')">录入</button>
-      <button type="button" @click="scrollToSection('book')">礼簿</button>
-    </div>
+    <button v-if="mobileMoreOpen" type="button" class="mobile-tools-backdrop" aria-label="关闭更多工具" @click="closeMobileTools(true)"></button>
+
+    <!-- 手机端主导航：把录入、查找和账页拆成三个明确视图，低频工具收进「更多」。 -->
+    <nav class="mobile-app-nav" aria-label="账簿主导航">
+      <button
+        id="mobile-tab-entry"
+        type="button"
+        class="mobile-app-tab"
+        :class="{ 'is-active': mobileTab === 'entry' }"
+        :aria-current="mobileTab === 'entry' ? 'page' : undefined"
+        aria-controls="entry-panel"
+        @click="setMobileTab('entry')"
+      >
+        <span class="mobile-app-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z" /><path d="M12 8v8M8 12h8" /></svg>
+        </span>
+        <span>录入</span>
+      </button>
+      <button
+        id="mobile-tab-query"
+        type="button"
+        class="mobile-app-tab"
+        :class="{ 'is-active': mobileTab === 'query' }"
+        :aria-current="mobileTab === 'query' ? 'page' : undefined"
+        aria-controls="book-panel"
+        @click="setMobileTab('query')"
+      >
+        <span class="mobile-app-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.3" /><path d="m15.5 15.5 4 4" /></svg>
+        </span>
+        <span>查询</span>
+      </button>
+      <button
+        id="mobile-tab-ledger"
+        type="button"
+        class="mobile-app-tab"
+        :class="{ 'is-active': mobileTab === 'ledger' }"
+        :aria-current="mobileTab === 'ledger' ? 'page' : undefined"
+        aria-controls="book-panel"
+        @click="setMobileTab('ledger')"
+      >
+        <span class="mobile-app-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v12.5H7.5A2.5 2.5 0 0 1 5 17z" /><path d="M5 17.2A2.3 2.3 0 0 1 7.3 15H19M9 8h6M9 11h4" /></svg>
+        </span>
+        <span>账页</span>
+      </button>
+    </nav>
 
     <!-- 录入回执：手机端礼簿在表单上方，记完一笔看不到更新；这条浮在底部，可一键回礼簿定位。 -->
     <div v-if="receiptVisible && recentEntry.name" id="entry-receipt" class="entry-receipt" role="status">
@@ -311,6 +431,12 @@ import { currentOperator, openOperatorPicker } from '../lib/operator.js'
 const dropdownOpen = ref(false)
 const eventSwitchButton = ref(null)
 const eventMenu = ref(null)
+const mobileTab = ref('entry')
+const mobileMoreOpen = ref(false)
+const mobileToolsPanel = ref(null)
+const mobileToolsClose = ref(null)
+const mobileMoreButton = ref(null)
+const searchNameInput = ref(null)
 const searchName = ref('')
 const searchAmount = ref('')
 const searchRelation = ref('')
@@ -319,6 +445,62 @@ const searchFilterOpen = ref(false)
 const searchUnreturned = ref(false)
 const operatorName = ref(currentOperator(st.family?.id))
 const reviewTick = ref(0)
+
+// 打开手机「更多工具」抽屉，并把焦点移到关闭按钮。
+async function openMobileTools() {
+  mobileMoreOpen.value = true
+  await nextTick()
+  mobileToolsClose.value?.focus({ preventScroll: true })
+}
+
+// 关闭手机工具抽屉，并可按需把焦点还给「更多」入口。
+function closeMobileTools(restoreFocus = false) {
+  mobileMoreOpen.value = false
+  if (restoreFocus) mobileMoreButton.value?.focus({ preventScroll: true })
+}
+
+// 在「更多」入口和工具抽屉之间切换。
+function toggleMobileTools() {
+  if (mobileMoreOpen.value) closeMobileTools(true)
+  else void openMobileTools()
+}
+
+// 切换手机主导航，并在进入查询时直接聚焦姓名搜索框。
+async function setMobileTab(tab) {
+  closeMobileTools(false)
+  mobileTab.value = tab
+  await nextTick()
+  if (tab === 'query') searchNameInput.value?.focus({ preventScroll: true })
+  window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
+}
+
+// 点击抽屉里的业务按钮后先收起抽屉，让后续弹窗独占界面。
+function onMobileToolAction(event) {
+  if (event.target.closest?.('.main-tool')) closeMobileTools(false)
+}
+
+// 让工具抽屉的键盘焦点在内部循环，Esc 可关闭并回到「更多」。
+function onMobileToolsKeydown(event) {
+  if (!mobileMoreOpen.value) return
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    closeMobileTools(true)
+    return
+  }
+  if (event.key !== 'Tab') return
+  const focusable = [...(mobileToolsPanel.value?.querySelectorAll('button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])') || [])]
+    .filter((element) => element.getClientRects().length > 0)
+  if (!focusable.length) return
+  const first = focusable[0]
+  const last = focusable[focusable.length - 1]
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault()
+    first.focus()
+  }
+}
 const ENTRY_SHOW_KEY = 'gb-entry-show'
 // 读取录入区各可选字段的显示偏好，损坏时回到全部显示。
 function readEntryShow() {
@@ -492,16 +674,12 @@ function onBlank() {
   submitBlank(resetEntry)
 }
 
-// 把录入区或礼簿区平滑滚动到视口顶部。
-function scrollToSection(which) {
-  const target = document.getElementById(which === 'entry' ? 'entry-panel' : 'book-panel')
-  target?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
-}
-
 // 「在礼簿中查看」：翻到那一页并把它滚到视野中间，闪一下做定位。
 // 关闭录入回执并定位到最近保存的礼金行。
 async function revealRecent() {
   receiptVisible.value = false
+  mobileTab.value = 'ledger'
+  await nextTick()
   if (recentEntry.index < 0) {
     document.querySelector('.gift-book-frame')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' })
     return
@@ -675,6 +853,11 @@ function jumpToInput() {
 
 // 处理键盘事件，并保持文本输入与无障碍操作可用。
 function onKeydown(event) {
+  if (event.key === 'Escape' && mobileMoreOpen.value) {
+    event.preventDefault()
+    closeMobileTools(true)
+    return
+  }
   if (event.key === 'Escape' && dropdownOpen.value) {
     closeEventMenu(eventMenu.value?.contains(document.activeElement))
     return
@@ -689,7 +872,8 @@ function onKeydown(event) {
   if (typing || event.metaKey || event.ctrlKey || event.altKey) return
   if (event.key === '/') {
     event.preventDefault()
-    document.getElementById('search-name')?.focus()
+    mobileTab.value = 'query'
+    void nextTick(() => searchNameInput.value?.focus())
     return
   }
   if (event.key === 'Home') {

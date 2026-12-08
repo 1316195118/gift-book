@@ -70,6 +70,67 @@ async function horizontalOverflow(page) {
   })
 }
 
+// 在窄屏 App 壳中切换到指定的主导航视图；宽屏保持原布局不动。
+async function showMobileTab(page, tab) {
+  const button = page.locator(`#mobile-tab-${tab}`)
+  if (!(await button.isVisible())) return
+  if ((await button.getAttribute('aria-current')) !== 'page') {
+    await button.click()
+    await page.waitForTimeout(180)
+  }
+}
+
+// 打开手机端「更多」工具抽屉，供低频功能继续沿用原有交互。
+async function openMobileTools(page) {
+  if (!(await page.locator('.mobile-app-nav').isVisible())) return false
+  if (!(await page.locator('#mobile-tools-panel').isVisible())) {
+    await page.locator('#mobile-more-btn').click()
+    await page.locator('#mobile-tools-panel').waitFor({ state: 'visible', timeout: 3000 })
+  }
+  return true
+}
+
+// 关闭手机端工具抽屉，避免它挡住后续表单或账页操作。
+async function closeMobileTools(page) {
+  const close = page.locator('.mobile-tools-close')
+  if (await close.isVisible()) {
+    await close.click()
+    await page.locator('#mobile-tools-panel').waitFor({ state: 'hidden', timeout: 3000 })
+  }
+}
+
+// 读取手机顶栏中可见控件的矩形，返回发生交叠的控件组合。
+async function mobileHeaderOverlaps(page) {
+  return page.evaluate(() => {
+    const items = [
+      ['返回', document.querySelector('.main-back')],
+      ['账簿标题', document.querySelector('.main-title-block')],
+      ['待同步', document.querySelector('.main-status')],
+      ['设置', document.querySelector('#settings-btn')],
+      ['更多', document.querySelector('#mobile-more-btn')],
+    ]
+      .map(([label, element]) => {
+        if (!element) return null
+        const style = getComputedStyle(element)
+        const rect = element.getBoundingClientRect()
+        if (style.display === 'none' || style.visibility === 'hidden' || rect.width === 0 || rect.height === 0) return null
+        return { label, left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
+      })
+      .filter(Boolean)
+    const overlaps = []
+    for (let leftIndex = 0; leftIndex < items.length; leftIndex += 1) {
+      for (let rightIndex = leftIndex + 1; rightIndex < items.length; rightIndex += 1) {
+        const left = items[leftIndex]
+        const right = items[rightIndex]
+        const width = Math.min(left.right, right.right) - Math.max(left.left, right.left)
+        const height = Math.min(left.bottom, right.bottom) - Math.max(left.top, right.top)
+        if (width > 1 && height > 1) overlaps.push(`${left.label}/${right.label}`)
+      }
+    }
+    return overlaps
+  })
+}
+
 // 按需创建账簿并确保进入设置页。
 async function ensureSetupScreen(page) {
   const setup = page.locator('#setup-screen')
@@ -156,6 +217,7 @@ for (const [name, width, height] of viewports) {
     viewport: { width, height },
     isMobile: width < 768,
     hasTouch: width < 1024,
+    reducedMotion: name === 'phone' ? 'reduce' : 'no-preference',
   })
   await context.addInitScript(() => {
     try {
@@ -302,7 +364,10 @@ for (const [name, width, height] of viewports) {
     await page.screenshot({ path: join(OUT, `${name}-02b-cover-styles.png`), fullPage: true })
     await page.locator('.setup-more-summary').click()
 
-    const unique = `${name}-${Date.now().toString(36).slice(-6)}`
+    const suffix = Date.now().toString(36).slice(-6)
+    const unique = name === 'small-phone'
+      ? `小屏婚礼现场礼簿完整标题校验-${suffix}`
+      : `${name}-${suffix}`
     await page.locator('#event-name').fill(unique)
     await page.locator('#event-location').fill('多分辨率回归厅')
     await page.locator('#start-date').fill(dateInput(0))
@@ -316,13 +381,176 @@ for (const [name, width, height] of viewports) {
     await dismissLightModals(page)
 
     check(`${name} 记账页可见`, await page.locator('#entry-panel').isVisible())
-    check(`${name} 核心工具栏可见`, await page.locator('.main-tools').isVisible())
-    if (width <= 640) {
+    const mobileShell = await page.locator('.mobile-app-nav').isVisible()
+    check(
+      `${name} 核心导航可见`,
+      mobileShell
+        ? await page.locator('#mobile-tab-entry').getAttribute('aria-current') === 'page'
+        : await page.locator('.main-tools').isVisible(),
+    )
+    if (mobileShell) {
+      const initialNavigation = await page.locator('.mobile-app-tab').evaluateAll((tabs) => ({
+        count: tabs.length,
+        active: tabs.filter((tab) => tab.getAttribute('aria-current') === 'page').map((tab) => tab.id),
+      }))
+      check(
+        `${name} 手机主导航恰好三个目的地且只有一个当前项`,
+        initialNavigation.count === 3 && initialNavigation.active.length === 1 && initialNavigation.active[0] === 'mobile-tab-entry',
+        JSON.stringify(initialNavigation),
+      )
+      check(
+        `${name} 手机端默认只显示录入视图`,
+        (await page.locator('#entry-panel').isVisible()) && !(await page.locator('#book-panel').isVisible()),
+      )
+      check(
+        `${name} 顶栏设置与更多入口独立且无选中态`,
+        (await page.locator('#settings-btn').isVisible())
+          && (await page.locator('#mobile-more-btn').isVisible())
+          && (await page.locator('#mobile-more-btn').getAttribute('aria-current')) === null,
+      )
+      check(`${name} 手机顶栏控件互不遮挡`, (await mobileHeaderOverlaps(page)).length === 0, (await mobileHeaderOverlaps(page)).join(' | '))
+      const headerTargets = await page.locator('.main-back, #queue-chip, #settings-btn, #mobile-more-btn').evaluateAll((elements) =>
+        elements
+          .filter((element) => element.getClientRects().length > 0)
+          .map((element) => ({ id: element.id || element.className, rect: element.getBoundingClientRect().toJSON() })))
+      check(
+        `${name} 手机顶栏关键入口至少 44px`,
+        headerTargets.every(({ rect }) => rect.width >= 44 && rect.height >= 44),
+        headerTargets.map(({ id, rect }) => `${id}:${Math.round(rect.width)}×${Math.round(rect.height)}`).join(' | '),
+      )
+      const titleMetrics = await page.locator('.event-switch > span').evaluate((element) => ({
+        text: element.textContent.trim(),
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        clientHeight: element.clientHeight,
+        scrollHeight: element.scrollHeight,
+        whiteSpace: getComputedStyle(element).whiteSpace,
+      }))
+      check(
+        `${name} 手机账簿名完整显示且不截断`,
+        titleMetrics.scrollWidth <= titleMetrics.clientWidth + 1
+          && titleMetrics.scrollHeight <= titleMetrics.clientHeight + 1
+          && titleMetrics.whiteSpace === 'normal',
+        `${titleMetrics.text} ${titleMetrics.clientWidth}×${titleMetrics.clientHeight} / ${titleMetrics.scrollWidth}×${titleMetrics.scrollHeight} ${titleMetrics.whiteSpace}`,
+      )
+      const tabBoxes = await page.locator('.mobile-app-tab').evaluateAll((tabs) =>
+        tabs.map((tab) => Math.round(tab.getBoundingClientRect().height)))
+      check(`${name} 底部主导航触控高度至少 48px`, tabBoxes.every((targetHeight) => targetHeight >= 48), tabBoxes.join(' / '))
+
+      await showMobileTab(page, 'query')
+      const queryState = await page.locator('.mobile-app-tab').evaluateAll((tabs) =>
+        tabs.filter((tab) => tab.getAttribute('aria-current') === 'page').map((tab) => tab.id))
+      check(
+        `${name} 查询选中态唯一并显示查询面板`,
+        queryState.length === 1
+          && queryState[0] === 'mobile-tab-query'
+          && (await page.locator('#book-panel').isVisible())
+          && !(await page.locator('#entry-panel').isVisible())
+          && (await page.locator('.book-search').isVisible())
+          && !(await page.locator('.gift-book-frame').isVisible()),
+        queryState.join(','),
+      )
+      const searchSemantics = await page.locator('#search-name').evaluate((input) => ({
+        type: input.getAttribute('type'),
+        enterKeyHint: input.getAttribute('enterkeyhint'),
+        autocomplete: input.getAttribute('autocomplete'),
+        autocapitalize: input.getAttribute('autocapitalize'),
+        autocorrect: input.getAttribute('autocorrect'),
+        spellcheck: input.getAttribute('spellcheck'),
+      }))
+      check(
+        `${name} 查询框使用移动搜索键盘语义`,
+        searchSemantics.type === 'search'
+          && searchSemantics.enterKeyHint === 'search'
+          && searchSemantics.autocomplete === 'off'
+          && searchSemantics.autocapitalize === 'off'
+          && searchSemantics.autocorrect === 'off'
+          && searchSemantics.spellcheck === 'false',
+        JSON.stringify(searchSemantics),
+      )
+
+      await showMobileTab(page, 'ledger')
+      const ledgerState = await page.locator('.mobile-app-tab').evaluateAll((tabs) =>
+        tabs.filter((tab) => tab.getAttribute('aria-current') === 'page').map((tab) => tab.id))
+      check(
+        `${name} 账页选中态唯一并只保留账页内容`,
+        ledgerState.length === 1
+          && ledgerState[0] === 'mobile-tab-ledger'
+          && (await page.locator('#book-panel').isVisible())
+          && (await page.locator('.ledger-summary').isVisible())
+          && !(await page.locator('.book-search').isVisible())
+          && !(await page.locator('#entry-panel').isVisible()),
+        ledgerState.join(','),
+      )
+      await showMobileTab(page, 'entry')
+      const entryState = await page.locator('.mobile-app-tab').evaluateAll((tabs) =>
+        tabs.filter((tab) => tab.getAttribute('aria-current') === 'page').map((tab) => tab.id))
+      check(
+        `${name} 从账页返回录入后选中态正确转移`,
+        entryState.length === 1 && entryState[0] === 'mobile-tab-entry'
+          && (await page.locator('#entry-panel').isVisible())
+          && !(await page.locator('#book-panel').isVisible()),
+        entryState.join(','),
+      )
+
+      await openMobileTools(page)
       check(
         `${name} 手机端显示打印与收款码`,
         (await page.locator('#print-btn').isVisible()) && (await page.locator('#qr-show-btn').isVisible()),
       )
       check(`${name} 手机端保留 10 个工具入口`, (await page.locator('.main-tools .main-tool:visible').count()) === 10)
+      check(
+        `${name} 工具抽屉具备模态语义并把焦点移到关闭键`,
+        (await page.locator('#mobile-more-btn').getAttribute('aria-expanded')) === 'true'
+          && (await page.locator('#mobile-tools-panel').getAttribute('role')) === 'dialog'
+          && (await page.locator('#mobile-tools-panel').getAttribute('aria-modal')) === 'true'
+          && await page.locator('.mobile-tools-close').evaluate((button) => document.activeElement === button),
+      )
+      check(
+        `${name} 工具抽屉遮罩位于主导航之上`,
+        await page.locator('.mobile-tools-backdrop').evaluate((backdrop) => {
+          const backdropLayer = Number(getComputedStyle(backdrop).zIndex)
+          const navigationLayer = Number(getComputedStyle(document.querySelector('.mobile-app-nav')).zIndex)
+          return backdropLayer > navigationLayer
+        }),
+      )
+      await page.keyboard.press('Shift+Tab')
+      const reverseWrap = await page.evaluate(() => ({
+        inside: Boolean(document.activeElement?.closest?.('#mobile-tools-panel')),
+        onClose: document.activeElement?.classList?.contains('mobile-tools-close') || false,
+        text: String(document.activeElement?.textContent || '').trim(),
+      }))
+      check(
+        `${name} Shift+Tab 从关闭键回绕到抽屉末项`,
+        reverseWrap.inside && !reverseWrap.onClose,
+        reverseWrap.text,
+      )
+      await page.keyboard.press('Tab')
+      check(
+        `${name} Tab 从末项回绕到关闭键`,
+        await page.locator('.mobile-tools-close').evaluate((button) => document.activeElement === button),
+      )
+      check(
+        `${name} 减少动态效果时抽屉不做位移动画`,
+        name !== 'phone'
+          || await page.locator('#mobile-tools-panel').evaluate((panel) => getComputedStyle(panel).animationName === 'none'),
+      )
+      await page.keyboard.press('Escape')
+      await page.locator('#mobile-tools-panel').waitFor({ state: 'hidden', timeout: 3000 })
+      check(
+        `${name} Esc 关闭抽屉并把焦点还给更多入口`,
+        (await page.locator('#mobile-more-btn').getAttribute('aria-expanded')) === 'false'
+          && await page.locator('#mobile-more-btn').evaluate((button) => document.activeElement === button),
+      )
+
+      if (name === 'phone') {
+        await openMobileTools(page)
+        await page.locator('.large-text-toggle').click()
+        check('phone 大字模式可即时切换', await page.locator('html').evaluate((root) => root.classList.contains('large-text')))
+        await openMobileTools(page)
+        await page.locator('.large-text-toggle').click()
+        check('phone 标准字号可恢复', await page.locator('html').evaluate((root) => !root.classList.contains('large-text')))
+      }
     } else {
       check(
         `${name} 宽屏保留打印与收款码`,
@@ -340,12 +568,14 @@ for (const [name, width, height] of viewports) {
       (await page.locator('.entry-shortcuts-hint').isVisible()) === !shouldHideShortcutHint
         && (await page.locator('.entry-hint').count()) === 0,
     )
+    if (mobileShell) await showMobileTab(page, 'ledger')
     check(
       `${name} 空账簿不同时显示页码与空白明细`,
       (await page.locator('.book-empty').isVisible())
         && !(await page.locator('.book-navigation').isVisible())
         && !(await page.locator('.book-scroll').isVisible()),
     )
+    if (mobileShell) await showMobileTab(page, 'entry')
     await page.locator('.event-switch').click()
     await page.locator('#event-menu').waitFor({ state: 'visible' })
     const menuState = await page.locator('#event-menu').evaluate((menu) => {
@@ -416,12 +646,17 @@ for (const [name, width, height] of viewports) {
       throw new Error(`提交后未出现确认框：${message.join(' / ').slice(0, 160)}`)
     }
     await confirmButton.click({ force: true })
+    if (mobileShell) await showMobileTab(page, 'ledger')
     await page.locator('#gift-book-content .name-cell .name').first().waitFor({ state: 'visible', timeout: 15000 })
     check(`${name} 录入后无横向溢出`, (await horizontalOverflow(page)) <= 1, String(await horizontalOverflow(page)))
     await page.screenshot({ path: join(OUT, `${name}-04-filled.png`), fullPage: true })
 
+    if (mobileShell) await showMobileTab(page, 'query')
     const searchForm = page.locator('.book-search')
     check(`${name} 查找使用原生表单提交`, (await searchForm.evaluate((form) => form.tagName)) === 'FORM')
+    if (mobileShell) {
+      check(`${name} 进入查询会自动聚焦姓名框`, await page.evaluate(() => document.activeElement?.id === 'search-name'))
+    }
     await page.locator('#search-name').fill('测试来宾')
     await page.locator('#search-name').press('Enter')
     await page.locator('#modal').waitFor({ state: 'visible', timeout: 5000 })
@@ -430,6 +665,7 @@ for (const [name, width, height] of viewports) {
     await page.locator('#modal-close').click()
     await page.locator('#modal').waitFor({ state: 'hidden' })
 
+    if (mobileShell) await openMobileTools(page)
     await page.locator('#export-btn').click()
     await page.locator('#modal').waitFor({ state: 'visible' })
     await page.locator('.export-option').filter({ hasText: 'PDF' }).click()
@@ -454,6 +690,7 @@ for (const [name, width, height] of viewports) {
     }
     await page.locator('#modal').waitFor({ state: 'hidden' })
 
+    if (mobileShell) await openMobileTools(page)
     await page.locator('#stats-btn').click()
     await page.locator('#modal').waitFor({ state: 'visible' })
     await page.waitForTimeout(350)

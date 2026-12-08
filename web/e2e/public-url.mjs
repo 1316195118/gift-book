@@ -68,7 +68,11 @@ async function dismissLightModals() {
 
 // 从账簿首页进入设置中的指定公开登记面板。
 async function openRegistrationPanel(buttonSelector, panelSelector) {
-  await page.locator('#settings-btn').click()
+  const settingsSelector =
+    (await page.locator('.mobile-app-nav').isVisible())
+      ? '#settings-btn'
+      : '#settings-tool-btn'
+  await page.locator(settingsSelector).click()
   await page.locator('#modal').waitFor({ state: 'visible' })
   await page.locator(buttonSelector).click()
   await page.locator(panelSelector).waitFor({ state: 'visible', timeout: 5000 })
