@@ -1023,12 +1023,24 @@ for (const [name, width, height, mode] of viewports) {
       )
       await homeNavigation.filter({ hasText: '家庭' }).click()
       await page.locator('.pwa-family-overview').waitFor({ state: 'visible', timeout: 5000 })
+      // 家庭总览是异步读取；共享 CI 上接口比标题就绪稍晚，等家庭卡完成渲染再断言。
+      await page.waitForFunction(
+        () => document.querySelectorAll('.pwa-family-list > button').length > 0,
+        null,
+        { timeout: 5000 },
+      ).catch(() => {})
+      const familyOverviewSnapshot = await page.evaluate(() => ({
+        statCount: document.querySelectorAll('.pwa-family-overview-grid article').length,
+        familyCount: document.querySelectorAll('.pwa-family-list > button').length,
+        text: document.querySelector('.pwa-family-overview')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+      }))
       check(
         `${name} 家庭菜单顶部显示统计并列出家庭`,
-        (await page.locator('.pwa-family-overview-grid article').count()) === 4
-          && (await page.locator('.pwa-family-overview').innerText()).includes('全部家庭')
-          && (await page.locator('.pwa-family-overview').innerText()).includes('待备份')
-          && (await page.locator('.pwa-family-list > button').count()) >= 1,
+        familyOverviewSnapshot.statCount === 4
+          && familyOverviewSnapshot.text.includes('全部家庭')
+          && familyOverviewSnapshot.text.includes('待备份')
+          && familyOverviewSnapshot.familyCount >= 1,
+        JSON.stringify(familyOverviewSnapshot),
       )
       const familyPageFit = await page.evaluate(() => {
         const root = document.querySelector('.pwa-family-page')
