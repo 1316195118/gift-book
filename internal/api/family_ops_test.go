@@ -438,7 +438,16 @@ func TestFamilyOverviewAndAudit(t *testing.T) {
 	}
 	familyID := payload["data"].(map[string]any)["id"].(string)
 	cookie := env.loginFamily(t, "overview2026", "")
-	env.do(t, "POST", "/api/events", map[string]any{"name": "总览账簿", "passwordHash": noPassKey}, map[string]string{"Cookie": cookie})
+	res, payload = env.do(t, "POST", "/api/events", map[string]any{
+		"name": "总览账簿", "passwordHash": noPassKey, "totalAmount": 880,
+	}, map[string]string{"Cookie": cookie})
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("创建总览账簿失败: %d %v", res.StatusCode, payload)
+	}
+	eventID := payload["data"].(map[string]any)["id"].(string)
+	env.do(t, "POST", "/api/gifts", map[string]any{
+		"eventId": eventID, "encryptedContent": validCipher(88), "requestId": "req-family-overview-1",
+	}, map[string]string{"Cookie": cookie})
 
 	res, payload = env.do(t, "GET", "/api/families", nil, map[string]string{"Cookie": admin})
 	var found bool
@@ -448,6 +457,9 @@ func TestFamilyOverviewAndAudit(t *testing.T) {
 			found = true
 			if item["eventCount"].(float64) != 1 {
 				t.Fatalf("账簿数不对: %v", item)
+			}
+			if item["giftCount"].(float64) != 1 || item["totalAmount"].(float64) != 880 {
+				t.Fatalf("家庭礼金统计不对: %v", item)
 			}
 			if item["lastActiveAt"] == nil || item["lastActiveAt"] == "" {
 				t.Fatalf("缺少最近活动时间: %v", item)

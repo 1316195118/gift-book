@@ -36,6 +36,8 @@ __pycache__/
 # 无头浏览器的用户数据目录，动辄几百 MB，且含 Cookie
 /.edge*/
 /.vite*
+/.impeccable/
+/.tmp/
 /.tmp-*
 /.test-final-*
 

@@ -1,10 +1,9 @@
 <template>
   <main class="policy-page" :class="{ 'is-privacy': page.kind === 'privacy' }">
     <header class="policy-topbar">
-      <a class="policy-brand" href="/" aria-label="返回电子礼簿首页">
+      <div class="policy-brand" aria-hidden="true">
         <span class="policy-seal">礼</span>
-        <span>电子礼簿</span>
-      </a>
+      </div>
       <nav aria-label="站点信息">
         <a href="/terms" :aria-current="page.kind === 'terms' ? 'page' : undefined">服务条款</a>
         <a href="/privacy" :aria-current="page.kind === 'privacy' ? 'page' : undefined">隐私政策</a>
@@ -33,7 +32,7 @@
       </aside>
 
       <footer class="policy-footer">
-        <a class="policy-back" href="/">← 返回电子礼簿首页</a>
+        <a class="policy-back" href="/">← 返回首页</a>
         <span v-if="page.kind === 'terms'"><a href="/privacy">查看隐私政策</a></span>
         <span v-else><a href="/terms">查看服务条款</a></span>
       </footer>

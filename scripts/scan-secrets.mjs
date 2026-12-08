@@ -20,7 +20,10 @@ const findings = []
 for (const file of files) {
   let text
   try {
-    text = readFileSync(file, 'utf8')
+    const raw = readFileSync(file)
+    // 构建产物和图片可能恰好包含形似凭证的二进制片段，不对其做文本密钥扫描。
+    if (raw.subarray(0, 8192).includes(0)) continue
+    text = raw.toString('utf8')
   } catch {
     continue
   }

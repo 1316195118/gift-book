@@ -1,0 +1,3001 @@
+/* PWA 家庭入口与建账流程
+   该文件只在主屏幕安装模式加载。入口页面不再复用网页版 Hero、营销卡片或横向书架。 */
+
+:root {
+  --pwa-entry-nav-height: 72px;
+}
+
+.pwa-home,
+.pwa-template-screen,
+.pwa-setup {
+  min-height: 100dvh;
+  color: var(--ink);
+  background: var(--app-background, var(--paper));
+  font-family: var(--font-ui);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pwa-home button,
+.pwa-template-screen button,
+.pwa-setup button,
+.pwa-setup input,
+.pwa-setup select {
+  font: inherit;
+}
+
+.pwa-home button:focus-visible,
+.pwa-template-screen [role="button"]:focus-visible,
+.pwa-template-screen button:focus-visible,
+.pwa-setup button:focus-visible,
+.pwa-setup input:focus-visible,
+.pwa-setup select:focus-visible,
+.pwa-setup summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 家庭首页 ---------------------------------------------------------------- */
+
+.pwa-home {
+  padding-bottom: calc(var(--pwa-entry-nav-height) + env(safe-area-inset-bottom, 0px));
+  animation: pwa-entry-in 220ms var(--ease-out) both;
+}
+
+.pwa-home-appbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  min-height: calc(56px + env(safe-area-inset-top, 0px));
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding:
+    env(safe-area-inset-top, 0px)
+    max(16px, env(safe-area-inset-right, 0px))
+    8px
+    max(16px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--app-separator, var(--line));
+  background: var(--app-surface, var(--surface));
+}
+
+.pwa-home-brand,
+.pwa-home-brand-copy,
+.pwa-home-family,
+.pwa-home-appbar-actions {
+  display: flex;
+  align-items: center;
+}
+
+.pwa-home-brand {
+  min-width: 0;
+  gap: 9px;
+}
+
+.pwa-home-seal {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pwa-home-brand-copy {
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.pwa-home-brand-copy b {
+  overflow: hidden;
+  max-width: 110px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-home-brand-copy small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.pwa-home-appbar-actions {
+  min-width: 0;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.pwa-home-family {
+  min-width: 0;
+  max-width: 178px;
+  min-height: 44px;
+  gap: 7px;
+  padding: 4px 9px 4px 4px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+}
+
+.pwa-home-family:active,
+.pwa-home-help:active {
+  background: var(--app-surface-muted, var(--surface-sunken));
+}
+
+.pwa-home-family-avatar {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  color: var(--accent);
+  background: var(--surface);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pwa-home-family-name {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-home-help {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  color: var(--ink-2);
+  background: transparent;
+  cursor: pointer;
+}
+
+.pwa-home-help svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pwa-home-main {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding:
+    24px
+    max(16px, env(safe-area-inset-right, 0px))
+    28px
+    max(16px, env(safe-area-inset-left, 0px));
+}
+
+.pwa-home-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 2px 2px 18px;
+}
+
+.pwa-home-intro h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(28px, 8vw, 34px);
+  font-weight: 760;
+  letter-spacing: -.035em;
+  line-height: 1.08;
+}
+
+.pwa-home-intro p {
+  flex: none;
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-home-intro p b {
+  margin-right: 2px;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+
+.pwa-home-categories {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 3px;
+  margin: 0 0 14px;
+  padding: 3px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 12px;
+  background: var(--app-surface-muted, var(--surface-sunken));
+}
+
+.pwa-home-categories .cat-btn {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.pwa-home-categories .cat-btn.active {
+  color: var(--ink);
+  background: var(--app-surface, var(--surface));
+  box-shadow: var(--shadow-1);
+}
+
+.pwa-home-create {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 88px;
+  grid-template-columns: 46px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 16px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent) 80%, var(--ink));
+  border-radius: 16px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pwa-home-create::after {
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgb(255 255 255 / .15);
+  border-radius: 11px;
+  content: "";
+  pointer-events: none;
+}
+
+.pwa-home-create:active {
+  background: var(--accent-press);
+}
+
+.pwa-home-create-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / .22);
+  border-radius: 13px;
+  background: rgb(255 255 255 / .1);
+}
+
+.pwa-home-create-icon svg {
+  width: 25px;
+  height: 25px;
+}
+
+.pwa-home-create-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pwa-home-create-copy strong {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+
+.pwa-home-create-copy small {
+  color: rgb(255 250 242 / .78);
+  font-size: 12px;
+}
+
+.pwa-home-chevron,
+.pwa-template-select {
+  display: grid;
+  place-items: center;
+}
+
+.pwa-home-chevron::before {
+  width: 8px;
+  height: 8px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.pwa-home-recent {
+  margin-top: 28px;
+}
+
+.pwa-home-recent-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px 11px;
+}
+
+.pwa-home-recent-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 720;
+  letter-spacing: -.015em;
+}
+
+.pwa-home-recent-head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.pwa-home-recent-head > span {
+  flex: none;
+  padding-top: 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-home-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pwa-home-ledger {
+  position: relative;
+  display: grid;
+  min-height: 78px;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 11px 12px 12px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 14px;
+  background: var(--app-surface, var(--surface));
+}
+
+.pwa-home-ledger:active {
+  background: var(--app-surface-muted, var(--surface-sunken));
+}
+
+.pwa-home-ledger .recent-open {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pwa-home-ledger-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pwa-home-ledger-mark svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pwa-home-ledger-body,
+.pwa-home-ledger-top,
+.pwa-home-ledger-meta {
+  display: flex;
+  min-width: 0;
+}
+
+.pwa-home-ledger-body {
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pwa-home-ledger-top {
+  align-items: center;
+  gap: 7px;
+}
+
+.pwa-home-ledger-top strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-home-ledger .recent-pending-badge {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: var(--warn);
+  background: var(--warn-soft);
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.pwa-home-ledger-meta {
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.pwa-home-ledger-meta i {
+  color: var(--faint-deco);
+  font-style: normal;
+}
+
+.pwa-home-ledger-location {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pwa-home-ledger-money {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.pwa-home-ledger-money .rm-value,
+.pwa-home-ledger-money .rm-mask {
+  display: flex;
+  min-width: 72px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.pwa-home-ledger-money .hidden {
+  display: none;
+}
+
+.pwa-home-ledger-money b {
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pwa-home-ledger-money small {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-home-ledger-money .eye-btn {
+  display: grid;
+  width: 40px;
+  height: 44px;
+  flex: 0 0 40px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  color: var(--muted);
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.pwa-home-ledger-money .eye-btn:active {
+  background: var(--app-surface-muted, var(--surface-sunken));
+}
+
+.pwa-home-ledger-money .eye-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.pwa-home-row-skeleton {
+  display: grid;
+  min-height: 78px;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 14px;
+  background: var(--app-surface, var(--surface));
+}
+
+.pwa-home-row-skeleton i,
+.pwa-home-row-skeleton span {
+  display: block;
+  background: var(--surface-sunken);
+}
+
+.pwa-home-row-skeleton i {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+
+.pwa-home-row-skeleton span {
+  width: 58%;
+  height: 11px;
+  border-radius: 999px;
+}
+
+.pwa-home-row-skeleton span:last-child {
+  width: 36%;
+  margin-top: -20px;
+  transform: translateY(18px);
+}
+
+.pwa-home-empty {
+  display: flex;
+  min-height: 176px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.pwa-home-empty > span {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--muted);
+  background: var(--app-surface-muted, var(--surface-sunken));
+}
+
+.pwa-home-empty svg {
+  width: 26px;
+  height: 26px;
+}
+
+.pwa-home-empty strong {
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.pwa-home-empty p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pwa-home-nav {
+  position: fixed;
+  z-index: 50;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  min-height: calc(var(--pwa-entry-nav-height) + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 6px max(24px, env(safe-area-inset-right, 0px))
+    env(safe-area-inset-bottom, 0px)
+    max(24px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--app-separator, var(--line));
+  background: var(--app-surface, var(--surface));
+}
+
+.pwa-home-nav button {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pwa-home-nav button.is-active,
+.pwa-home-nav button[aria-current="page"] {
+  color: var(--accent);
+}
+
+.pwa-home-nav svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* 模板选择 ---------------------------------------------------------------- */
+
+.pwa-template-screen {
+  padding-bottom: max(26px, env(safe-area-inset-bottom, 0px));
+  background: var(--app-background, var(--paper));
+  animation: pwa-entry-in 220ms var(--ease-out) both;
+}
+
+.pwa-template-screen .pwa-flow-bar,
+.pwa-setup .pwa-flow-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: grid;
+  min-height: calc(54px + env(safe-area-inset-top, 0px));
+  grid-template-columns: 84px minmax(0, 1fr) 84px;
+  align-items: flex-end;
+  margin: 0;
+  padding:
+    env(safe-area-inset-top, 0px)
+    max(8px, env(safe-area-inset-right, 0px))
+    8px
+    max(8px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--app-separator, var(--line));
+  background: var(--app-surface, var(--surface));
+}
+
+.pwa-template-screen .pwa-flow-back,
+.pwa-setup .pwa-flow-back {
+  position: static;
+  display: inline-flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 11px;
+  color: var(--accent);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pwa-template-screen .pwa-flow-back:active,
+.pwa-setup .pwa-flow-back:active {
+  background: var(--app-surface-muted, var(--surface-sunken));
+}
+
+.pwa-template-screen .pwa-flow-back > span,
+.pwa-setup .pwa-flow-back > span {
+  width: 9px;
+  height: 9px;
+  border-bottom: 1.6px solid currentColor;
+  border-left: 1.6px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.pwa-template-screen .pwa-flow-heading,
+.pwa-setup .pwa-flow-heading {
+  min-width: 0;
+  align-self: center;
+  text-align: center;
+}
+
+.pwa-template-screen .pwa-flow-heading b,
+.pwa-template-screen .pwa-flow-heading small,
+.pwa-setup .pwa-flow-heading b,
+.pwa-setup .pwa-flow-heading small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-template-screen .pwa-flow-heading b,
+.pwa-setup .pwa-flow-heading b {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.pwa-template-screen .pwa-flow-heading small,
+.pwa-setup .pwa-flow-heading small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.pwa-flow-progress {
+  display: flex;
+  align-self: center;
+  justify-self: end;
+  gap: 4px;
+  padding-right: 8px;
+}
+
+.pwa-flow-progress span {
+  width: 20px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+
+.pwa-flow-progress span.is-active {
+  background: var(--accent);
+}
+
+.pwa-template-main {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding:
+    24px
+    max(16px, env(safe-area-inset-right, 0px))
+    0
+    max(16px, env(safe-area-inset-left, 0px));
+}
+
+.pwa-template-screen .pwa-flow-intro {
+  padding: 0 2px 18px;
+}
+
+.pwa-template-screen .pwa-flow-intro h1 {
+  max-width: 15ch;
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(27px, 7.5vw, 34px);
+  font-weight: 760;
+  letter-spacing: -.04em;
+  line-height: 1.12;
+}
+
+.pwa-template-screen .pwa-flow-intro p {
+  max-width: 34ch;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.pwa-template-screen .tpl-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 0;
+}
+
+.pwa-template-screen .tpl-card {
+  display: grid;
+  width: 100%;
+  min-height: 92px;
+  grid-template-columns: 58px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 13px;
+  padding: 9px 11px 9px 9px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 14px;
+  background: var(--app-surface, var(--surface));
+  box-shadow: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pwa-template-screen .tpl-card::before,
+.pwa-template-screen .tpl-card::after {
+  display: none;
+}
+
+.pwa-template-screen .tpl-card:active {
+  background: var(--app-surface-muted, var(--surface-sunken));
+}
+
+.pwa-template-screen .tpl-cover {
+  display: grid;
+  width: 58px;
+  height: 76px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 7px;
+}
+
+.pwa-template-screen .tpl-cover .ledger-cover {
+  width: 54px;
+  height: 72px;
+  transform: none;
+}
+
+.pwa-template-screen .tpl-cover .cover-medallion {
+  margin-top: 0;
+  transform: translateY(24px);
+}
+
+.pwa-template-screen .tpl-body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 0;
+}
+
+.pwa-template-screen .tpl-tag {
+  margin: 0;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.pwa-template-screen .tpl-body h2,
+.pwa-template-screen .tpl-body h3 {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: .01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-template-screen .tpl-body p {
+  display: -webkit-box;
+  margin: 1px 0 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.pwa-template-screen .pwa-template-select {
+  width: 24px;
+  height: 32px;
+  color: var(--faint-deco);
+}
+
+.pwa-template-screen .pwa-template-select svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 建账 -------------------------------------------------------------------- */
+
+.pwa-setup {
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  background: var(--app-background, var(--paper));
+  animation: pwa-entry-in 220ms var(--ease-out) both;
+}
+
+.pwa-setup-main {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding:
+    20px
+    max(16px, env(safe-area-inset-right, 0px))
+    0
+    max(16px, env(safe-area-inset-left, 0px));
+}
+
+.pwa-setup-hero {
+  display: grid;
+  min-height: 108px;
+  grid-template-columns: 62px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 16px;
+  background: var(--app-surface, var(--surface));
+}
+
+.pwa-setup-preview {
+  display: grid;
+  width: 62px;
+  height: 88px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.pwa-setup-preview .ledger-cover {
+  width: 58px;
+  height: 82px;
+  transform: none;
+}
+
+.pwa-setup-hero-copy {
+  min-width: 0;
+}
+
+.pwa-setup-hero-copy > span {
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.pwa-setup-hero-copy h1 {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 740;
+  letter-spacing: -.025em;
+  line-height: 1.15;
+}
+
+.pwa-setup-hero-copy p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.pwa-setup-existing-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 0 14px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 12px;
+  color: var(--ink-2);
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pwa-setup-existing-toggle b {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.pwa-setup-existing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-sunken);
+}
+
+.pwa-setup-existing select,
+.pwa-setup-existing button {
+  min-height: 44px;
+}
+
+.pwa-setup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.pwa-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 16px;
+  background: var(--app-surface, var(--surface));
+}
+
+.pwa-form-group > header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--app-separator, var(--line));
+}
+
+.pwa-form-group > header h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 720;
+  letter-spacing: -.01em;
+}
+
+.pwa-form-group > header span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.pwa-setup-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pwa-setup-field > span,
+.pwa-setup-field > legend {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.pwa-setup-field > span i,
+.pwa-setup-field > legend i {
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--app-surface-muted, var(--surface-sunken));
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 550;
+}
+
+.pwa-setup-field > small {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.pwa-setup-field input,
+.pwa-setup-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 16px;
+  outline: none;
+}
+
+.pwa-setup-field input::placeholder {
+  color: var(--placeholder);
+}
+
+.pwa-setup-field input:focus,
+.pwa-setup-field select:focus {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+
+.pwa-setup-field input[type="file"] {
+  height: auto;
+  min-height: 50px;
+  padding: 9px 10px;
+  font-size: 13px;
+}
+
+.pwa-field-help {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  margin: -11px -9px -11px auto;
+  border: 0;
+  border-radius: 12px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: help;
+}
+
+.pwa-setup-time-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.pwa-setup-time-grid fieldset {
+  gap: 8px;
+}
+
+.pwa-setup-time-grid input {
+  padding-right: 8px;
+  padding-left: 10px;
+}
+
+.pwa-setup .pwa-setup-more {
+  margin: 0;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 16px;
+  background: var(--app-surface, var(--surface));
+}
+
+.pwa-setup .setup-more-summary {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.pwa-setup .setup-more-summary b {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.pwa-setup .setup-more-summary svg {
+  flex: 0 0 auto;
+  transition: transform 180ms var(--ease-out);
+}
+
+.pwa-setup .setup-more[open] .setup-more-summary svg {
+  transform: rotate(180deg);
+}
+
+.pwa-setup .pwa-setup-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border-top: 1px solid var(--app-separator, var(--line));
+}
+
+.pwa-setup .cover-style-grid {
+  display: flex;
+  gap: 10px;
+  padding: 0 0 4px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.pwa-setup .cover-style-item {
+  width: 104px;
+  min-width: 104px;
+  min-height: 148px;
+  flex: 0 0 104px;
+  scroll-snap-align: start;
+}
+
+.pwa-setup .cover-style-thumb .ledger-cover {
+  width: 86px;
+  height: 122px;
+}
+
+.pwa-setup .setup-btn-ghost {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  color: var(--ink-2);
+  background: var(--surface);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pwa-setup-submit-dock {
+  position: sticky;
+  z-index: 30;
+  bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  margin: 2px -4px 0;
+  padding: 8px 4px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--app-background, var(--paper)) 90%, transparent);
+}
+
+.pwa-setup .setup-submit {
+  width: 100%;
+  min-height: 54px;
+  border: 1px solid var(--accent);
+  border-radius: 13px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  box-shadow: var(--shadow-2);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pwa-setup .setup-submit:active {
+  background: var(--accent-press);
+}
+
+.pwa-setup .setup-submit:disabled {
+  opacity: .58;
+  cursor: wait;
+}
+
+@keyframes pwa-entry-in {
+  from {
+    opacity: .01;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 360px) {
+  .pwa-home-brand-copy small {
+    display: none;
+  }
+
+  .pwa-home-family {
+    max-width: 132px;
+  }
+
+  .pwa-home-family-name {
+    max-width: 78px;
+  }
+
+  .pwa-home-main {
+    padding-top: 20px;
+  }
+
+  .pwa-home-ledger {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding-right: 7px;
+    padding-left: 9px;
+  }
+
+  .pwa-home-ledger-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .pwa-home-ledger-top strong {
+    font-size: 15px;
+  }
+
+  .pwa-home-ledger-money b {
+    font-size: 13px;
+  }
+
+  .pwa-home-ledger-money .eye-btn {
+    width: 36px;
+    flex-basis: 36px;
+  }
+
+  .pwa-template-screen .pwa-flow-bar,
+  .pwa-setup .pwa-flow-bar {
+    grid-template-columns: 76px minmax(0, 1fr) 76px;
+  }
+
+  .pwa-flow-progress span {
+    width: 14px;
+  }
+
+  .pwa-setup-time-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 700px) {
+  .pwa-home-main,
+  .pwa-template-main,
+  .pwa-setup-main {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .pwa-home-ledger {
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    padding: 14px 12px 14px 14px;
+  }
+
+  .pwa-hero,
+  .pwa-home-create {
+    min-height: 96px;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .pwa-home-appbar,
+  .pwa-template-screen .pwa-flow-bar,
+  .pwa-setup .pwa-flow-bar {
+    position: static;
+  }
+
+  .pwa-home-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  .pwa-home-intro,
+  .pwa-home-categories,
+  .pwa-home-create {
+    grid-column: 1;
+  }
+
+  .pwa-home-recent {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin-top: 0;
+  }
+
+  .pwa-home-nav {
+    min-height: calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-home,
+  .pwa-template-screen,
+  .pwa-setup,
+  .pwa-setup .setup-more-summary svg {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   家庭首页：最近一本与全部账簿分层，标题、编号和备注完整可读。
+   -------------------------------------------------------------------------- */
+
+.pwa-home-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 5px 16px;
+}
+
+.pwa-home-intro h1 {
+  grid-column: 1;
+  font-size: 24px;
+  font-weight: 720;
+  letter-spacing: -.025em;
+}
+
+.pwa-home-slogan {
+  grid-column: 1 / -1;
+  color: var(--ink-2) !important;
+  font-family: var(--font-serif);
+  font-size: 13px !important;
+  line-height: 1.55;
+}
+
+.pwa-home-count-copy {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+}
+
+.pwa-home-intro p b {
+  font-size: 14px;
+}
+
+.pwa-home-recent-list {
+  overflow: visible;
+}
+
+.pwa-home-ledger {
+  min-height: 0;
+  grid-template-areas:
+    "mark body"
+    ". money";
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px 12px;
+  padding: 14px;
+}
+
+.pwa-home-ledger-mark {
+  grid-area: mark;
+  width: 42px;
+  height: 42px;
+}
+
+.pwa-home-ledger-body {
+  grid-area: body;
+  gap: 8px;
+}
+
+.pwa-home-ledger-top {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.pwa-home-ledger-top strong {
+  width: 100%;
+  overflow: visible;
+  font-size: 17px;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.pwa-home-ledger-id {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--app-surface-muted, var(--surface-sunken));
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+
+.pwa-home-ledger-meta {
+  flex-wrap: wrap;
+  overflow: visible;
+  line-height: 1.55;
+  white-space: normal;
+}
+
+.pwa-home-ledger-location {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.pwa-home-ledger-note {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 9px;
+  color: var(--ink-2);
+  background: var(--app-surface-muted, var(--surface-sunken));
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.pwa-home-ledger-money {
+  grid-area: money;
+  width: 100%;
+  justify-content: space-between;
+  padding-top: 3px;
+  border-top: 1px solid var(--app-separator, var(--line));
+  pointer-events: none;
+}
+
+.pwa-home-ledger-money .rm-value,
+.pwa-home-ledger-money .rm-mask {
+  min-width: 0;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.pwa-home-ledger-money b {
+  font-size: 16px;
+}
+
+.pwa-home-ledger-money .eye-btn {
+  width: 44px;
+  flex-basis: 44px;
+}
+
+.pwa-home-nav {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-right: max(10px, env(safe-area-inset-right, 0px));
+  padding-left: max(10px, env(safe-area-inset-left, 0px));
+}
+
+.pwa-root-page {
+  padding: 0 0 24px;
+}
+
+.pwa-root-heading {
+  display: flex;
+  min-height: 64px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 2px 18px;
+}
+
+.pwa-root-heading h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 25px;
+  font-weight: 730;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
+.pwa-root-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pwa-root-heading > button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 11px;
+  color: var(--accent);
+  background: var(--app-surface, var(--surface));
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.pwa-family-card {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 16px;
+  background: var(--app-surface, var(--surface));
+}
+
+.pwa-family-seal {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 15px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.pwa-family-card h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.pwa-family-card p,
+.pwa-family-count {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.pwa-family-card p {
+  margin: 4px 0 0;
+}
+
+.pwa-family-count {
+  white-space: nowrap;
+}
+
+.pwa-root-status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.pwa-root-status-grid article {
+  display: flex;
+  min-height: 102px;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 5px;
+  padding: 13px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 14px;
+  background: var(--app-surface, var(--surface));
+}
+
+.pwa-root-status-grid span,
+.pwa-root-status-grid small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.pwa-root-status-grid strong {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.pwa-root-status-grid article.is-warning strong {
+  color: var(--warn);
+}
+
+.pwa-root-section {
+  margin-top: 22px;
+}
+
+.pwa-root-section > header {
+  padding: 0 3px 9px;
+}
+
+.pwa-root-section h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.pwa-root-section > header p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.pwa-root-action-list {
+  overflow: hidden;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 16px;
+  background: var(--app-surface, var(--surface));
+}
+
+.pwa-root-action-list button {
+  display: flex;
+  width: 100%;
+  min-height: 64px;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border: 0;
+  border-bottom: 1px solid var(--app-separator, var(--line));
+  color: var(--ink);
+  background: transparent;
+  text-align: left;
+}
+
+.pwa-root-action-list button:last-child {
+  border-bottom: 0;
+}
+
+.pwa-root-action-list button:active {
+  background: var(--app-surface-muted, var(--surface-sunken));
+}
+
+.pwa-root-action-list button > span {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pwa-root-action-list strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.pwa-root-action-list small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.pwa-root-action-list b {
+  flex: none;
+  color: var(--faint-deco);
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.pwa-root-footnote {
+  margin: 24px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  text-align: center;
+}
+
+.pwa-family-overview {
+  display: grid;
+  grid-template-columns: minmax(112px, .9fr) minmax(0, 1.6fr);
+  gap: 9px;
+}
+
+.pwa-family-overview-total {
+  display: flex;
+  min-height: 150px;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--app-separator, var(--line)));
+  border-radius: 17px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--accent-soft) 82%, var(--app-surface, var(--surface))), var(--app-surface, var(--surface)) 72%);
+}
+
+.pwa-family-overview-total span,
+.pwa-family-overview-total small,
+.pwa-family-overview-grid span,
+.pwa-family-overview-grid small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.pwa-family-overview-total strong {
+  color: var(--ink);
+  font-size: 42px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -.045em;
+}
+
+.pwa-family-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pwa-family-overview-grid article {
+  display: flex;
+  min-height: 71px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 11px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 13px;
+  background: var(--app-surface, var(--surface));
+}
+
+.pwa-family-overview-grid strong {
+  color: var(--ink);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.pwa-family-overview-grid article.is-warning strong {
+  color: var(--warn);
+}
+
+.pwa-family-list-section {
+  margin-top: 14px;
+}
+
+.pwa-family-list {
+  display: grid;
+  gap: 8px;
+}
+
+.pwa-family-list > button {
+  display: grid;
+  min-height: 82px;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 13px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 15px;
+  color: var(--ink);
+  background: var(--app-surface, var(--surface));
+  text-align: left;
+}
+
+.pwa-family-list > button:active {
+  background: var(--app-surface-muted, var(--surface-sunken));
+}
+
+.pwa-family-list-seal {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.pwa-family-list-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pwa-family-list-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.pwa-family-list-title strong {
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.pwa-family-list-title i,
+.pwa-family-list-title em {
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 650;
+}
+
+.pwa-family-list-title em {
+  color: var(--muted);
+  background: var(--app-surface-muted, var(--surface-sunken));
+}
+
+.pwa-family-list-copy small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.pwa-family-list-copy small.is-warning {
+  color: var(--warn);
+}
+
+.pwa-family-list > button > b {
+  color: var(--faint-deco);
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.pwa-root-inline-state {
+  padding: 28px 16px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 14px;
+  color: var(--muted);
+  background: var(--app-surface, var(--surface));
+  font-size: 12px;
+  text-align: center;
+}
+
+.pwa-root-inline-state.is-error {
+  color: var(--warn);
+}
+
+@media (max-width: 360px) {
+  .pwa-family-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .pwa-family-overview-total {
+    min-height: 112px;
+  }
+}
+
+.pwa-home-nav button {
+  gap: 5px;
+  padding-right: 7px;
+  padding-left: 7px;
+}
+
+@media (max-width: 360px) {
+  .pwa-home-ledger {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .pwa-home-ledger-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .pwa-home-ledger-top strong {
+    font-size: 16px;
+  }
+}
+
+/* 首页精修：去掉整条品牌栏，把家庭切换并入账簿标题行；
+   最近账簿改为紧凑横排，金额和人数各占一列。 */
+.pwa-home {
+  padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+}
+
+.pwa-home-main {
+  padding-top: calc(18px + env(safe-area-inset-top, 0px));
+  padding-bottom: 16px;
+}
+
+.pwa-home-intro {
+  display: block;
+  padding: 0 2px 14px;
+}
+
+.pwa-home-title-line {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pwa-home-intro .pwa-home-title-line h1 {
+  min-width: 0;
+  margin: 0;
+  font-size: 25px;
+  font-weight: 740;
+  letter-spacing: -.03em;
+  line-height: 1.12;
+}
+
+.pwa-home-family-inline {
+  display: flex;
+  min-width: 0;
+  max-width: 150px;
+  min-height: 44px;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px 3px 3px;
+  border: 1px solid var(--app-separator, var(--line));
+  border-radius: 11px;
+  color: var(--ink-2);
+  background: var(--app-surface, var(--surface));
+}
+
+.pwa-home-family-inline > span {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pwa-home-family-inline b {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-home-family-inline svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--faint-deco);
+}
+
+.pwa-home-family-inline:active {
+  background: var(--app-surface-muted, var(--surface-sunken));
+}
+
+.pwa-home-slogan {
+  margin: 7px 0 0;
+  color: var(--ink-2);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pwa-home-title-meta {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 3px;
+}
+
+.pwa-home-intro .pwa-home-count-copy {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.pwa-home-help-inline {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  font-size: 10.5px;
+}
+
+.pwa-home-categories {
+  margin-bottom: 11px;
+}
+
+.pwa-home-create {
+  min-height: 104px;
+  grid-template-columns: 50px minmax(0, 1fr) 18px;
+  gap: 13px;
+  padding: 15px;
+  border-radius: 14px;
+}
+
+.pwa-home-create::after {
+  inset: 6px;
+  border-radius: 10px;
+}
+
+.pwa-home-create-seal {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / .24);
+  border-radius: 13px;
+  background: rgb(255 255 255 / .10);
+  font-family: var(--font-serif);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pwa-home-create-copy {
+  gap: 1px;
+}
+
+.pwa-home-create-kicker {
+  color: rgb(255 250 242 / .72) !important;
+  font-size: 9.5px !important;
+  font-weight: 650;
+  letter-spacing: .16em;
+}
+
+.pwa-home-create-copy strong {
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-home-create-copy > small:last-child {
+  font-size: 11.5px;
+}
+
+.pwa-home-recent {
+  margin-top: 21px;
+}
+
+.pwa-home-recent-head {
+  align-items: center;
+  padding-bottom: 8px;
+}
+
+.pwa-home-recent-head h2 {
+  font-size: 15px;
+}
+
+.pwa-home-recent-head p {
+  margin-top: 2px;
+  font-size: 10px;
+}
+
+.pwa-home-recent-list {
+  gap: 6px;
+}
+
+.pwa-home .pwa-home-ledger {
+  display: grid;
+  min-height: 94px;
+  grid-template-areas:
+    "mark body eye"
+    "stats stats stats";
+  grid-template-columns: 30px minmax(0, 1fr) 36px;
+  align-items: start;
+  gap: 7px;
+  padding: 9px 5px 8px 9px;
+  border-radius: 12px;
+}
+
+.pwa-home-ledger-number {
+  position: absolute;
+  z-index: 2;
+  top: 9px;
+  right: 49px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  color: var(--muted);
+  background: var(--app-surface-muted, var(--surface-sunken));
+  font-size: 8.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.pwa-home .pwa-home-ledger-mark {
+  grid-area: mark;
+  width: 30px;
+  height: 30px;
+  margin-top: 1px;
+  border-radius: 9px;
+}
+
+.pwa-home .pwa-home-ledger-mark svg {
+  width: 17px;
+  height: 17px;
+}
+
+.pwa-home .pwa-home-ledger-body {
+  grid-area: body;
+  gap: 2px;
+  padding-right: 42px;
+}
+
+.pwa-home .pwa-home-ledger-top {
+  min-width: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.pwa-home .pwa-home-ledger-top strong {
+  display: -webkit-box;
+  width: auto;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 680;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.pwa-home .recent-pending-badge {
+  padding: 1px 4px;
+  font-size: 8px;
+}
+
+.pwa-home .pwa-home-ledger-meta {
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow: hidden;
+  font-size: 9.5px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-home .pwa-home-ledger-meta > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pwa-home .pwa-home-ledger-location {
+  max-width: 68px;
+  white-space: nowrap;
+}
+
+.pwa-home .pwa-home-ledger-note {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 0;
+  color: var(--muted);
+  background: transparent;
+  font-size: 9.5px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-home-ledger-stats {
+  display: grid;
+  min-width: 0;
+  grid-area: stats;
+  grid-template-columns: minmax(0, 1.8fr) minmax(62px, .8fr);
+  align-items: center;
+  gap: 5px;
+  margin-top: 1px;
+  padding-top: 7px;
+  border-top: 1px solid var(--app-separator, var(--line));
+}
+
+.pwa-home-ledger-stats > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 5px;
+}
+
+.pwa-home-ledger-stats > span + span {
+  border-left: 1px solid var(--app-separator, var(--line));
+}
+
+.pwa-home-ledger-stats small {
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1;
+}
+
+.pwa-home-ledger-stats b {
+  overflow: visible;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+  line-height: 1.35;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.pwa-home .pwa-home-ledger-eye {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: 36px;
+  height: 44px;
+  grid-area: eye;
+  place-items: center;
+  align-self: start;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  color: var(--muted);
+  background: transparent;
+}
+
+.pwa-home .pwa-home-ledger-eye svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 350px) {
+  .pwa-home-intro .pwa-home-title-line h1 {
+    font-size: 23px;
+  }
+
+  .pwa-home-family-inline {
+    max-width: 124px;
+  }
+
+  .pwa-home .pwa-home-ledger {
+    grid-template-columns: 26px minmax(0, 1fr) 32px;
+    gap: 5px;
+    padding-left: 7px;
+  }
+
+  .pwa-home-ledger-number {
+    right: 42px;
+  }
+
+  .pwa-home .pwa-home-ledger-body {
+    padding-right: 38px;
+  }
+
+  .pwa-home .pwa-home-ledger-mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .pwa-home-ledger-stats b {
+    font-size: 10.5px;
+  }
+
+  .pwa-home .pwa-home-ledger-eye {
+    width: 32px;
+  }
+}
+
+@media (min-width: 700px) {
+  .pwa-home .pwa-home-ledger {
+    grid-template-columns: 32px minmax(0, 1fr) 38px;
+    padding: 9px 6px 9px 10px;
+  }
+}
+
+/* 家庭页只展示家庭卡；密码、回收站、访问码与资料设置进入卡片后才出现。 */
+.pwa-home {
+  --pwa-entry-nav-height: 60px;
+}
+
+.pwa-root-page {
+  padding-bottom: 2px;
+}
+
+.pwa-root-heading {
+  min-height: 56px;
+  align-items: center;
+  padding-top: 2px;
+  padding-bottom: 12px;
+}
+
+.pwa-root-heading h1 {
+  font-size: 23px;
+}
+
+.pwa-root-heading p {
+  margin-top: 3px;
+  font-size: 10.5px;
+}
+
+.pwa-root-heading > button {
+  min-height: 40px;
+}
+
+.pwa-root-section {
+  margin-top: 14px;
+}
+
+.pwa-root-section > header {
+  padding-bottom: 7px;
+}
+
+.pwa-root-action-list button {
+  min-height: 54px;
+  padding: 8px 11px;
+}
+
+.pwa-root-action-list button > span {
+  gap: 2px;
+}
+
+.pwa-root-action-list strong {
+  font-size: 12.5px;
+}
+
+.pwa-root-action-list small {
+  font-size: 9.5px;
+}
+
+.pwa-root-action-list b {
+  font-size: 18px;
+}
+
+.pwa-family-overview {
+  gap: 7px;
+}
+
+.pwa-family-overview-total {
+  min-height: 122px;
+  padding: 12px;
+  border-radius: 14px;
+}
+
+.pwa-family-overview-total strong {
+  font-size: 34px;
+}
+
+.pwa-family-overview-grid {
+  gap: 6px;
+}
+
+.pwa-family-overview-grid article {
+  min-height: 58px;
+  padding: 9px;
+  border-radius: 11px;
+}
+
+.pwa-family-overview-grid strong {
+  font-size: 17px;
+}
+
+.pwa-family-list-section {
+  margin-top: 11px;
+}
+
+.pwa-family-list {
+  gap: 6px;
+}
+
+.pwa-family-list > button {
+  min-height: 70px;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 12px;
+}
+
+.pwa-family-list-seal {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+.pwa-family-list-copy {
+  gap: 2px;
+}
+
+.pwa-family-list-title strong {
+  font-size: 13px;
+}
+
+.pwa-family-list-copy small {
+  font-size: 9.5px;
+}
+
+.pwa-family-list > button > b {
+  font-size: 18px;
+}
+
+.pwa-family-detail-heading {
+  display: grid;
+  min-height: 72px;
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-content: start;
+  gap: 9px;
+  padding-top: 2px;
+  padding-bottom: 10px;
+}
+
+.pwa-family-detail-back {
+  display: inline-flex;
+  min-height: 40px !important;
+  align-items: center;
+  gap: 1px;
+  padding: 0 9px 0 6px !important;
+  border-radius: 10px !important;
+  color: var(--muted) !important;
+  background: var(--app-surface) !important;
+  font-size: 10.5px !important;
+}
+
+.pwa-family-detail-back svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pwa-family-detail-summary {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid var(--app-separator);
+  border-radius: 12px;
+  background: var(--app-surface);
+}
+
+.pwa-family-detail-summary > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pwa-family-detail-summary strong {
+  font-size: 12.5px;
+}
+
+.pwa-family-detail-summary small {
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.pwa-family-detail-summary > i {
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 8.5px;
+  font-style: normal;
+  font-weight: 650;
+}
+
+.pwa-family-menu-list {
+  overflow: hidden;
+  margin-top: 9px;
+  border: 1px solid var(--app-separator);
+  border-radius: 12px;
+  background: var(--app-surface);
+}
+
+.pwa-family-menu-list > button {
+  display: flex;
+  width: 100%;
+  min-height: 58px;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--app-separator);
+  color: var(--ink);
+  background: transparent;
+  text-align: left;
+}
+
+.pwa-family-menu-list > button:last-child {
+  border-bottom: 0;
+}
+
+.pwa-family-menu-list > button:active {
+  background: var(--app-surface-muted);
+}
+
+.pwa-family-menu-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pwa-family-menu-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.pwa-family-menu-list > button > span:nth-child(2) {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pwa-family-menu-list strong {
+  font-size: 12.5px;
+}
+
+.pwa-family-menu-list small {
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.pwa-family-menu-list > button > b {
+  color: var(--faint-deco);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.pwa-home-nav {
+  min-height: calc(var(--pwa-entry-nav-height) + env(safe-area-inset-bottom, 0px));
+  padding: 2px max(10px, env(safe-area-inset-right, 0px))
+    max(2px, env(safe-area-inset-bottom, 0px))
+    max(10px, env(safe-area-inset-left, 0px));
+}
+
+.pwa-home-nav button {
+  min-height: 54px;
+}
+
+@media (max-width: 360px) {
+  .pwa-family-overview-total {
+    min-height: 94px;
+  }
+}
+
+/* 家庭页一屏：统计、家庭卡与管理入口都在可视区域内。
+   1–4 个家庭用精简网格; 更多家庭改为单排横向卡片，禁止页面纵向滚动。 */
+.pwa-home.is-family-screen {
+  height: 100dvh;
+  padding-bottom: calc(var(--pwa-entry-nav-height) + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.pwa-home-main.is-family-screen {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  padding-bottom: 8px;
+  overflow: hidden;
+}
+
+.pwa-family-page {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pwa-family-page > .pwa-root-heading {
+  min-height: 50px;
+  flex: none;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 8px;
+}
+
+.pwa-family-page .pwa-root-heading h1 {
+  font-size: 21px;
+}
+
+.pwa-family-page .pwa-root-heading p {
+  margin-top: 1px;
+  font-size: 9.5px;
+}
+
+.pwa-family-page .pwa-root-heading > button {
+  min-height: 38px;
+  padding: 0 10px;
+  font-size: 10px;
+}
+
+.pwa-family-page .pwa-family-overview {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(112px, .9fr) minmax(0, 1.6fr);
+  gap: 6px;
+}
+
+.pwa-family-page .pwa-family-overview-total {
+  display: flex;
+  min-height: 122px;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 12px;
+  border-radius: 14px;
+}
+
+.pwa-family-page .pwa-family-overview-total span {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.pwa-family-page .pwa-family-overview-total strong {
+  color: var(--ink);
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -.045em;
+}
+
+.pwa-family-page .pwa-family-overview-total small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.pwa-family-page .pwa-family-overview-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pwa-family-page .pwa-family-overview-grid article {
+  min-height: 58px;
+  gap: 2px;
+  padding: 9px;
+  border-radius: 11px;
+}
+
+.pwa-family-page .pwa-family-overview-grid span,
+.pwa-family-page .pwa-family-overview-grid small {
+  overflow: hidden;
+  font-size: 10.5px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-family-page .pwa-family-overview-grid strong {
+  font-size: 17px;
+  line-height: 1.1;
+}
+
+.pwa-family-page .pwa-family-list-section {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.pwa-family-page .pwa-family-list-section > header {
+  flex: none;
+  padding-bottom: 5px;
+}
+
+.pwa-family-page .pwa-family-list-section > header h2 {
+  font-size: 12px;
+}
+
+.pwa-family-page .pwa-family-list-section > header p {
+  margin-top: 1px;
+  font-size: 8.5px;
+}
+
+.pwa-family-page .pwa-family-list {
+  min-height: 0;
+  flex: 1;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.pwa-family-page .pwa-family-list.family-count-1 {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.pwa-family-page .pwa-family-list.family-count-2,
+.pwa-family-page .pwa-family-list.family-count-3,
+.pwa-family-page .pwa-family-list.family-count-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+}
+
+.pwa-family-page .pwa-family-list.family-count-5 {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 3px;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+
+.pwa-family-page .pwa-family-list > button {
+  min-height: 74px;
+  grid-template-columns: 30px minmax(0, 1fr) 8px;
+  align-items: start;
+  gap: 7px;
+  padding: 8px;
+  border-radius: 10px;
+  scroll-snap-align: start;
+}
+
+.pwa-family-page .pwa-family-list.family-count-5 > button {
+  flex: 0 0 min(240px, 78vw);
+}
+
+.pwa-family-page .pwa-family-list-seal {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.pwa-family-page .pwa-family-list-copy {
+  gap: 1px;
+}
+
+.pwa-family-page .pwa-family-list-title {
+  gap: 3px;
+}
+
+.pwa-family-page .pwa-family-list-title strong {
+  overflow: hidden;
+  font-size: 11.5px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-family-page .pwa-family-list-title i,
+.pwa-family-page .pwa-family-list-title em {
+  padding: 1px 4px;
+  font-size: 7.5px;
+}
+
+.pwa-family-page .pwa-family-list-copy > small {
+  overflow: hidden;
+  font-size: 8px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-family-page .pwa-family-list-stats {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-2) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-family-page .pwa-family-list-stats span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pwa-family-page .pwa-family-list > button > b {
+  align-self: center;
+  font-size: 14px;
+}
+
+.pwa-family-page.is-detail .pwa-family-menu-list {
+  overflow: hidden;
+}
+
+.pwa-family-page.is-detail .pwa-family-menu-list > button {
+  min-height: 52px;
+}
+
+.pwa-root-action-list button.is-danger strong {
+  color: var(--danger, #a52b24);
+}
+
+.pwa-family-heading-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+
+.pwa-family-heading-actions > button {
+  min-height: 44px !important;
+  padding: 0 9px !important;
+  font-size: 10.5px !important;
+}
+
+.pwa-family-admin-section {
+  min-height: 0;
+  margin-top: 8px;
+}
+
+.pwa-family-admin-section .pwa-root-action-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  overflow: hidden;
+}
+
+.pwa-family-admin-section .pwa-root-action-list button {
+  min-height: 66px;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 8px 9px;
+  border: 1px solid var(--app-separator);
+  border-radius: 10px;
+  background: var(--app-surface);
+}
+
+.pwa-family-admin-section .pwa-root-action-list button:last-child {
+  border-bottom: 1px solid var(--app-separator);
+}
+
+.pwa-family-admin-section .pwa-root-action-list button:only-child {
+  grid-column: 1 / -1;
+}
+
+.pwa-family-admin-section .pwa-root-action-list strong {
+  font-size: 11.5px;
+}
+
+.pwa-family-admin-section .pwa-root-action-list small {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 8.5px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* 全局设置只保留应用、公开入口与备份；两列紧凑表面可在常见手机上不滚动。 */
+.pwa-root-settings {
+  padding-top: 2px;
+}
+
+.pwa-root-settings .pwa-root-heading {
+  min-height: 48px;
+  padding-bottom: 8px;
+}
+
+.pwa-root-settings .pwa-root-heading h1 {
+  font-size: 21px;
+}
+
+.pwa-root-settings .pwa-root-section {
+  margin-top: 9px;
+}
+
+.pwa-root-settings .pwa-root-section > header {
+  padding: 0 2px 5px;
+}
+
+.pwa-root-settings .pwa-root-section h2 {
+  font-size: 11px;
+}
+
+.pwa-root-settings .pwa-root-action-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.pwa-root-settings .pwa-root-action-list button {
+  min-height: 64px;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 8px 9px;
+  border: 1px solid var(--app-separator);
+  border-radius: 10px;
+  background: var(--app-surface);
+}
+
+.pwa-root-settings .pwa-root-action-list button:last-child {
+  border-bottom: 1px solid var(--app-separator);
+}
+
+.pwa-root-settings .pwa-root-action-list button:only-child {
+  grid-column: 1 / -1;
+}
+
+.pwa-root-settings .pwa-root-action-list strong {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.pwa-root-settings .pwa-root-action-list small {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 8.5px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.pwa-root-settings .pwa-root-footnote {
+  margin-top: 9px;
+  text-align: center;
+}
+
+@media (max-width: 360px) {
+  .pwa-family-page > .pwa-root-heading {
+    min-height: 46px;
+  }
+
+  .pwa-family-page .pwa-family-overview-total {
+    min-height: 102px;
+  }
+
+  .pwa-family-page .pwa-family-list > button {
+    grid-template-columns: 28px minmax(0, 1fr) 7px;
+    gap: 6px;
+    padding: 7px;
+  }
+
+  .pwa-family-page .pwa-family-list-seal {
+    width: 28px;
+    height: 28px;
+  }
+}

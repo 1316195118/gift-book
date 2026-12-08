@@ -188,13 +188,16 @@ func (s *Server) handleListFamilies(w http.ResponseWriter, r *http.Request) {
 	}
 	events, _ := s.store.ReadEvents()
 	counts := map[string]int{}
+	giftCounts := map[string]int{}
+	amounts := map[string]float64{}
 	lastActive := map[string]string{}
-	for _, event := range events {
+	for id, event := range events {
 		owner := familyIDOf(event)
 		if owner == "" {
 			owner = store.DefaultFamilyID
 		}
 		counts[owner]++
+		amounts[owner] += numberValue(event["totalAmount"])
 		stamp, _ := event["updatedAt"].(string)
 		if stamp == "" {
 			stamp, _ = event["createdAt"].(string)
@@ -202,11 +205,14 @@ func (s *Server) handleListFamilies(w http.ResponseWriter, r *http.Request) {
 		if stamp > lastActive[owner] {
 			lastActive[owner] = stamp
 		}
+		giftCounts[owner] += s.store.CountGifts(id)
 	}
 	list := make([]familyPublic, 0, len(families))
 	for id, rec := range families {
 		item := familyFromRecord(id, rec).public()
 		item.EventCount = counts[id]
+		item.GiftCount = giftCounts[id]
+		item.TotalAmount = amounts[id]
 		item.LastActiveAt = lastActive[id]
 		list = append(list, item)
 	}

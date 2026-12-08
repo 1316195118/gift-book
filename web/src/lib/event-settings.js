@@ -47,6 +47,17 @@ export function openSettings({ section = 'general' } = {}) {
   const ev = st.currentEvent
   if (!ev) return
   if (section === 'delete') return deleteEventFlow()
+  // 独立设置页的入口直接定位到对应分区，避免用户再次在长表单中寻找。
+  const sectionTargets = {
+    general: 'settings-section-general',
+    pagination: 'settings-section-pagination',
+    voice: 'settings-section-voice',
+    cover: 'settings-section-cover',
+    feedback: 'settings-section-feedback',
+    archive: 'settings-section-archive',
+    data: 'settings-section-data',
+    about: 'settings-section-about',
+  }
   bindFeedbackPrefs()
   selectedPerPage = Number(ev.perPage) === 8 || Number(ev.perPage) === 10 ? Number(ev.perPage) : 12
   const copy = copyOf(ev, st.homeCategory)
@@ -109,7 +120,7 @@ export function openSettings({ section = 'general' } = {}) {
 
   const html = `
     <div class="settings-form">
-      <section class="settings-section">
+      <section id="settings-section-general" class="settings-section">
         <h4 class="settings-title">基本信息</h4>
         <div class="field">
           ${label('edit-event-name-input', '事项名称', '<span class="req">*</span>')}
@@ -143,7 +154,7 @@ export function openSettings({ section = 'general' } = {}) {
         </div>
       </section>
 
-      <section class="settings-section">
+      <section id="settings-section-pagination" class="settings-section">
         <h4 class="settings-title">每页行数${hintIcon('每页 8 / 10 / 12 行，默认 12。改完总页数与本页小计会自动重算，统计口径不变。')}</h4>
         <div class="option-chips" role="group" aria-label="每页行数">
           ${[8, 10, 12].map((n) => `<button type="button" class="option-chip${selectedPerPage === n ? ' active' : ''}" data-per-page="${n}" aria-pressed="${selectedPerPage === n}">${n} 行</button>`).join('')}
@@ -157,7 +168,7 @@ export function openSettings({ section = 'general' } = {}) {
         </div>
       </section>
 
-      <section class="settings-section">
+      <section id="settings-section-voice" class="settings-section">
         <h4 class="settings-title">语音播报</h4>
         <div class="voice-toggle-row">
           <div><div class="voice-toggle-main">录入成功后朗读「姓名 + 金额」${hintIcon('关闭后不再播报，记录照常保存。')}</div></div>
@@ -189,7 +200,7 @@ export function openSettings({ section = 'general' } = {}) {
         </div>
       </section>
 
-      <section class="settings-section">
+      <section id="settings-section-cover" class="settings-section">
         <h4 class="settings-title">封面与收款</h4>
         <div class="field">
           ${label('edit-cover-image-upload', copy.bookTitle + '封面图', '', '尺寸建议 842 × 595px，格式 jpg/PNG，大小不超过 2MB。')}
@@ -199,7 +210,7 @@ export function openSettings({ section = 'general' } = {}) {
         <button type="button" id="edit-qr-btn" class="themed-button-secondary field-action">设置 / 更换收款码</button>
       </section>
 
-      <section class="settings-section">
+      <section id="settings-section-feedback" class="settings-section">
         <h4 class="settings-title">交互反馈${hintIcon('设备级偏好：切换后立即生效并保存在本机，不随账簿保存，也不影响账簿数据。')}</h4>
         <div class="voice-toggle-row">
           <div>
@@ -215,7 +226,7 @@ export function openSettings({ section = 'general' } = {}) {
         </div>
       </section>
 
-      <section class="settings-section">
+      <section id="settings-section-archive" class="settings-section">
         <h4 class="settings-title">结簿归档${hintIcon('结簿只影响这本账簿，不删除任何记录；其他设备刷新后会同步为只读。')}</h4>
         <div class="voice-toggle-row">
           <div>
@@ -225,7 +236,7 @@ export function openSettings({ section = 'general' } = {}) {
         <button type="button" id="edit-archive-btn" class="themed-button-secondary field-action">${ev.archived ? '解除结簿，恢复录入' : '结簿归档（设为只读）'}</button>
       </section>
 
-      <section class="settings-section">
+      <section id="settings-section-data" class="settings-section">
         <h4 class="settings-title">数据${hintIcon('导出的是当前账簿的密文数据，可在首页「备份」里还原；要备份全部账簿请用首页的备份。')}</h4>
         <button type="button" id="edit-guest-btn" class="themed-button-secondary field-action">宾客扫码登记…</button>
         <button type="button" id="edit-visit-btn" class="themed-button-secondary field-action">来访签到登记…</button>
@@ -235,9 +246,9 @@ export function openSettings({ section = 'general' } = {}) {
         <button type="button" id="edit-delete-btn" class="field-danger">删除这本账簿</button>
       </section>
 
-      <section class="settings-section">
+      <section id="settings-section-about" class="settings-section">
         <h4 class="settings-title">本机与关于</h4>
-        <p class="field-hint">电子礼簿 v${escapeHtml(st.version || '—')} · 构建 ${escapeHtml(st.build || '—')} · 网络 ${escapeHtml(netState.health.text)}</p>
+        <p class="field-hint">v${escapeHtml(st.version || '—')} · 构建 ${escapeHtml(st.build || '—')} · 网络 ${escapeHtml(netState.health.text)}</p>
         <button type="button" id="edit-about-btn" class="themed-button-secondary field-action">网络详情、更新说明与安装到桌面</button>
       </section>
     </div>`
@@ -292,6 +303,8 @@ export function openSettings({ section = 'general' } = {}) {
   ])
 
   afterModalRender(() => {
+    const target = document.getElementById(sectionTargets[section])
+    if (target) target.scrollIntoView({ block: 'start' })
     document.getElementById('gb-add-page-rule')?.addEventListener('click', () => {
       pageRulesDraft = collectPageRules()
       const last = pageRulesDraft[pageRulesDraft.length - 1]

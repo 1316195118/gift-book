@@ -18,12 +18,55 @@ export const INSTALL_COPY = {
 let deferredPrompt = null
 let listenersReady = false
 
-// 判断应用是否已以独立窗口或主屏应用模式运行。
+// Web App Manifest 允许安装后的窗口使用多种显示模式。
+// 只检查 standalone 会漏掉 Chrome / Edge 的 minimal-ui、fullscreen 和桌面窗口覆盖模式，
+// 结果是安装在桌面上的 App 仍落到普通浏览器页面。顺序只用于记录命中的模式。
+export const APP_DISPLAY_MODES = Object.freeze([
+  'standalone',
+  'minimal-ui',
+  'fullscreen',
+  'window-controls-overlay',
+])
+
+// Manifest 的 start_url 带上此参数，作为 iOS 未暴露 display-mode 时的启动兜底。
+export const PWA_LAUNCH_PARAM = 'app'
+export const PWA_LAUNCH_VALUE = 'pwa'
+
+// 判断当前地址是否由主屏幕清单显式启动；普通站点链接不会带这个参数。
+export function isExplicitAppLaunch(url = typeof window === 'undefined' ? '' : window.location.href) {
+  if (!url) return false
+  try {
+    const launchUrl = new URL(url, 'http://localhost')
+    return launchUrl.searchParams.get(PWA_LAUNCH_PARAM) === PWA_LAUNCH_VALUE
+  } catch {
+    return false
+  }
+}
+
+// 返回当前命中的 App 显示模式；普通标签页返回 browser。
+// 每个 matchMedia 单独容错：某些旧 WebView 会拒绝未知的 display-mode 查询。
+export function getAppDisplayMode() {
+  if (typeof window === 'undefined') return 'browser'
+  // iOS 的 navigator.standalone 最稳定，优先检查可避开部分 Safari 版本
+  // 对 display-mode 媒体查询返回 false 的兼容问题。
+  if (window.navigator?.standalone === true) return 'standalone'
+  if (isExplicitAppLaunch()) return 'standalone'
+  for (const mode of APP_DISPLAY_MODES) {
+    try {
+      if (window.matchMedia?.(`(display-mode: ${mode})`)?.matches) return mode
+    } catch {
+      // 未知媒体查询不影响继续检查其他安装模式。
+    }
+  }
+  if (typeof document !== 'undefined' && document.referrer?.includes('android-app://')) {
+    return 'standalone'
+  }
+  return 'browser'
+}
+
+// 判断页面是否已以主屏幕 App 模式打开，涵盖 iOS、Android 和桌面 PWA。
 export function isStandalone() {
-  if (typeof window === 'undefined') return false
-  return window.matchMedia?.('(display-mode: standalone)').matches ||
-    window.navigator.standalone === true ||
-    document.referrer.includes('android-app://')
+  return getAppDisplayMode() !== 'browser'
 }
 
 // 判断 App 专属样式是否已经加载成功；普通浏览器不会命中。

@@ -1,5 +1,56 @@
 <template>
-  <div id="template-screen" class="home-screen-wrap">
+  <div v-if="pwaAppMode" id="template-screen" class="pwa-template pwa-template-screen">
+    <header class="pwa-flow-bar">
+      <button type="button" class="pwa-flow-back" aria-label="返回首页" @click="showHome">
+        <span aria-hidden="true"></span>
+        返回
+      </button>
+      <div class="pwa-flow-heading">
+        <b>新建账簿</b>
+        <small>选择场景</small>
+      </div>
+      <div class="pwa-flow-progress" aria-label="第 1 步，共 2 步">
+        <span class="is-active"></span>
+        <span></span>
+      </div>
+    </header>
+
+    <main class="pwa-template-main">
+      <div class="pwa-flow-intro">
+        <h1 id="tpl-title">这本账簿用于什么场合？</h1>
+        <p id="tpl-sub">场景会带入合适的名称、语气与封面，下一步仍可修改。</p>
+      </div>
+
+      <div id="template-grid" class="tpl-grid">
+        <div
+          v-for="template in templates"
+          :key="template.key"
+          class="tpl-card"
+          :data-tpl="template.key"
+          role="button"
+          tabindex="0"
+          :aria-label="`使用${template.name}模板`"
+          @click="select(template.key)"
+          @keydown.enter.prevent="select(template.key)"
+          @keydown.space.prevent="select(template.key)"
+        >
+          <div class="tpl-cover" v-html="coverFor(template.key)"></div>
+          <div class="tpl-body">
+            <span class="tpl-tag">{{ template.sub }}</span>
+            <h3>{{ template.name }}</h3>
+            <p>{{ template.desc }}</p>
+          </div>
+          <span class="pwa-template-select" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg>
+          </span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div v-else id="template-screen" class="home-screen-wrap">
     <div class="home-inner">
       <button type="button" class="back-link" @click="showHome">← 返回首页</button>
       <div class="home-hero">
@@ -40,7 +91,9 @@ import { state as st } from '../store.js'
 import { templatesFor, themeForCategory } from '../lib/content.js'
 import { renderCoverMarkup } from '../lib/cover.js'
 import { showHome, showSetup } from '../bootstrap.js'
+import { isPwaAppMode } from '../lib/install.js'
 
+const pwaAppMode = isPwaAppMode()
 const templates = computed(() => templatesFor(st.homeCategory))
 
 // 为模板分类选择对应的封面资源。

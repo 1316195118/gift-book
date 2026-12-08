@@ -42,7 +42,7 @@ export function filterGifts(gifts, nameTerm, amountQuery, options = {}) {
     .filter(({ gift }) => {
       const data = gift?.data
       if (!data) return false
-      const names = [data.name, data.giverName, gift.giverName, gift.name].filter(Boolean).map(normalizeName)
+      const names = [data.name, data.phone, data.giverName, gift.giverName, gift.name].filter(Boolean).map(normalizeName)
       if (term && !names.some((name) => name.includes(term))) return false
       if (!matchAmount(data.amount, amountQuery)) return false
       if (options.relation && data.relation !== options.relation) return false

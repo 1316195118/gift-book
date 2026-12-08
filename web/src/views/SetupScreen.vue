@@ -1,6 +1,208 @@
 <template>
-  <div id="app-container">
-    <div id="setup-screen">
+  <div v-if="pwaAppMode" id="app-container">
+    <div id="setup-screen" class="pwa-setup">
+      <header class="pwa-flow-bar pwa-setup-bar">
+        <button type="button" class="pwa-flow-back" aria-label="返回首页" @click="showHome">
+          <span aria-hidden="true"></span>
+          返回
+        </button>
+        <div class="pwa-flow-heading">
+          <b>新建账簿</b>
+          <small>确认资料</small>
+        </div>
+        <div class="pwa-flow-progress" aria-label="第 2 步，共 2 步">
+          <span class="is-active"></span>
+          <span class="is-active"></span>
+        </div>
+      </header>
+
+      <main class="pwa-setup-main">
+        <section class="pwa-setup-hero pwa-flow-intro" aria-labelledby="setup-sub">
+          <div class="pwa-setup-preview" id="preview-cover" v-html="previewCover"></div>
+          <div class="pwa-setup-hero-copy">
+            <span>{{ isSolemn ? '白事账簿' : isCustom ? '自定义账簿' : '红事账簿' }}</span>
+            <h1 class="setup-title">建立这本账簿</h1>
+            <p class="setup-sub" id="setup-sub">确认名称与时间，创建后直接开始登记。</p>
+          </div>
+        </section>
+
+        <button
+          v-if="existingOptions.length"
+          type="button"
+          class="pwa-setup-existing-toggle"
+          :aria-expanded="Boolean(selectedExisting)"
+          @click="selectedExisting = selectedExisting ? '' : existingOptions[0].id"
+        >
+          <span>已有账簿需要继续？</span>
+          <b>{{ selectedExisting ? '收起' : '选择进入' }}</b>
+        </button>
+        <div v-if="existingOptions.length && selectedExisting" class="pwa-setup-existing">
+          <select v-model="selectedExisting" aria-label="选择已有账簿">
+            <option v-for="ev in existingOptions" :key="ev.id" :value="ev.id">{{ ev.name }}</option>
+          </select>
+          <button type="button" class="setup-btn-primary" @click="enterExisting">进入账簿</button>
+        </div>
+
+        <form class="pwa-setup-form" autocomplete="off" @submit.prevent="submit">
+          <section class="pwa-form-group" aria-labelledby="pwa-setup-basics">
+            <header>
+              <h2 id="pwa-setup-basics">账簿资料</h2>
+              <span>名称与时间会显示在账页和导出封面</span>
+            </header>
+
+            <label class="pwa-setup-field" for="event-name">
+              <span>账簿名称 <i>必填</i></span>
+              <input v-model="form.name" type="text" id="event-name" :placeholder="copy.namePh" required class="setup-input" />
+            </label>
+
+            <label v-if="isCustom" class="pwa-setup-field" for="event-template-name">
+              <span>场景名称</span>
+              <input
+                v-model="form.templateName"
+                type="text"
+                id="event-template-name"
+                placeholder="例如：班费、活动收款、营业款"
+                maxlength="40"
+                class="setup-input"
+              />
+              <small>用于首页标签和封面题签，不会改变账簿名称。</small>
+            </label>
+
+            <div class="pwa-setup-time-grid">
+              <fieldset class="pwa-setup-field">
+                <legend>开始时间</legend>
+                <input v-model="form.startDate" type="date" id="start-date" required class="setup-input" aria-label="开始日期" />
+                <input v-model="form.startTime" type="time" id="start-time" required class="setup-input" aria-label="开始时间" />
+              </fieldset>
+              <fieldset class="pwa-setup-field">
+                <legend>结束时间</legend>
+                <input v-model="form.endDate" type="date" id="end-date" required class="setup-input" aria-label="结束日期" />
+                <input v-model="form.endTime" type="time" id="end-time" required class="setup-input" aria-label="结束时间" />
+              </fieldset>
+            </div>
+
+            <label class="pwa-setup-field" for="event-location">
+              <span id="setup-location-label">{{ copy.locationLabel }} <i>可选</i></span>
+              <input v-model="form.location" type="text" id="event-location" :placeholder="copy.locationPh" class="setup-input" maxlength="200" />
+            </label>
+
+            <label class="pwa-setup-field" for="event-note">
+              <span>备注 <i>可选</i></span>
+              <input v-model="form.note" type="text" id="event-note" :placeholder="copy.notePh" class="setup-input" maxlength="4000" />
+            </label>
+          </section>
+
+          <section class="pwa-form-group" aria-labelledby="pwa-setup-security">
+            <header>
+              <h2 id="pwa-setup-security">访问与安全</h2>
+              <span>管理密码用于修改账簿；多人登记共用同一本账簿</span>
+            </header>
+
+            <div class="pwa-setup-field">
+              <span>
+                管理密码
+                <i>建议设置</i>
+                <button
+                  type="button"
+                  class="pwa-field-help"
+                  :aria-label="pwdHelp"
+                  :data-hint="pwdHelp"
+                >?</button>
+              </span>
+              <input
+                v-model="form.password"
+                type="password"
+                id="admin-password"
+                placeholder="留空则不设密码"
+                aria-label="管理密码"
+                class="setup-input"
+                autocomplete="new-password"
+              />
+            </div>
+
+            <label class="pwa-setup-field" for="admin-password-confirm">
+              <span>确认管理密码</span>
+              <input
+                v-model="form.passwordConfirm"
+                type="password"
+                id="admin-password-confirm"
+                placeholder="再次输入"
+                class="setup-input"
+                autocomplete="new-password"
+              />
+            </label>
+          </section>
+
+          <details class="setup-more pwa-setup-more" ref="moreDetails">
+            <summary class="setup-more-summary">
+              <span>封面、图片与语音</span>
+              <b>可选设置</b>
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.3 7.3a1 1 0 0 1 1.4 0l3.3 3.3 3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z" clip-rule="evenodd" />
+              </svg>
+            </summary>
+            <div class="setup-more-body pwa-setup-more-body">
+              <div class="pwa-setup-field">
+                <span>封面样式</span>
+                <div id="cover-style-grid" class="cover-style-grid">
+                  <button
+                    v-for="style in coverStyles"
+                    :key="style.id"
+                    type="button"
+                    class="cover-style-item"
+                    :class="{ active: selectedStyle === style.id }"
+                    :aria-pressed="selectedStyle === style.id"
+                    :title="style.name"
+                    @click="selectedStyle = style.id"
+                  >
+                    <span class="cover-style-thumb" v-html="coverFor(style.id)"></span>
+                    <span class="cover-style-name">{{ style.name }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <label class="pwa-setup-field" for="cover-image-upload">
+                <span>上传封面图 <i>可选</i></span>
+                <input type="file" id="cover-image-upload" accept="image/*" class="setup-file" @change="onCoverFile" />
+                <small>建议 595 × 842px、小于 2MB。</small>
+                <img
+                  v-if="coverPreview"
+                  :src="coverPreview"
+                  alt="封面预览"
+                  class="cover-edit-preview"
+                  width="595"
+                  height="842"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </label>
+
+              <label class="pwa-setup-field" for="event-voice">
+                <span>语音播报音色</span>
+                <select v-model="form.voiceName" id="event-voice">
+                  <option value="">默认音色</option>
+                  <optgroup v-for="group in voiceGroups" :key="group.label" :label="group.label">
+                    <option v-for="option in group.options" :key="option.value" :value="option.value">{{ option.label }}</option>
+                  </optgroup>
+                </select>
+                <button type="button" id="preview-create-voice-btn" class="setup-btn-ghost" @click="preview">试听</button>
+                <small id="voice-hint">{{ voiceHintText }}</small>
+              </label>
+            </div>
+          </details>
+
+          <div class="pwa-setup-submit-dock">
+            <button type="submit" class="setup-submit" :disabled="submitting">
+              {{ submitting ? '正在创建…' : '创建并开始记账' }}
+            </button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <div v-else id="app-container">
+    <div id="setup-screen" :class="{ 'pwa-setup': pwaAppMode }">
       <div class="setup-head">
         <button type="button" class="back-link" @click="showHome">← 返回首页</button>
         <div class="setup-badge">{{ isSolemn ? '白 事' : isCustom ? '自 定 义' : '红 事' }}</div>
@@ -164,8 +366,10 @@ import { alert as showAlert } from '../lib/modal.js'
 import { maybePromptAutoBackup } from '../lib/autobackup-prompt.js'
 import { buildVoiceGroups, voiceHint, previewVoice, resolveVoice } from '../lib/voice.js'
 import { celebrate, solemnAck } from '../lib/feedback.js'
+import { isPwaAppMode } from '../lib/install.js'
 
 const MAX_COVER_IMAGE_SIZE = 2 * 1024 * 1024
+const pwaAppMode = isPwaAppMode()
 
 const copy = computed(() => copyOf(null, st.homeCategory))
 // 管理密码的说明收进「?」：既保留首次使用的解释，又不让表单多两行文字。

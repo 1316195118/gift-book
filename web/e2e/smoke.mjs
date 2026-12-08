@@ -53,6 +53,8 @@ const openMobileTools = async () => {
 
 // PWA 切到账页；普通浏览器用原有的「礼簿」快速跳转定位同一区域。
 const showMobileLedger = async () => {
+  // 录入后焦点可能仍停在姓名框；普通浏览器的快捷条会按设计暂时隐藏，先收起软键盘再操作。
+  await page.evaluate(() => document.activeElement?.blur())
   if (await page.locator('#mobile-tab-ledger').count()) {
     await page.locator('#mobile-tab-ledger').click()
   } else {
@@ -114,28 +116,37 @@ try {
     if (!(await page.getByText('可能重复录入').count())) throw new Error('未出现近邻提醒')
   })
   await step('占位删除可撤销', async () => {
-    await page.locator('#submit-blank-btn').click(); await page.waitForTimeout(500)
-    await page.getByText('跳过并占位', { exact: true }).first().click({ force: true }); await page.waitForTimeout(900)
+    // PWA 与普通浏览器使用不同 App 外壳，但都走同一套占位、删除和撤销行为。
+    const usingPwa = await page.locator('#pwa-entry-page').isVisible().catch(() => false)
+    const blankButton = usingPwa ? page.locator('.pwa-skip-entry') : page.locator('#submit-blank-btn')
+    await blankButton.click()
+    await page.getByText('跳过并占位', { exact: true }).first().click(); await page.waitForTimeout(900)
     await showMobileLedger()
-    await page.locator('#gift-book-content .name-cell').filter({ hasText: '跳过' }).first().click({ force: true }); await page.waitForTimeout(700)
-    await page.getByText('删除这一行', { exact: true }).first().click({ force: true }); await page.waitForTimeout(700)
-    await page.locator('.modal-btn-danger').last().click({ force: true }); await page.waitForTimeout(900)
+    const blankRow = usingPwa
+      ? page.locator('.pwa-ledger-row.is-blank').first()
+      : page.locator('#gift-book-content .name-cell').filter({ hasText: '跳过' }).first()
+    await blankRow.click(); await page.waitForTimeout(700)
+    await page.getByText('删除这一行', { exact: true }).first().click(); await page.waitForTimeout(700)
+    await page.getByRole('button', { name: '删除', exact: true }).last().click(); await page.waitForTimeout(900)
     if (!(await page.getByText('撤销', { exact: true }).first().count())) throw new Error('无撤销按钮')
     await page.getByText('撤销', { exact: true }).first().click(); await page.waitForTimeout(900)
-    if (!(await page.locator('#gift-book-content .name-cell').filter({ hasText: '跳过' }).first().count())) throw new Error('撤销后未恢复')
+    const restored = usingPwa
+      ? page.locator('.pwa-ledger-row.is-blank').first()
+      : page.locator('#gift-book-content .name-cell').filter({ hasText: '跳过' }).first()
+    if (!(await restored.count())) throw new Error('撤销后未恢复')
   })
   await step('统计弹窗', async () => {
     await openMobileTools()
-    await page.locator('#stats-btn').click(); await page.waitForTimeout(500)
+    await page.locator('#stats-btn:visible').click(); await page.waitForTimeout(500)
     await page.keyboard.press('Escape'); await page.waitForTimeout(300)
   })
   await step('导出弹窗', async () => {
     await openMobileTools()
-    await page.locator('#export-btn').click(); await page.waitForTimeout(500)
+    await page.locator('#export-btn:visible').click(); await page.waitForTimeout(500)
     await page.keyboard.press('Escape'); await page.waitForTimeout(300)
   })
 } catch (error) {
-  console.error('FAIL:', error.message.split('\n')[0])
+  console.error('FAIL:', error.message)
   errors.push('STEPFAIL ' + error.message.split('\n')[0])
 } finally {
   console.log('errors:', errors.length ? errors.join('\n') : 'none')

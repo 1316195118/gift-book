@@ -464,7 +464,12 @@
 }
 
 .family-admin-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   margin-top: 10px;
+  padding: 0 8px;
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -3872,4 +3877,165 @@
   :root:not(.motion-full) .gb-update-card { animation: none; }
   :root:not(.motion-full) .gb-update-track span,
   :root:not(.motion-full) .gb-update-ring-value { transition: none; }
+}
+
+/* 普通浏览器录入页：最近一笔回执同样置于表单最上方。 */
+.entry-last-card {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.entry-last-card > header,
+.entry-last-card > footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.entry-last-card > header {
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .03em;
+}
+
+.entry-last-card > header time {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.entry-last-card .last-entry-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.entry-last-card .last-entry-main strong {
+  display: block;
+  color: var(--ink);
+  font-size: 21px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.entry-last-card .last-entry-main p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.entry-last-card .last-entry-main > b {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.entry-last-card .last-entry-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.entry-last-card .last-entry-tags span {
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  background: var(--surface-sunken);
+  font-size: 10.5px;
+}
+
+.entry-last-card .last-entry-note,
+.entry-last-card .last-entry-placeholder {
+  margin: 0;
+  padding: 10px 11px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.entry-last-card .last-entry-jump {
+  width: max-content;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  color: var(--accent);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.entry-last-card > footer {
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.entry-last-card > footer b {
+  margin-left: auto;
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.entry-last-card > footer small {
+  width: 100%;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.entry-last-card > header {
+  color: var(--muted);
+}
+
+.entry-last-card > header > span {
+  color: var(--accent);
+}
+
+.entry-last-card .last-entry-main strong {
+  font-family: var(--font-serif);
+}
+
+.entry-last-card .last-entry-main > b {
+  color: var(--accent);
+}
+
+.entry-last-card .last-entry-placeholder,
+.entry-last-card .last-entry-note {
+  color: var(--ink-2);
+  background: var(--surface-sunken);
+}
+
+.entry-phone input {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 7px;
+  padding: 0 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+@media (max-width: 480px) {
+  .entry-last-card .last-entry-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .entry-last-card .last-entry-main > b {
+    font-size: 19px;
+  }
 }

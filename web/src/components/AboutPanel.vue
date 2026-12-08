@@ -1,7 +1,7 @@
 <template>
   <div class="gb-about">
     <div class="gb-about-version">
-      <b>电子礼簿 v{{ st.version || '—' }}</b>
+      <b>版本 v{{ st.version || '—' }}</b>
       <span>构建 {{ st.build || '—' }}</span>
     </div>
     <div class="gb-about-list">

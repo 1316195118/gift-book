@@ -44,11 +44,13 @@ export async function submitGift(giftData, resetForm) {
   if (st.locked) return showAlert('账簿已锁定', '请先解锁账簿后再录入。')
   const name = String(giftData.name || '').trim()
   const amountText = String(giftData.amount ?? '')
+  const phone = String(giftData.phone || '').trim()
   const type = giftData.type
   const remarks = String(giftData.remarks || '').trim()
   const relation = String(giftData.relation || '').trim()
   if (!name || !amountText || !type) return showAlert('信息不完整', '请输入姓名、金额并选择收款方式。')
   if (Array.from(name).length > MAX_GIFT_NAME) return showAlert('姓名过长', `姓名请控制在 ${MAX_GIFT_NAME} 个字以内。`)
+  if (Array.from(phone).length > 40) return showAlert('联系方式过长', '联系方式请控制在 40 个字符以内。')
   const amount = Number(amountText)
   if (!Number.isFinite(amount) || amount < MIN_GIFT_AMOUNT || amount > MAX_GIFT_AMOUNT) {
     return showAlert('金额超出范围', `单笔金额需在 ${MIN_GIFT_AMOUNT} ~ ${MAX_GIFT_AMOUNT.toLocaleString('zh-CN')} 元之间。`)
@@ -66,11 +68,11 @@ export async function submitGift(giftData, resetForm) {
   if (outOfTime && isSolemnEvent(st.currentEvent, st.homeCategory)) {
     return showAlert('白事已停止录入', '这本白事账簿已超出设定的起止时间，录入已关闭。\n如确需补录，请先在「设置」里调整结束时间。')
   }
-  showConfirmation(name, amount, remarks, relation, sameName.length > 0, exactMatch, outOfTime, type, resetForm)
+  showConfirmation(name, amount, phone, remarks, relation, sameName.length > 0, exactMatch, outOfTime, type, resetForm)
 }
 
 // 显示提交前确认信息并返回用户选择。
-function showConfirmation(name, amount, remarks, relation, nameExists, exactMatch, outOfTime, type, resetForm) {
+function showConfirmation(name, amount, phone, remarks, relation, nameExists, exactMatch, outOfTime, type, resetForm) {
   const copy = copyOf(st.currentEvent, st.homeCategory)
   let title = '请确认录入信息'
   // 这个窗口每录一笔都会看一次，所以把要核对的三项立起来：
@@ -78,8 +80,10 @@ function showConfirmation(name, amount, remarks, relation, nameExists, exactMatc
   let body = `
     <dl class="confirm-slip">
       <div><dt>${copy.confirmGuestLabel}</dt><dd class="confirm-name">${escapeHtml(name)}</dd></div>
+      ${phone ? `<div><dt>联系方式</dt><dd>${escapeHtml(phone)}</dd></div>` : ''}
       <div><dt>金额</dt><dd class="confirm-amount">${formatCurrency(amount)}</dd></div>
       ${relation ? `<div><dt>关系</dt><dd>${escapeHtml(relation)}</dd></div>` : ''}
+      ${type ? `<div><dt>收款方式</dt><dd>${escapeHtml(type)}</dd></div>` : ''}
       <div><dt>大写</dt><dd class="confirm-chinese">${amountToChinese(amount)}</dd></div>
     </dl>`
   if (exactMatch) {
@@ -119,7 +123,7 @@ function showConfirmation(name, amount, remarks, relation, nameExists, exactMatc
       handler: async () => {
         if (confirmed) return
         confirmed = true
-        await saveGift({ name, amount, type, remarks: finalRemarks, relation }, resetForm)
+        await saveGift({ name, amount, phone, type, remarks: finalRemarks, relation }, resetForm)
       },
     },
   ])
@@ -218,6 +222,10 @@ async function saveGiftInner(giftData, resetForm, timestampOverride) {
           index: st.gifts.findIndex((g) => g.id === createdGift.id),
           name: giftData.name,
           amount: giftData.amount,
+          phone: giftData.phone,
+          relation: giftData.relation,
+          type: giftData.type,
+          remarks: giftData.remarks,
         })
       }
     } else {
@@ -254,7 +262,15 @@ async function handleOffline(record, giftData, item, serverIssue, fullGift = nul
     data: displayData,
   })
   st.currentPage = pageOfIndexFor(st.gifts.length - 1, st.gifts.length)
-  markRecentEntry({ index: st.gifts.length - 1, name: giftData.name, amount: giftData.amount })
+  markRecentEntry({
+    index: st.gifts.length - 1,
+    name: giftData.name,
+    amount: giftData.amount,
+    phone: giftData.phone,
+    relation: giftData.relation,
+    type: giftData.type,
+    remarks: giftData.remarks,
+  })
   if (serverIssue) {
     setSyncStatus('服务暂时不可用，这一笔已加密暂存在本机，恢复后会自动补传。', true)
     return
@@ -376,6 +392,10 @@ export function openGiftDetails(index) {
         <button class="text-sm text-blue-600 hover:underline px-2 py-1" data-edit="name">纠错</button>
       </div>
       <div class="flex justify-between items-center p-2 hover:bg-gray-50 rounded">
+        <div><strong>电话 / 联系方式:</strong> <span class="ml-2">${data.phone ? escapeHtml(data.phone) : '未填写'}</span></div>
+        <button class="text-sm text-blue-600 hover:underline px-2 py-1" data-edit="phone">修改</button>
+      </div>
+      <div class="flex justify-between items-center p-2 hover:bg-gray-50 rounded">
         <div><p><strong>金额:</strong> <span class="font-bold themed-text text-lg ml-2">${formatCurrency(data.amount)}</span></p><p class="text-sm text-gray-500 mt-1"><strong>类型:</strong> ${escapeHtml(data.type)}</p></div>
         <button class="text-sm text-blue-600 hover:underline px-2 py-1" data-edit="amount">修改</button>
       </div>
@@ -465,6 +485,8 @@ function showInlineEdit(index, field) {
     // 历史数据可能存了不在预设里的关系，补进这一组免得改不了。
     const options = RELATION_OPTIONS.includes(current) ? RELATION_OPTIONS : [current, ...RELATION_OPTIONS]
     html = `<div class="themed-edit-area"><label>修改关系</label><div class="flex flex-wrap gap-x-3 gap-y-1 mb-2">${options.map((r) => `<label class="flex items-center text-sm font-normal"><input type="radio" name="inline-edit-relation" value="${escapeHtml(r)}" ${current === r ? 'checked' : ''} class="mr-1 themed-ring" />${escapeHtml(r)}</label>`).join('')}</div><p class="text-xs text-gray-500 mb-2">修改会写入历史痕迹。</p><div class="flex justify-end space-x-2"><button class="text-sm px-3 py-1 rounded themed-button-secondary border" data-cancel>取消</button><button class="text-sm px-3 py-1 rounded themed-button-primary" data-save>验证并保存</button></div></div>`
+  } else if (field === 'phone') {
+    html = `<div class="themed-edit-area"><label>修改电话 / 联系方式</label><input type="tel" id="inline-edit-phone" value="${escapeHtml(data.phone || '')}" maxlength="40" class="w-full p-2 border rounded themed-ring mb-2" /><div class="flex justify-end space-x-2"><button class="text-sm px-3 py-1 rounded themed-button-secondary border" data-cancel>取消</button><button class="text-sm px-3 py-1 rounded themed-button-primary" data-save>验证并保存</button></div></div>`
   } else if (field === 'return') {
     const returns = returnRecordsOf(data)
     const total = totalReturnedOf(data)
@@ -502,6 +524,11 @@ function showInlineEdit(index, field) {
       const before = data.relation || RELATION_FALLBACK
       if (relation === before) return openGiftDetails(index)
       await updateWithHistory(index, { relation }, `将关系由 “${before}” 修改为 “${relation}”`)
+    } else if (field === 'phone') {
+      const next = document.getElementById('inline-edit-phone').value.trim()
+      if (next === (data.phone || '')) return openGiftDetails(index)
+      if (Array.from(next).length > 40) return showAlert('联系方式过长', '联系方式请控制在 40 个字符以内。')
+      await updateWithHistory(index, { phone: next }, `将联系方式由 “${data.phone || '（空）'}” 修改为 “${next || '（空）'}”`)
     } else if (field === 'return') {
       const amount = parseFloat(document.getElementById('inline-return-amount')?.value)
       const note = document.getElementById('inline-return-note')?.value.trim() || ''

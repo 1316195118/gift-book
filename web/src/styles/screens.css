@@ -3500,7 +3500,14 @@ body.theme-solemn .hero-book-art .book {
 
 @media (max-width: 720px) {
   #app-container {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 录入时让出拇指区：输入框聚焦期间收起快捷条，软键盘和确认按钮不会互相挤压。 */
+  #app-container:has(.entry-panel input:focus, .entry-panel textarea:focus, .entry-panel select:focus) .mobile-jump {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(8px);
   }
 
   #app-container:has(.entry-receipt) .mobile-jump {
@@ -3509,5 +3516,11 @@ body.theme-solemn .hero-book-art .book {
 
   .entry-receipt {
     bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 普通浏览器的提交条在文档流末尾；给底部快捷条再留安全区，
+     避免 320–375px 窄屏展开更多字段后把主按钮压到跳转条下面。 */
+  html:not(.pwa-app-mode) .entry-panel:has(.entry-submit-row) {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
   }
 }

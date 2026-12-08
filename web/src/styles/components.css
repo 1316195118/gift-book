@@ -63,6 +63,15 @@
   color: var(--accent-ink);
 }
 
+/* 对话框中的确认与取消按钮统一满足 44px 触控高度。 */
+#modal-container .themed-button-primary,
+#modal-container .modal-btn-primary,
+#modal-container .modal-btn-ghost,
+#modal-container .modal-btn-danger {
+  min-height: 44px;
+  height: 44px;
+}
+
 .themed-button-primary:hover,
 .modal-btn-primary:hover,
 .setup-btn-primary:hover,
@@ -1615,7 +1624,8 @@ body.theme-solemn #modal-container {
 
 .family-default-btn {
   width: 100%;
-  height: 42px;
+  min-height: 44px;
+  height: 44px;
   margin-top: var(--sp-3);
   border: 1px solid var(--line);
   border-radius: var(--r-md);

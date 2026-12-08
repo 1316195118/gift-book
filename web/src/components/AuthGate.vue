@@ -1,7 +1,14 @@
 <template>
-  <div class="auth-gate">
+  <div class="auth-gate" :class="{ 'pwa-auth-gate': pwaAppMode }">
     <div class="auth-card">
-      <div class="auth-seal" aria-hidden="true">礼</div>
+      <header v-if="pwaAppMode" class="pwa-gate-brand">
+        <span class="pwa-gate-seal" aria-hidden="true">礼</span>
+        <span class="pwa-gate-brand-copy">
+          <small>站点管理员</small>
+        </span>
+        <span class="pwa-gate-mode">主屏模式</span>
+      </header>
+      <div v-else class="auth-seal" aria-hidden="true">礼</div>
       <h1>{{ isSetup ? '设置管理员密码' : '管理员登录' }}</h1>
       <p v-if="isSetup">设置后，管理员用这个密码进入所有家庭，并管理家庭与整站备份。普通家庭成员仍用各自的家庭访问码，不受影响。</p>
       <p v-else>请输入管理员密码。登录后可进入所有家庭，家庭访问码会自动放行。</p>
@@ -39,10 +46,12 @@
 import { computed, ref } from 'vue'
 import { api } from '../lib/api.js'
 import { state as st } from '../store.js'
+import { isPwaAppMode } from '../lib/install.js'
 
 const props = defineProps({ mode: { type: String, default: 'login' } })
 const emit = defineEmits(['submitted', 'cancel'])
 
+const pwaAppMode = isPwaAppMode()
 const isSetup = computed(() => props.mode === 'setup')
 
 const password = ref('')

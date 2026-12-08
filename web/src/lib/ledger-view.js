@@ -18,12 +18,13 @@ const PAYMENT_TYPES = ['现金', '支付宝', '微信', '其他']
 export { RELATION_OPTIONS, RELATION_FALLBACK } from './content.js'
 
 // 录入表单状态放在模块级 reactive 里，切换页面后仍保留半填内容。
-export const entry = reactive({ name: '', amount: '', type: '现金', remarks: '', relation: '' })
+export const entry = reactive({ name: '', amount: '', phone: '', type: '现金', remarks: '', relation: '' })
 
 // 清空录入表单并恢复默认收款方式。
 export function resetEntry() {
   entry.name = ''
   entry.amount = ''
+  entry.phone = ''
   entry.type = '现金'
   entry.remarks = ''
   entry.relation = ''

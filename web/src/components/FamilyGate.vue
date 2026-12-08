@@ -1,7 +1,14 @@
 <template>
-  <div class="auth-gate family-gate">
+  <div class="auth-gate family-gate" :class="{ 'pwa-family-gate': pwaAppMode }">
     <div class="auth-card">
-      <div class="auth-seal" aria-hidden="true">家</div>
+      <header v-if="pwaAppMode" class="pwa-gate-brand">
+        <span class="pwa-gate-seal" aria-hidden="true">礼</span>
+        <span class="pwa-gate-brand-copy">
+          <small>家庭入口</small>
+        </span>
+        <span class="pwa-gate-mode">主屏模式</span>
+      </header>
+      <div v-else class="auth-seal" aria-hidden="true">家</div>
       <h1>{{ adminFamilies.length ? '选择要进入的家庭' : '选择家庭' }}</h1>
       <p v-if="adminFamilies.length">管理员已登录。请选择要进入的家庭，不需要再输入家庭访问码。</p>
       <p v-else>输入家庭访问码，进入对应家庭的礼簿。不同家庭之间看不到彼此的账簿。</p>
@@ -72,7 +79,9 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { api } from '../lib/api.js'
 import { state as st } from '../store.js'
+import { isPwaAppMode } from '../lib/install.js'
 
+const pwaAppMode = isPwaAppMode()
 const openFamilies = ref([])
 const adminFamilies = ref([])
 const candidates = ref([])

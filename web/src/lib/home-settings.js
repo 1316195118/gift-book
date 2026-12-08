@@ -46,6 +46,35 @@ function backupStatus(value) {
   return { text: `已 ${days} 天未备份`, warn: true }
 }
 
+// 执行首页管理面板中的动作；App 页面和弹窗共用同一套业务入口。
+export function runHomeSettingAction(act) {
+  if (!act) return
+  if (act === 'logout') {
+    confirm('退出管理员', '退出后会回到「选择家庭」，普通家庭成员不受影响。确定吗？', async () => {
+      closeModal()
+      await logout()
+    })
+    return
+  }
+  closeModal()
+  // 等当前弹窗退场后再打开目标面板，避免两个弹窗抢同一个容器。
+  setTimeout(() => {
+    if (act === 'backup') showAutoBackupModal()
+    if (act === 'backuphealth') showBackupHealth()
+    if (act === 'familybackup') showFamilyBackup()
+    if (act === 'trash') showTrashModal()
+    if (act === 'archives') showFamilyArchives()
+    if (act === 'access') showAccessModal()
+    if (act === 'familysettings') showFamilySettings()
+    if (act === 'family') showFamilyAdmin()
+    if (act === 'overview') showFamilyOverview()
+    if (act === 'audit') showAuditLog()
+    if (act === 'categories') showCategorySettings()
+    if (act === 'publicurl') openPublicURLSettings()
+    if (act === 'about') showAboutPanel()
+  }, 140)
+}
+
 // 打开首页显示和分类设置。
 export function showHomeSettings() {
   const family = st.family || {}
@@ -142,30 +171,7 @@ export function showHomeSettings() {
     root.addEventListener('click', (event) => {
       const act = event.target.closest('[data-settings-act]')?.dataset.settingsAct
       if (!act) return
-      if (act === 'logout') {
-        confirm('退出管理员', '退出后会回到「选择家庭」，普通家庭成员不受影响。确定吗？', async () => {
-          closeModal()
-          await logout()
-        })
-        return
-      }
-      closeModal()
-      // 等当前弹窗退场后再打开目标面板，避免两个弹窗抢同一个容器。
-      setTimeout(() => {
-        if (act === 'backup') showAutoBackupModal()
-        if (act === 'backuphealth') showBackupHealth()
-        if (act === 'familybackup') showFamilyBackup()
-        if (act === 'trash') showTrashModal()
-        if (act === 'archives') showFamilyArchives()
-        if (act === 'access') showAccessModal()
-        if (act === 'familysettings') showFamilySettings()
-        if (act === 'family') showFamilyAdmin()
-        if (act === 'overview') showFamilyOverview()
-        if (act === 'audit') showAuditLog()
-        if (act === 'categories') showCategorySettings()
-        if (act === 'publicurl') openPublicURLSettings()
-        if (act === 'about') showAboutPanel()
-      }, 140)
+      runHomeSettingAction(act)
     })
   })
 }

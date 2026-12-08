@@ -48,10 +48,18 @@ app.config.errorHandler = (err, _instance, info) => reportClientError(`渲染错
 
 // App 壳只供从主屏幕打开的 PWA 使用。先确认样式加载成功再挂载，
 // 普通手机浏览器不下载这份样式，也不会看到未着色的 App 控件。
-const mobileAppStyleReady = isStandalone()
-  ? import('./styles/mobile-app.css')
+const pwaAppModeDetected = isStandalone()
+if (pwaAppModeDetected) document.documentElement.classList.add('pwa-app-mode')
+const mobileAppStyleReady = pwaAppModeDetected
+  ? Promise.all([
+    import('./styles/mobile-app.css'),
+    import('./styles/pwa-entry.css'),
+  ])
     .then(() => document.documentElement.classList.add('pwa-app-mode'))
-    .catch(() => { /* 样式加载失败时保留普通浏览器布局 */ })
+    .catch(() => {
+      // 样式加载失败时恢复普通浏览器布局，避免没有样式的 App 壳被显示出来。
+      document.documentElement.classList.remove('pwa-app-mode')
+    })
   : Promise.resolve()
 
 mobileAppStyleReady.then(() => app.mount('#app'))

@@ -6,6 +6,10 @@ export const recentEntry = reactive({
   index: -1, // 在 st.gifts 里的位置，-1 表示没有
   name: '',
   amount: 0,
+  phone: '',
+  relation: '',
+  type: '',
+  remarks: '',
   at: 0,
 })
 
@@ -14,10 +18,14 @@ const FLASH_MS = 6000
 let flashTimer = 0
 
 // 记录最近录入项，支持快速续录。
-export function markRecentEntry({ index, name, amount }) {
+export function markRecentEntry({ index, name, amount, phone = '', relation = '', type = '', remarks = '' }) {
   recentEntry.index = Number.isInteger(index) && index >= 0 ? index : -1
   recentEntry.name = name || ''
   recentEntry.amount = Number(amount) || 0
+  recentEntry.phone = String(phone || '').trim()
+  recentEntry.relation = String(relation || '').trim()
+  recentEntry.type = String(type || '').trim()
+  recentEntry.remarks = String(remarks || '').trim()
   recentEntry.at = Date.now()
 
   clearTimeout(flashTimer)
@@ -33,5 +41,9 @@ export function clearRecentEntry() {
   recentEntry.index = -1
   recentEntry.name = ''
   recentEntry.amount = 0
+  recentEntry.phone = ''
+  recentEntry.relation = ''
+  recentEntry.type = ''
+  recentEntry.remarks = ''
   recentEntry.at = 0
 }

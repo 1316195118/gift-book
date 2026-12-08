@@ -4,7 +4,66 @@
     :class="{ [`mobile-view-${mobileTab}`]: pwaAppMode, 'mobile-more-open': pwaAppMode && mobileMoreOpen }"
   >
     <div id="main-screen" :class="{ 'main-locked': st.locked }">
-      <header class="main-header">
+      <!-- 安装后的 PWA 使用独立顶部栏；普通浏览器继续走下面的原顶栏。 -->
+      <header v-if="pwaAppMode" class="pwa-app-bar">
+        <button type="button" class="pwa-app-home" aria-label="返回家庭首页" title="返回家庭首页" @click="goHome">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 10.2 12 4l7.5 6.2v9.1a1.2 1.2 0 0 1-1.2 1.2H5.7a1.2 1.2 0 0 1-1.2-1.2z" />
+            <path d="M9.2 20.5v-6.2h5.6v6.2" />
+          </svg>
+        </button>
+        <div class="pwa-app-context">
+          <div class="relative">
+            <button
+              ref="eventSwitchButton"
+              type="button"
+              class="pwa-app-ledger-switch"
+              :aria-expanded="dropdownOpen"
+              :aria-label="`切换或管理账簿：${st.currentEvent?.name || '当前账簿'}`"
+              aria-haspopup="menu"
+              aria-controls="event-menu"
+              @click.stop="toggleEventMenu"
+              @keydown.down.prevent="openEventMenu('first')"
+              @keydown.up.prevent="openEventMenu('last')"
+            >
+              <span>{{ st.currentEvent?.name }}</span>
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z" clip-rule="evenodd" /></svg>
+            </button>
+            <div v-if="dropdownOpen" ref="eventMenu" id="event-menu" class="event-menu pwa-app-menu" role="menu" aria-label="账簿操作" @keydown="onEventMenuKeydown">
+              <button type="button" role="menuitem" tabindex="-1" @click.prevent="menu('switch')">切换或新建账簿</button>
+              <button type="button" role="menuitem" tabindex="-1" @click.prevent="menu('edit')">账簿设置</button>
+              <div class="event-menu-separator" role="separator"></div>
+              <button type="button" role="menuitem" tabindex="-1" class="is-danger" @click.prevent="menu('delete')">删除账簿</button>
+            </div>
+          </div>
+          <p>{{ categoryName }} · {{ eventSub }}</p>
+        </div>
+        <div class="pwa-app-bar-actions">
+          <button v-if="queueCount" id="queue-chip" type="button" class="pwa-app-count" aria-label="查看待同步记录" @click="showQueueModal">
+            {{ queueCount }}
+          </button>
+          <button
+            id="mobile-more-btn"
+            ref="mobileMoreButton"
+            type="button"
+            class="pwa-app-more"
+            aria-label="更多现场工具"
+            title="更多现场工具"
+            :aria-expanded="mobileMoreOpen"
+            aria-controls="mobile-tools-panel"
+            @click="toggleMobileTools"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.7" />
+              <circle cx="12" cy="12" r="1.7" />
+              <circle cx="19" cy="12" r="1.7" />
+            </svg>
+            <i v-if="reviewCount" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <header v-else class="main-header">
         <div class="main-header-main">
           <button v-if="pwaAppMode" class="main-back" type="button" @click="goHome" aria-label="返回首页">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -88,33 +147,74 @@
               <button id="lock-btn" class="main-tool" type="button" title="暂时锁定录入与修改" @click="onToggleLock">{{ st.locked ? '解锁' : '锁定' }}</button>
             </div>
           </div>
-          <button v-if="pwaAppMode" id="settings-btn" type="button" class="mobile-header-settings" aria-label="账簿设置" title="账簿设置" @click="openSettings()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
-            </svg>
-          </button>
-          <button
-            v-if="pwaAppMode"
-            id="mobile-more-btn"
-            ref="mobileMoreButton"
-            type="button"
-            class="mobile-header-settings mobile-header-more"
-            aria-label="更多工具"
-            title="更多工具"
-            :aria-expanded="mobileMoreOpen"
-            aria-controls="mobile-tools-panel"
-            @click="toggleMobileTools"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <circle cx="5" cy="12" r="1.7" />
-              <circle cx="12" cy="12" r="1.7" />
-              <circle cx="19" cy="12" r="1.7" />
-            </svg>
-            <i v-if="reviewCount" class="mobile-header-badge" aria-hidden="true"></i>
-          </button>
         </div>
       </header>
+
+      <!-- App 的次要现场动作收在底部动作面板里，主导航只保留四个稳定目的地。 -->
+      <div
+        v-if="pwaAppMode"
+        id="mobile-tools-panel"
+        ref="mobileToolsPanel"
+        class="pwa-action-sheet"
+        :class="{ 'is-open': mobileMoreOpen }"
+        :role="mobileMoreOpen ? 'dialog' : undefined"
+        :aria-modal="mobileMoreOpen ? 'true' : undefined"
+        :aria-label="mobileMoreOpen ? '更多现场工具' : undefined"
+        @click="onMobileToolAction"
+        @keydown="onMobileToolsKeydown"
+      >
+        <div class="pwa-action-sheet-handle" aria-hidden="true"></div>
+        <div class="pwa-action-sheet-head">
+          <div>
+            <strong>现场工具</strong>
+            <span>当前账簿 · {{ st.currentEvent?.name }}</span>
+          </div>
+          <button ref="mobileToolsClose" type="button" class="pwa-action-sheet-close" aria-label="关闭现场工具" @click="closeMobileTools(true)">完成</button>
+        </div>
+        <div class="pwa-action-sheet-grid">
+          <button id="qr-show-btn" type="button" @click="showQr">
+            <span class="pwa-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM15 14h2v2h-2zM19 14h1v3h-3v3h-3v-2" /></svg></span>
+            <span class="pwa-tool-label">收款码</span>
+          </button>
+          <button id="review-btn" type="button" @click="openReviewQueue">
+            <span class="pwa-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3.5 20 6v5.4c0 4.6-3 7.6-8 9.1-5-1.5-8-4.5-8-9.1V6z" /><path d="m8.4 11.8 2.2 2.2 4.9-5" /></svg></span>
+            <span class="pwa-tool-label">核对<span v-if="reviewCount" class="pwa-tool-badge">{{ reviewCount > 99 ? '99+' : reviewCount }}</span></span>
+          </button>
+          <button id="stats-btn" type="button" @click="openStats">
+            <span class="pwa-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19V9M12 19V5M19 19v-7" /></svg></span>
+            <span class="pwa-tool-label">统计</span>
+          </button>
+          <button id="print-btn" type="button" @click="openPrint">
+            <span class="pwa-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 8V4h10v4M7 17H5a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z" /></svg></span>
+            <span class="pwa-tool-label">打印</span>
+          </button>
+          <button id="export-btn" type="button" class="is-primary" @click="openExport">
+            <span class="pwa-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4M5 19h14" /></svg></span>
+            <span class="pwa-tool-label">导出</span>
+          </button>
+          <button id="ocr-btn" type="button" :disabled="!st.ocrAvailable || readOnly" :title="st.ocrAvailable ? '扫描账簿' : '当前部署未内置 OCR'" @click="openOcr">
+            <span class="pwa-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8h8v8H8z" /></svg></span>
+            <span class="pwa-tool-label">{{ canReturn ? '扫描礼簿' : '扫描' }}</span>
+          </button>
+          <button v-if="canUseGuestProfiles" id="guest-profile-btn" type="button" @click="openGuestProfiles">
+            <span class="pwa-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3" /><path d="M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6M16 8h5M18.5 5.5v5" /></svg></span>
+            <span class="pwa-tool-label">来宾档案</span>
+          </button>
+          <button type="button" class="large-text-toggle" :aria-pressed="st.largeText" @click="onToggleLargeText">
+            <span class="pwa-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h8M8 6v12M15 10h5M17.5 10v8" /></svg></span>
+            <span class="pwa-tool-label">{{ st.largeText ? '标准字' : '大字' }}</span>
+          </button>
+          <button id="settings-tool-btn" type="button" @click="openLedgerSettingsFromTools">
+            <span class="pwa-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3" /><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6" /></svg></span>
+            <span class="pwa-tool-label">账簿设置</span>
+          </button>
+          <button id="lock-btn" type="button" @click="onToggleLock">
+            <span class="pwa-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg></span>
+            <span class="pwa-tool-label">{{ st.locked ? '解锁账簿' : '锁定账簿' }}</span>
+          </button>
+        </div>
+        <button type="button" class="pwa-action-sheet-cancel" @click="closeMobileTools(true)">取消</button>
+      </div>
 
       <div v-if="st.locked" class="lock-banner">
         <span>账簿已锁定，录入与修改已暂停。</span>
@@ -129,8 +229,545 @@
         <button id="retry-sync-btn" type="button" @click="onRetrySync">重试同步</button>
       </div>
 
-      <div class="ledger-layout">
+      <!-- 设置是独立的管理控制台；账簿身份、现场入口和数据安全分层呈现。 -->
+      <section v-if="pwaAppMode && mobileTab === 'settings'" id="pwa-settings-page" class="pwa-settings-page pwa-management-page" aria-labelledby="pwa-settings-title">
+        <header class="pwa-management-heading">
+          <div>
+            <h1 id="pwa-settings-title">{{ managementView === 'overview' ? '设置' : managementTitle }}</h1>
+            <p>{{ managementView === 'overview' ? `${st.family?.name || '我的家庭'} · ${st.family?.admin ? '管理员' : '家庭成员'}` : '账簿设置' }}</p>
+          </div>
+          <button v-if="managementView === 'overview'" type="button" @click="goHome">家庭首页</button>
+          <button v-else type="button" class="pwa-management-back" @click="openManagementView('overview')">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5-5 5 5 5" /></svg>
+            返回
+          </button>
+        </header>
+
+        <template v-if="managementView === 'overview'">
+          <article class="pwa-management-identity pwa-management-summary">
+            <div class="pwa-management-id-row">
+              <span class="pwa-management-seal" aria-hidden="true">{{ categoryName.slice(0, 1) }}</span>
+              <span class="pwa-management-id">No.{{ eventDisplayId }}</span>
+              <span class="pwa-management-state" :class="{ 'is-warning': isArchived() }">{{ isArchived() ? '已结簿' : '登记中' }}</span>
+            </div>
+            <h2>{{ st.currentEvent?.name || '未选择账簿' }}</h2>
+            <p>{{ eventSub || '未填写日期与地点' }}</p>
+            <div class="pwa-management-figures">
+              <span><b>{{ formatCurrency(displayTotal) }}</b><small>累计金额</small></span>
+              <span><b>{{ stats.recordCount }}</b><small>登记笔数</small></span>
+              <span><b>{{ stats.totalGivers }}</b><small>来宾人数</small></span>
+            </div>
+          </article>
+
+          <div class="pwa-management-card-grid" aria-label="设置分类">
+            <button id="pwa-settings-ledger" type="button" @click="openManagementView('ledger')">
+              <span class="pwa-management-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v12.5H7.5A2.5 2.5 0 0 1 5 17z" /><path d="M5 17.2A2.3 2.3 0 0 1 7.3 15H19M9 8h6M9 11h4" /></svg></span>
+              <span><strong>账簿资料</strong><small>名称、时间、地点与备注</small></span>
+              <b aria-hidden="true">›</b>
+            </button>
+            <button id="pwa-settings-voice" type="button" @click="openManagementView('voice')">
+              <span class="pwa-management-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 9v6h3l5 4V5L8 9z" /><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10" /></svg></span>
+              <span><strong>语音与反馈</strong><small>{{ st.currentEvent?.voiceEnabled === false ? '当前已关闭' : '录入后播报' }}</small></span>
+              <b aria-hidden="true">›</b>
+            </button>
+            <button id="pwa-settings-guests" type="button" @click="openManagementView('guests')">
+              <span class="pwa-management-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3" /><path d="M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6M17 8v6M14 11h6" /></svg></span>
+              <span><strong>宾客入口</strong><small>扫码、来访和公开地址</small></span>
+              <b aria-hidden="true">›</b>
+            </button>
+            <button id="pwa-settings-data" type="button" @click="openManagementView('data')">
+              <span class="pwa-management-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16v13H4zM8 3.5v6M16 3.5v6M8 12h8M8 16h5" /></svg></span>
+              <span><strong>现场与数据</strong><small>核对、导出、打印和统计</small></span>
+              <b aria-hidden="true">›</b>
+            </button>
+          </div>
+          <p class="pwa-management-footnote">这里只放当前账簿的设置；家庭管理在底部「家庭」页，程序信息在全局「设置」页。</p>
+        </template>
+
+        <template v-else-if="managementView === 'ledger'">
+          <form class="pwa-management-detail" @submit.prevent="saveManagementLedger">
+            <label><span>账簿名称</span><input v-model="managementForm.name" type="text" maxlength="80" required /></label>
+            <div class="pwa-management-detail-grid">
+              <label><span>正日期</span><input v-model="managementForm.ceremonyDate" type="date" /></label>
+              <label><span>正日期时间</span><input v-model="managementForm.ceremonyTime" type="time" /></label>
+              <label><span>开始日期</span><input v-model="managementForm.startDate" type="date" /></label>
+              <label><span>开始时间</span><input v-model="managementForm.startTime" type="time" /></label>
+              <label><span>结束日期</span><input v-model="managementForm.endDate" type="date" /></label>
+              <label><span>结束时间</span><input v-model="managementForm.endTime" type="time" /></label>
+            </div>
+            <label><span>地点</span><input v-model="managementForm.location" type="text" maxlength="120" placeholder="选填，例如酒店或礼堂" /></label>
+            <label><span>账簿备注</span><textarea v-model="managementForm.note" rows="3" maxlength="2000" placeholder="选填，只保留必要说明"></textarea></label>
+            <fieldset>
+              <legend>每页行数</legend>
+              <div class="pwa-management-choice">
+                <button v-for="size in [8, 10, 12]" :key="size" type="button" :class="{ 'is-active': managementForm.perPage === size }" @click="managementForm.perPage = size">{{ size }} 行</button>
+              </div>
+            </fieldset>
+            <button id="pwa-advanced-settings" type="button" class="pwa-management-more" @click="openSettings({ section: 'pagination' })">
+              <span><strong>高级账簿参数</strong><small>页段规则、封面图、语速反馈、转移家庭与单簿备份</small></span>
+              <b aria-hidden="true">›</b>
+            </button>
+            <p v-if="managementError" class="pwa-management-error" role="alert">{{ managementError }}</p>
+            <button type="submit" class="pwa-management-save" :disabled="managementSaving">{{ managementSaving ? '保存中…' : '保存账簿资料' }}</button>
+            <section class="pwa-management-detail-danger">
+              <button type="button" @click="toggleManagementArchive">{{ isArchived() ? '解除结簿' : '结簿归档' }}</button>
+              <button type="button" class="is-danger" @click="openSettings({ section: 'delete' })">删除这本账簿</button>
+            </section>
+          </form>
+        </template>
+
+        <template v-else-if="managementView === 'voice'">
+          <form class="pwa-management-detail" @submit.prevent="saveManagementVoice">
+            <label class="pwa-management-toggle">
+              <span><b>录入后语音播报</b><small>朗读姓名和金额，账簿记录不受影响</small></span>
+              <input v-model="managementForm.voiceEnabled" type="checkbox" />
+            </label>
+            <label>
+              <span>音色</span>
+              <span class="pwa-management-select-row">
+                <select id="pwa-management-voice" v-model="managementForm.voiceName" aria-label="播报音色">
+                  <option value="">系统默认音色</option>
+                  <optgroup v-for="group in managementVoiceGroups" :key="group.label" :label="group.label">
+                    <option v-for="option in group.options" :key="option.value" :value="option.value">{{ option.label }}</option>
+                  </optgroup>
+                </select>
+                <button id="pwa-preview-voice" type="button" @click="previewManagementVoice">试听</button>
+              </span>
+            </label>
+            <label><span>最低播报金额</span><input v-model.number="managementForm.minSpeechAmount" type="number" min="0" step="0.01" inputmode="decimal" /></label>
+            <div class="pwa-management-range-grid">
+              <label>
+                <span>语速 <output>{{ Number(managementForm.voiceRate).toFixed(1) }}×</output></span>
+                <input v-model.number="managementForm.voiceRate" type="range" min="0.5" max="2" step="0.1" />
+              </label>
+              <label>
+                <span>音量 <output>{{ Math.round(Number(managementForm.voiceVolume) * 100) }}%</output></span>
+                <input v-model.number="managementForm.voiceVolume" type="range" min="0" max="1" step="0.1" />
+              </label>
+            </div>
+            <label class="pwa-management-toggle">
+              <span><b>点击与落印提示音</b><small>使用设备合成轻音效，不下载外部音频</small></span>
+              <input v-model="managementForm.soundEnabled" type="checkbox" />
+            </label>
+            <label class="pwa-management-toggle">
+              <span><b>始终播放完整动效</b><small>忽略系统的减弱动态效果偏好</small></span>
+              <input v-model="managementForm.motionFull" type="checkbox" />
+            </label>
+            <p class="pwa-management-detail-hint">语音规则随账簿保存；音色、语速、音量、提示音和动效只保存在这台设备。</p>
+            <p v-if="managementError" class="pwa-management-error" role="alert">{{ managementError }}</p>
+            <button type="submit" class="pwa-management-save" :disabled="managementSaving">{{ managementSaving ? '保存中…' : '保存语音与反馈' }}</button>
+          </form>
+        </template>
+
+        <template v-else-if="managementView === 'guests'">
+          <div class="pwa-management-detail pwa-management-action-page">
+            <button id="pwa-guest-entry" type="button" @click="openGuestPanel(currentEvent)"><span><strong>宾客扫码登记</strong><small>来宾填写，主家核对入账</small></span><b aria-hidden="true">›</b></button>
+            <button id="pwa-visit-entry" type="button" @click="openVisitPanel(currentEvent)"><span><strong>来访登记</strong><small>生成签到表单与二维码</small></span><b aria-hidden="true">›</b></button>
+            <button v-if="st.family?.admin" id="pwa-public-url" type="button" @click="openPublicURLSettings()"><span><strong>公开访问域名</strong><small>宾客码与来访码使用自己的域名</small></span><b aria-hidden="true">›</b></button>
+            <div class="pwa-management-callout"><b>免费中转</b><p>继续使用当前反代或绿联外链地址；入口生成后会直接带出当前公开地址。</p></div>
+          </div>
+        </template>
+
+        <template v-else-if="managementView === 'data'">
+          <div class="pwa-management-detail pwa-management-action-page">
+            <button type="button" @click="showQr"><span><strong>收款码</strong><small>现场展示或更换收款二维码</small></span><b aria-hidden="true">›</b></button>
+            <button type="button" @click="openReviewQueue"><span><strong>异常核对</strong><small>检查可能重复或需要确认的记录</small></span><b :class="{ 'is-alert': reviewCount }">{{ reviewCount ? `${reviewCount} 项` : '已核对' }}</b></button>
+            <button type="button" @click="openExport"><span><strong>导出账簿</strong><small>Excel、PDF 与 Word</small></span><b aria-hidden="true">›</b></button>
+            <button type="button" @click="openPrint"><span><strong>打印设置</strong><small>A4 版式与打印预览</small></span><b aria-hidden="true">›</b></button>
+            <button type="button" @click="openStats"><span><strong>完整统计</strong><small>金额、关系、收款方式与回礼</small></span><b>{{ stats.recordCount }} 笔</b></button>
+            <button v-if="canUseGuestProfiles" type="button" @click="openGuestProfiles"><span><strong>来宾档案</strong><small>查看往来记录</small></span><b aria-hidden="true">›</b></button>
+          </div>
+        </template>
+      </section>
+
+      <main v-if="pwaAppMode" class="pwa-app-content">
+        <section v-show="mobileTab === 'entry'" id="pwa-entry-page" class="pwa-screen pwa-entry-screen" aria-labelledby="pwa-entry-title">
+          <header class="pwa-screen-title">
+            <div>
+              <p>{{ eventSub }}</p>
+              <h1 id="pwa-entry-title">记一笔</h1>
+            </div>
+            <button type="button" class="pwa-operator-button" @click="chooseOperator">
+              <span aria-hidden="true">{{ operatorName.slice(0, 1) }}</span>
+              <small>{{ operatorName }}</small>
+            </button>
+          </header>
+
+          <article class="last-entry-card pwa-last-entry" :class="{ 'is-empty': !recentEntry.name }" aria-live="polite">
+            <header>
+              <span>{{ recentEntry.name ? '最近一笔' : '等待第一笔' }}</span>
+              <time v-if="recentEntry.at">{{ formatRecentAt(recentEntry.at) }}</time>
+            </header>
+            <template v-if="recentEntry.name">
+              <div class="last-entry-main">
+                <div>
+                  <strong>{{ recentEntry.name }}</strong>
+                  <p>{{ recentEntry.phone || '未填写联系方式' }}</p>
+                </div>
+                <b>{{ formatCurrency(recentEntry.amount) }}</b>
+              </div>
+              <div class="last-entry-tags">
+                <span v-if="recentEntry.type">{{ recentEntry.type }}</span>
+                <span>{{ recentEntry.relation || '未分类' }}</span>
+              </div>
+              <p class="last-entry-note">{{ recentEntry.remarks || '未填写备注' }}</p>
+              <button type="button" class="last-entry-jump" @click="revealRecent">在账簿中查看</button>
+            </template>
+            <template v-else>
+              <p class="last-entry-placeholder">录入成功后，这里会保留姓名、电话、备注和金额，方便现场快速复核。</p>
+            </template>
+            <footer>
+              <span>本簿累计</span>
+              <b>{{ st.giftsLoaded ? formatCurrency(displayTotal) : '读取中…' }}</b>
+              <small>{{ st.giftsLoaded ? `${stats.recordCount} 笔 · ${stats.totalGivers} 位` : '正在读取' }}</small>
+            </footer>
+          </article>
+
+          <form id="pwa-add-gift-form" class="pwa-entry-form" @submit.prevent="onSubmit" @keydown.alt.s.prevent="onBlank" autocomplete="off">
+            <div class="pwa-form-section">
+              <label for="pwa-guest-name">来宾姓名</label>
+              <div class="pwa-name-field">
+                <span aria-hidden="true">{{ entry.name.trim().slice(0, 1) || '客' }}</span>
+                <input
+                  v-model="entry.name"
+                  type="text"
+                  id="pwa-guest-name"
+                  :placeholder="copy.namePlaceholder"
+                  required
+                  maxlength="20"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  enterkeyhint="next"
+                  :disabled="readOnly"
+                />
+                <small>{{ entry.name.length }}/20</small>
+              </div>
+            </div>
+
+            <div class="pwa-form-section pwa-amount-section">
+              <label for="pwa-gift-amount">{{ copy.amountLabel }}</label>
+              <div class="pwa-amount-field">
+                <span>¥</span>
+                <input
+                  v-model="entry.amount"
+                  type="number"
+                  id="pwa-gift-amount"
+                  placeholder="0.00"
+                  required
+                  min="0"
+                  max="1000000"
+                  step="0.01"
+                  inputmode="decimal"
+                  enterkeyhint="done"
+                  :disabled="readOnly"
+                />
+                <small>元</small>
+              </div>
+              <p class="pwa-amount-preview">{{ hasAmount ? amountText : '输入金额后显示中文大写' }}</p>
+              <div class="pwa-quick-amounts" aria-label="常用金额">
+                <button v-for="quick in [100, 200, 500, 1000]" :key="quick" type="button" :disabled="readOnly" @click="entry.amount = String(quick)">{{ quick }}</button>
+              </div>
+            </div>
+
+            <div class="pwa-form-section">
+              <label>收款方式</label>
+              <div class="pwa-segmented" role="radiogroup" aria-label="收款方式">
+                <label v-for="option in PAYMENT_OPTIONS" :key="option">
+                  <input v-model="entry.type" type="radio" name="pwa-payment-type" :value="option" :disabled="readOnly" />
+                  <span>{{ option }}</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="pwa-form-section pwa-optional-fields">
+              <button type="button" class="pwa-disclosure-row" :aria-expanded="entryMore || Boolean(entryShow.relation) || Boolean(entryShow.remarks)" @click="toggleEntryMore">
+                <span>
+                  <strong>更多信息</strong>
+                  <small>电话、关系、备注与字段偏好</small>
+                </span>
+                <b aria-hidden="true">{{ entryMore ? '收起' : '展开' }}</b>
+              </button>
+              <div v-fold="entryMore || entryShow.relation || entryShow.remarks" class="pwa-more-fields">
+                <label v-fold="entryMore || entryShow.relation">
+                  <span>关系</span>
+                  <select v-model="entry.relation" :disabled="readOnly">
+                    <option value="">未分类</option>
+                    <option v-for="option in RELATION_OPTIONS" :key="option" :value="option">{{ option }}</option>
+                  </select>
+                </label>
+                <label v-fold="entryMore">
+                  <span>电话 / 联系方式</span>
+                  <input v-model="entry.phone" type="tel" maxlength="40" inputmode="tel" autocomplete="off" placeholder="选填，方便之后联系" :disabled="readOnly" />
+                </label>
+                <label v-fold="entryMore || entryShow.remarks">
+                  <span>备注</span>
+                  <textarea v-model="entry.remarks" rows="2" maxlength="4000" :placeholder="copy.remarksPlaceholder" :disabled="readOnly"></textarea>
+                </label>
+              </div>
+              <button type="button" class="pwa-text-action" @click="openFieldPicker">选择常用字段</button>
+            </div>
+
+            <div class="pwa-entry-dock">
+              <button type="submit" id="pwa-submit-gift-btn" :disabled="readOnly">确认录入</button>
+              <button type="button" class="pwa-skip-entry" :disabled="readOnly" @click="onBlank">跳过这一行</button>
+            </div>
+          </form>
+        </section>
+
+        <section v-show="mobileTab === 'query'" id="pwa-query-page" class="pwa-screen pwa-query-screen" aria-labelledby="pwa-query-title">
+          <header class="pwa-screen-title">
+            <div>
+              <p>姓名、金额、关系都能查</p>
+              <h1 id="pwa-query-title">查记录</h1>
+            </div>
+            <button type="button" class="pwa-batch-note" @click="batchNote">批量备注</button>
+          </header>
+
+          <form class="pwa-search-form" @submit.prevent="submitPwaSearch">
+            <div class="pwa-search-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.2" /><path d="m15.4 15.4 4.1 4.1" /></svg>
+              <input
+                ref="searchNameInput"
+                v-model="pwaSearchTerm"
+                type="search"
+                id="pwa-search-name"
+                aria-label="按姓名或电话查找"
+                placeholder="搜索姓名或电话"
+                autocomplete="off"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                enterkeyhint="search"
+              />
+            </div>
+            <div class="pwa-search-amount">
+              <input v-model="pwaSearchAmount" type="text" inputmode="decimal" aria-label="按金额或金额区间查找" placeholder="金额或 100-500" />
+            </div>
+            <button type="button" class="pwa-filter-button" :class="{ 'is-active': pwaFilterOpen || searchRelation || searchType || searchUnreturned }" :aria-expanded="pwaFilterOpen" @click="pwaFilterOpen = !pwaFilterOpen">筛选</button>
+          </form>
+
+          <div v-fold="pwaFilterOpen" class="pwa-filter-sheet">
+            <label>
+              <span>关系</span>
+              <select v-model="searchRelation">
+                <option value="">全部关系</option>
+                <option v-for="rel in RELATION_OPTIONS" :key="rel" :value="rel">{{ rel }}</option>
+              </select>
+            </label>
+            <label>
+              <span>收款方式</span>
+              <select v-model="searchType">
+                <option value="">全部方式</option>
+                <option v-for="type in PAYMENT_OPTIONS" :key="type" :value="type">{{ type }}</option>
+              </select>
+            </label>
+            <label v-if="canReturn" class="pwa-filter-check">
+              <input v-model="searchUnreturned" type="checkbox" />
+              <span>只看未回礼</span>
+            </label>
+          </div>
+
+          <p v-if="pwaAmountInvalid" class="pwa-search-error" role="alert">金额格式不对，请输入 300 或 100-500。</p>
+          <div class="pwa-result-heading">
+            <strong>{{ pwaQueryResults.length }} 条记录</strong>
+            <span v-if="pwaSearchTerm || pwaSearchAmount || searchRelation || searchType || searchUnreturned">已按条件筛选</span>
+            <span v-else>最近记录</span>
+          </div>
+          <div v-if="pwaQueryResults.length" class="pwa-record-list">
+            <button v-for="record in pwaQueryResults" :key="record.id || record.originalIndex" type="button" class="pwa-record-row" @click="openPwaGift(record.originalIndex)">
+              <span class="pwa-record-avatar" aria-hidden="true">{{ String(record.data.name || '?').slice(0, 1) }}</span>
+              <span class="pwa-record-copy">
+                <span class="pwa-record-main"><strong>{{ record.data.name }}</strong><b>{{ formatCurrency(record.data.amount) }}</b></span>
+                <span class="pwa-record-meta">{{ pwaRecordMeta(record) }}</span>
+              </span>
+              <span class="pwa-row-chevron" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div v-else class="pwa-empty-state">
+            <strong>{{ pwaAmountInvalid ? '金额格式需要调整' : '没有找到记录' }}</strong>
+            <span>换个姓氏或把金额改成区间再试。</span>
+          </div>
+        </section>
+
+        <section v-show="mobileTab === 'ledger'" id="pwa-ledger-page" class="pwa-screen pwa-ledger-screen" aria-labelledby="pwa-ledger-title">
+          <header class="pwa-screen-title">
+            <div>
+              <p>{{ copy.bookTitle }}</p>
+              <h1 id="pwa-ledger-title">账页</h1>
+            </div>
+            <button type="button" class="pwa-page-menu" @click="openMobileTools">现场工具</button>
+          </header>
+
+          <div class="pwa-ledger-summary">
+            <span>全簿合计</span>
+            <strong>{{ st.giftsLoaded ? formatCurrency(displayTotal) : '读取中…' }}</strong>
+            <small>{{ stats.recordCount }} 笔 · {{ stats.totalGivers }} 位来宾</small>
+          </div>
+
+          <div class="pwa-page-toolbar">
+            <button type="button" aria-label="上一页" :disabled="st.currentPage <= 1" @click="pageBy(-1)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
+            </button>
+            <button type="button" class="pwa-page-number" @click="startPageEdit">
+              第 {{ st.currentPage }} / {{ pages }} 页
+              <small v-if="pageRange">{{ pageRange.from }}–{{ pageRange.to }} 条</small>
+            </button>
+            <input
+              v-if="pageEditing"
+              ref="pageJumpInput"
+              v-model.number="pageInput"
+              class="pwa-page-jump"
+              type="number"
+              min="1"
+              :max="pages"
+              inputmode="numeric"
+              aria-label="跳转到页码"
+              @keydown.enter.prevent="jumpToInput"
+              @keydown.esc.prevent="cancelPageEdit"
+              @blur="finishPageEdit"
+            />
+            <button type="button" aria-label="下一页" :disabled="st.currentPage >= pages" @click="pageBy(1)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg>
+            </button>
+          </div>
+
+          <div v-if="pwaPageRows.length" class="pwa-ledger-list">
+            <button
+              v-for="row in pwaPageRows"
+              :key="row.gift.id || row.index"
+              type="button"
+              class="pwa-ledger-row"
+              :class="{ 'is-blank': row.isBlank, 'is-recent': recentEntry.index === row.index }"
+              @click="row.isBlank ? fillBlank(row.index) : openGiftDetails(row.index)"
+            >
+              <span class="pwa-ledger-index">{{ row.gift.data?.kind === 'blank' ? '—' : row.index + 1 }}</span>
+              <span class="pwa-ledger-copy">
+                <span class="pwa-ledger-main">
+                  <strong>{{ row.isBlank ? '空白占位' : row.gift.data.name }}</strong>
+                  <b>{{ row.isBlank ? '补录' : formatCurrency(row.gift.data.amount) }}</b>
+                </span>
+                <span class="pwa-ledger-meta">{{ row.isBlank ? '点此补录来宾与金额' : pwaRecordMeta(row.gift) }}</span>
+                <span v-if="pwaRecordFlags(row.gift).length" class="pwa-ledger-flags">
+                  <i v-for="flag in pwaRecordFlags(row.gift)" :key="flag">{{ flag }}</i>
+                </span>
+              </span>
+              <span class="pwa-row-chevron" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div v-else class="pwa-empty-state">
+            <strong>这一页还没有记录</strong>
+            <span>返回“记一笔”，第一位来宾会从这里开始。</span>
+          </div>
+        </section>
+
+        <section v-show="mobileTab === 'stats'" id="pwa-stats-page" class="pwa-screen pwa-stats-screen" aria-labelledby="pwa-stats-title">
+          <header class="pwa-screen-title pwa-stats-heading">
+            <div>
+              <p>{{ st.currentEvent?.name || '当前账簿' }}</p>
+              <h1 id="pwa-stats-title">统计</h1>
+            </div>
+            <button type="button" class="pwa-page-menu" @click="openStats">完整报表</button>
+          </header>
+
+          <article class="pwa-stats-hero">
+            <span>礼金总额</span>
+            <strong>{{ st.giftsLoaded ? formatCurrency(stats.totalAmount) : '读取中…' }}</strong>
+            <div>
+              <span><b>{{ stats.recordCount }}</b> 笔登记</span>
+              <span><b>{{ stats.totalGivers }}</b> 位来宾</span>
+              <span><b>{{ formatCurrency(stats.average) }}</b> 人均</span>
+            </div>
+          </article>
+
+          <div class="pwa-stats-kpis">
+            <article>
+              <span>已回礼</span>
+              <strong>{{ formatCurrency(stats.totalReturned) }}</strong>
+              <small>{{ stats.returnedCount }} 笔</small>
+            </article>
+            <article>
+              <span>未回礼</span>
+              <strong>{{ Math.max(0, stats.recordCount - stats.returnedCount) }}</strong>
+              <small v-if="canReturn">待后续核对</small>
+              <small v-else>无需回礼</small>
+            </article>
+          </div>
+
+          <section class="pwa-stats-panel" aria-labelledby="pwa-stats-payment">
+            <header><div><h2 id="pwa-stats-payment">收款方式</h2><p>按实际收款渠道汇总</p></div><span>{{ PAYMENT_OPTIONS.length }} 类</span></header>
+            <div class="pwa-stats-bars">
+              <div v-for="row in statsPaymentRows" :key="row.label" class="pwa-stats-bar-row">
+                <div><span>{{ row.label }}</span><b>{{ formatCurrency(row.amount) }}</b></div>
+                <div class="pwa-stats-track" role="progressbar" :aria-label="row.label" :aria-valuenow="Math.round(row.ratio * 100)" aria-valuemin="0" aria-valuemax="100">
+                  <i :style="{ width: `${Math.max(row.amount ? 3 : 0, row.ratio * 100)}%` }"></i>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="pwa-stats-panel" aria-labelledby="pwa-stats-relations">
+            <header><div><h2 id="pwa-stats-relations">关系汇总</h2><p>用于后续回礼与往来核对</p></div></header>
+            <div v-if="statsRelationRows.length" class="pwa-stats-bars">
+              <div v-for="row in statsRelationRows" :key="row.label" class="pwa-stats-bar-row">
+                <div><span>{{ row.label }}</span><b>{{ formatCurrency(row.amount) }}</b></div>
+                <div class="pwa-stats-track" role="progressbar" :aria-label="row.label" :aria-valuenow="Math.round(row.ratio * 100)" aria-valuemin="0" aria-valuemax="100">
+                  <i :style="{ width: `${Math.max(row.amount ? 3 : 0, row.ratio * 100)}%` }"></i>
+                </div>
+              </div>
+            </div>
+            <p v-else class="pwa-stats-empty">尚未填写关系分类。</p>
+          </section>
+
+          <section class="pwa-stats-panel" aria-labelledby="pwa-stats-top">
+            <header><div><h2 id="pwa-stats-top">礼金靠前</h2><p>按登记金额排序</p></div></header>
+            <ol v-if="stats.topGivers.length" class="pwa-stats-top-list">
+              <li v-for="([name, amount], index) in stats.topGivers" :key="`${name}-${index}`">
+                <span>{{ index + 1 }}</span><strong>{{ name }}</strong><b>{{ formatCurrency(amount) }}</b>
+              </li>
+            </ol>
+            <p v-else class="pwa-stats-empty">还没有可以汇总的记录。</p>
+          </section>
+
+          <article class="pwa-stats-ledger-summary">
+            <header><span>账簿汇总</span><b>No.{{ eventDisplayId }}</b></header>
+            <h2>{{ st.currentEvent?.name || '当前账簿' }}</h2>
+            <p>{{ eventSub || '未填写日期与地点' }}</p>
+            <p class="pwa-stats-note">{{ st.currentEvent?.note || '这本账簿还没有备注。' }}</p>
+          </article>
+        </section>
+      </main>
+
+      <div v-if="!pwaAppMode" class="ledger-layout">
         <section id="entry-panel" class="entry-panel" :aria-label="copy.entryTitle">
+          <article class="last-entry-card entry-last-card" :class="{ 'is-empty': !recentEntry.name }" aria-live="polite">
+            <header>
+              <span>{{ recentEntry.name ? '最近一笔' : '等待第一笔' }}</span>
+              <time v-if="recentEntry.at">{{ formatRecentAt(recentEntry.at) }}</time>
+            </header>
+            <template v-if="recentEntry.name">
+              <div class="last-entry-main">
+                <div>
+                  <strong>{{ recentEntry.name }}</strong>
+                  <p>{{ recentEntry.phone || '未填写联系方式' }}</p>
+                </div>
+                <b>{{ formatCurrency(recentEntry.amount) }}</b>
+              </div>
+              <div class="last-entry-tags">
+                <span v-if="recentEntry.type">{{ recentEntry.type }}</span>
+                <span>{{ recentEntry.relation || '未分类' }}</span>
+              </div>
+              <p class="last-entry-note">{{ recentEntry.remarks || '未填写备注' }}</p>
+              <button type="button" class="last-entry-jump" @click="revealRecent">在礼簿中查看</button>
+            </template>
+            <p v-else class="last-entry-placeholder">录入成功后，这里会显示姓名、电话、备注和金额，方便快速复核。</p>
+            <footer>
+              <span>本簿累计</span>
+              <b>{{ st.giftsLoaded ? formatCurrency(displayTotal) : '读取中…' }}</b>
+              <small>{{ st.giftsLoaded ? `${stats.recordCount} 笔 · ${stats.totalGivers} 位` : '正在读取' }}</small>
+            </footer>
+          </article>
           <div class="entry-heading">
             <h2>
               <span>{{ copy.entryTitle }}</span>
@@ -214,6 +851,11 @@
               </div>
             </div>
 
+            <div v-fold="entryMore" class="entry-field entry-phone">
+              <label for="phone">电话 / 联系方式 <small>选填 · {{ entry.phone.length }}/40</small></label>
+              <input v-model="entry.phone" id="phone" type="tel" maxlength="40" inputmode="tel" autocomplete="off" placeholder="方便之后联系" :disabled="readOnly" />
+            </div>
+
             <div v-fold="entryMore || entryShow.remarks" class="entry-field entry-remarks">
               <label for="remarks">备注 <small>选填 · {{ entry.remarks.length }}/4000</small></label>
               <textarea v-model="entry.remarks" id="remarks" :placeholder="copy.remarksPlaceholder" rows="1" maxlength="4000" :disabled="readOnly"></textarea>
@@ -227,6 +869,14 @@
         </section>
 
         <section id="book-panel" class="book-panel" :aria-label="copy.bookTitle + '与汇总'">
+          <header v-if="pwaAppMode && mobileTab === 'query'" class="pwa-page-heading">
+            <h1>查询</h1>
+            <p>按姓名、金额、关系与收款方式查找</p>
+          </header>
+          <header v-else-if="pwaAppMode && mobileTab === 'ledger'" class="pwa-page-heading">
+            <h1>账页</h1>
+            <p>{{ copy.bookTitle }} · 共 {{ pages }} 页</p>
+          </header>
           <form class="book-search" @submit.prevent="onSearch">
             <div class="search-field">
               <div class="field-shell">
@@ -236,8 +886,8 @@
                   v-model="searchName"
                   type="search"
                   id="search-name"
-                  aria-label="按姓名查找"
-                  placeholder="按姓氏或全名查找"
+                  aria-label="按姓名或电话查找"
+                  placeholder="按姓名或电话查找"
                   autocomplete="off"
                   autocapitalize="off"
                   autocorrect="off"
@@ -375,6 +1025,34 @@
         </span>
         <span>账页</span>
       </button>
+      <button
+        id="mobile-tab-stats"
+        type="button"
+        class="mobile-app-tab"
+        :class="{ 'is-active': mobileTab === 'stats' }"
+        :aria-current="mobileTab === 'stats' ? 'page' : undefined"
+        aria-controls="pwa-stats-page"
+        @click="setMobileTab('stats')"
+      >
+        <span class="mobile-app-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19V10M12 19V5M19 19v-6" /></svg>
+        </span>
+        <span>统计</span>
+      </button>
+      <button
+        id="mobile-tab-settings"
+        type="button"
+        class="mobile-app-tab"
+        :class="{ 'is-active': mobileTab === 'settings' }"
+        :aria-current="mobileTab === 'settings' ? 'page' : undefined"
+        aria-controls="pwa-settings-page"
+        @click="setMobileTab('settings')"
+      >
+        <span class="mobile-app-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3" /><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6" /></svg>
+        </span>
+        <span>设置</span>
+      </button>
     </nav>
 
     <!-- 普通手机浏览器继续使用原来的快速跳转，不套用 PWA 的三视图外壳。 -->
@@ -412,12 +1090,14 @@
 import { computed, ref, reactive, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { state as st, updateSessionEvent } from '../store.js'
 import { api } from '../lib/api.js'
-import { openModal } from '../lib/modal.js'
+import { openModal, confirm as showConfirm } from '../lib/modal.js'
 import { categoryForEvent, copyOf, isHumanLedgerEvent } from '../lib/content.js'
 import { formatCurrency, formatDate } from '../lib/crypto.js'
 import { showHome, syncEventTotal, loadGiftsForCurrentEvent, loadEvents, setSyncStatus } from '../bootstrap.js'
 import { toggleLargeText, verifyLedgerPassword } from '../lib/actions.js'
-import { writeLocked } from '../lib/prefs.js'
+import {
+  writeLocked, getVoiceOptions, saveVoiceOptions, soundEnabled, setSoundEnabled, motionPreference, setMotionPreference,
+} from '../lib/prefs.js'
 import { startRealtime, stopRealtime } from '../lib/realtime.js'
 import { netState as net } from '../lib/network.js'
 import { queueFor, clearAllLedgerCaches } from '../lib/offline.js'
@@ -426,22 +1106,72 @@ import { playPage } from '../lib/sound.js'
 import {
   PAYMENT_OPTIONS, RELATION_OPTIONS, entry, resetEntry, bookMarkup, computeStats, pageItems,
   totalPages, amountPreview, submitGift, submitBlank, batchNote, runSearch, openGiftDetails, showQueueModal,
-  openStats, openExport, openPrint, openSettings, openOcr, toggleLedgerLock, showQrDialog,
+  openStats, openExport, openPrint, openSettings, openOcr, toggleLedgerLock, showQrDialog, fillBlank,
 } from '../lib/ledger-view.js'
 import { focusGiftRow } from '../lib/ledger-actions.js'
-import { recentEntry } from '../lib/recent-entry.js'
+import { recentEntry, markRecentEntry, clearRecentEntry } from '../lib/recent-entry.js'
 import { isArchived } from '../lib/archive.js'
-import { pageRangeFor } from '../lib/page-size.js'
+import { pageOffsetFor, pageRangeFor } from '../lib/page-size.js'
 import { openGuestProfiles, openReviewQueue } from '../lib/insights.js'
 import { buildReviewQueue, filterReviewed } from '../lib/review-queue.js'
 import { currentOperator, openOperatorPicker } from '../lib/operator.js'
 import { isPwaAppMode } from '../lib/install.js'
+import { openGuestPanel } from '../lib/guest-entry.js'
+import { openVisitPanel } from '../lib/visit-panel.js'
+import { openPublicURLSettings } from '../lib/public-url-settings.js'
+import { filterGifts, parseAmountQuery } from '../lib/search-filter.js'
+import { hasReturned } from '../lib/return-gift.js'
+import { notify } from '../lib/notify.js'
+import { buildVoiceGroups, previewVoice, resolveVoice } from '../lib/voice.js'
 
 const dropdownOpen = ref(false)
 const eventSwitchButton = ref(null)
 const eventMenu = ref(null)
 const pwaAppMode = isPwaAppMode()
 const mobileTab = ref('entry')
+const managementView = ref('overview')
+const managementSaving = ref(false)
+const managementError = ref('')
+const managementTitles = {
+  ledger: '账簿资料',
+  voice: '语音与反馈',
+  guests: '宾客入口',
+  data: '现场与数据',
+}
+const managementTitle = computed(() => managementTitles[managementView.value] || '设置')
+const managementForm = reactive({
+  name: '',
+  ceremonyDate: '',
+  ceremonyTime: '00:00',
+  startDate: '',
+  startTime: '00:00',
+  endDate: '',
+  endTime: '23:59',
+  location: '',
+  note: '',
+  perPage: 12,
+  voiceEnabled: true,
+  voiceName: '',
+  minSpeechAmount: 0,
+  voiceRate: 1,
+  voiceVolume: 1,
+  soundEnabled: true,
+  motionFull: false,
+})
+// 为 PWA 设置页生成与本机能力一致的音色分组。
+const managementVoiceGroups = computed(() => {
+  const groups = buildVoiceGroups(managementForm.voiceName).groups
+  if (!managementForm.voiceName || groups.some((group) => group.options.some((option) => option.value === managementForm.voiceName))) {
+    return groups
+  }
+  return [
+    {
+      label: '账簿当前音色',
+      options: [{ value: managementForm.voiceName, label: `${managementForm.voiceName}（当前设备未确认）` }],
+    },
+    ...groups,
+  ]
+})
 const mobileMoreOpen = ref(false)
 const mobileToolsPanel = ref(null)
 const mobileToolsClose = ref(null)
@@ -453,6 +1183,9 @@ const searchRelation = ref('')
 const searchType = ref('')
 const searchFilterOpen = ref(false)
 const searchUnreturned = ref(false)
+const pwaSearchTerm = ref('')
+const pwaSearchAmount = ref('')
+const pwaFilterOpen = ref(false)
 const operatorName = ref(currentOperator(st.family?.id))
 const reviewTick = ref(0)
 
@@ -460,6 +1193,8 @@ const reviewTick = ref(0)
 async function openMobileTools() {
   mobileMoreOpen.value = true
   await nextTick()
+  // 每次重新打开都回到首行，避免上次键盘浏览留下的滚动位置遮住顶部动作。
+  mobileToolsPanel.value?.scrollTo({ top: 0, behavior: 'auto' })
   mobileToolsClose.value?.focus({ preventScroll: true })
 }
 
@@ -479,14 +1214,18 @@ function toggleMobileTools() {
 async function setMobileTab(tab) {
   closeMobileTools(false)
   mobileTab.value = tab
+  if (tab === 'settings') {
+    managementView.value = 'overview'
+    syncManagementForm()
+  }
   await nextTick()
   if (tab === 'query') searchNameInput.value?.focus({ preventScroll: true })
-  window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
+  window.scrollTo({ top: 0, behavior: 'auto' })
 }
 
 // 点击抽屉里的业务按钮后先收起抽屉，让后续弹窗独占界面。
 function onMobileToolAction(event) {
-  if (event.target.closest?.('.main-tool')) closeMobileTools(false)
+  if (event.target.closest?.('.main-tool, .pwa-action-sheet-grid button')) closeMobileTools(false)
 }
 
 // 让工具抽屉的键盘焦点在内部循环，Esc 可关闭并回到「更多」。
@@ -522,13 +1261,15 @@ function readEntryShow() {
   }
 }
 const entryShow = reactive(readEntryShow())
-const hiddenFieldCount = computed(() => [entryShow.type, entryShow.relation, entryShow.remarks].filter(Boolean).length === 3 ? 0 : 1)
+// 电话始终放在“更多选项”里，因此折叠入口需要保留。
+const hiddenFieldCount = computed(() => 1)
 const foldSummary = computed(() => {
   const hidden = []
   if (!entryShow.type) hidden.push('收款方式')
   if (!entryShow.relation) hidden.push('关系')
   if (!entryShow.remarks) hidden.push('备注')
-  return hidden.length === 3 ? '收款方式 · 关系 · 备注' : hidden.length ? `折叠：${hidden.join(' · ')}` : '全部常用'
+  hidden.push('电话')
+  return hidden.length === 4 ? '收款方式 · 关系 · 备注 · 电话' : `折叠：${hidden.join(' · ')}`
 })
 // 打开录入常用字段选择器。
 function openFieldPicker() {
@@ -588,11 +1329,67 @@ watch(
 
 const copy = computed(() => copyOf(st.currentEvent, st.homeCategory))
 const canReturn = computed(() => categoryForEvent(st.currentEvent, st.homeCategory) === 'red')
+// 顶部 App 栏用简短分类名提示当前账簿属于红事、白事还是自定义场景。
+const categoryName = computed(() => ({ red: '红事', white: '白事', custom: '自定义' })[categoryForEvent(st.currentEvent, st.homeCategory)] || '账簿')
 const canUseGuestProfiles = computed(() => isHumanLedgerEvent(st.currentEvent))
 const queueCount = computed(() => queueFor(st.currentEvent?.id).length)
 const items = computed(() => pageItems())
 const pages = computed(() => totalPages())
 const stats = computed(() => computeStats(st.gifts))
+const statsPaymentRows = computed(() => {
+  const total = Math.max(Number(stats.value.totalAmount) || 0, 0)
+  return PAYMENT_OPTIONS.map((label) => {
+    const amount = Number(stats.value.byType?.[label]) || 0
+    return { label, amount, ratio: total > 0 ? amount / total : 0 }
+  })
+})
+const statsRelationRows = computed(() => {
+  const total = Math.max(Number(stats.value.totalAmount) || 0, 0)
+  return Object.entries(stats.value.byRelation || {})
+    .map(([label, amount]) => ({
+      label,
+      amount: Number(amount) || 0,
+      ratio: total > 0 ? (Number(amount) || 0) / total : 0,
+    }))
+    .sort((a, b) => b.amount - a.amount)
+})
+const eventDisplayId = computed(() => {
+  const raw = String(st.currentEvent?.displayId || '').trim()
+  return raw ? raw.padStart(3, '0').slice(-3) : '—'
+})
+
+// 打开账簿时用真实的最新记录初始化回执，而不只依赖本次页面会话。
+let recentInitializedEvent = ''
+watch(
+  () => [st.currentEvent?.id, st.giftsLoaded, st.gifts.length],
+  () => {
+    const eventId = st.currentEvent?.id
+    if (!eventId || !st.giftsLoaded || recentInitializedEvent === eventId) return
+    recentInitializedEvent = eventId
+    let index = -1
+    for (let i = st.gifts.length - 1; i >= 0; i -= 1) {
+      if (st.gifts[i]?.data && st.gifts[i].data.kind !== 'blank') {
+        index = i
+        break
+      }
+    }
+    if (index < 0) {
+      clearRecentEntry()
+      return
+    }
+    const data = st.gifts[index].data
+    markRecentEntry({
+      index,
+      name: data.name,
+      amount: data.amount,
+      phone: data.phone,
+      relation: data.relation,
+      type: data.type,
+      remarks: data.remarks,
+    })
+  },
+  { immediate: true },
+)
 // 结簿归档与手动锁定共用一套禁用逻辑，但只读横幅单独提示、不遮住礼簿。
 const readOnly = computed(() => st.locked || isArchived())
 const isPreparingKey = computed(() => st.ledgerLoadStage.includes('加密密钥'))
@@ -641,11 +1438,69 @@ const subtotal = computed(() => items.value.reduce((sum, gift) => sum + (Number(
 const amountText = computed(() => amountPreview(entry.amount))
 const hasAmount = computed(() => Number(entry.amount) > 0)
 const book = computed(() => bookMarkup(items.value))
+const pwaAmountQuery = computed(() => parseAmountQuery(pwaSearchAmount.value))
+const pwaAmountInvalid = computed(() => pwaAmountQuery.value.kind === 'invalid')
+const pwaQueryResults = computed(() => {
+  if (pwaAmountInvalid.value) return []
+  return filterGifts(st.gifts, pwaSearchTerm.value, pwaAmountQuery.value, {
+    unreturned: searchUnreturned.value,
+    relation: searchRelation.value,
+    type: searchType.value,
+    hasReturned,
+  }).filter((gift) => gift.data?.kind !== 'blank')
+})
+const pwaPageRows = computed(() => {
+  const offset = pageOffsetFor(st.currentPage, st.gifts.length)
+  return items.value.map((gift, index) => ({
+    gift,
+    index: offset + index,
+    isBlank: gift?.data?.kind === 'blank',
+  }))
+})
 const eventSub = computed(() => {
   const ev = st.currentEvent || {}
   const date = formatDate(ev.startDateTime)
   return [ev.template, date, ev.location].filter(Boolean).join(' · ')
 })
+
+// 执行 App 查询并收起软键盘，让结果列表直接接管当前页面。
+function submitPwaSearch() {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  document.querySelector('.pwa-record-list')?.scrollIntoView({
+    behavior: reduceMotion ? 'auto' : 'smooth',
+    block: 'start',
+  })
+}
+
+// 打开 App 查询结果对应的完整礼金详情。
+function openPwaGift(index) {
+  if (Number.isInteger(index) && index >= 0) openGiftDetails(index)
+}
+
+// 生成 App 查询行和账页行共用的简短辅助信息。
+function pwaRecordMeta(record) {
+  const data = record?.data || record
+  return [data.phone, data.type || '未填方式', data.relation || '未分类', data.remarks || ''].filter(Boolean).join(' · ')
+}
+
+// 把最近一笔的保存时间格式化为现场易读的短文本。
+function formatRecentAt(value) {
+  if (!value) return ''
+  const at = new Date(value)
+  if (Number.isNaN(at.getTime())) return ''
+  return at.toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
+}
+
+// 列出账页行需要显示的异常、回礼和同步状态。
+function pwaRecordFlags(gift) {
+  const data = gift?.data
+  if (!data || data.kind === 'blank') return []
+  return [
+    hasReturned(data) ? '已回礼' : '',
+    Array.isArray(data.history) && data.history.length ? '已修改' : '',
+    gift.pending ? '待同步' : '',
+  ].filter(Boolean)
+}
 
 let pageTimer = 0
 // 按方向切换当前页，并在有效页码范围内保持状态。
@@ -697,6 +1552,11 @@ async function revealRecent() {
   if (pwaAppMode) {
     mobileTab.value = 'ledger'
     await nextTick()
+    document.querySelector('.pwa-ledger-row.is-recent')?.scrollIntoView({
+      behavior: reduceMotion ? 'auto' : 'smooth',
+      block: 'center',
+    })
+    return
   }
   if (recentEntry.index < 0) {
     document.querySelector('.gift-book-frame')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' })
@@ -747,6 +1607,168 @@ const onRetrySync = async () => {
 }
 // 打开当前账簿的二维码浮层。
 const showQr = () => showQrDialog()
+
+// 把 ISO 日期时间拆成日期输入框和时间输入框需要的两段。
+function splitDateTime(value) {
+  const raw = String(value || '')
+  if (!raw) return { date: '', time: '' }
+  const [date = '', time = ''] = raw.split('T')
+  return { date, time: time.slice(0, 5) }
+}
+
+// 合并日期与时间；缺日期时返回空值，缺时间时由调用方提供默认时间。
+function joinDateTime(date, time, fallback = '00:00') {
+  return date ? `${date}T${time || fallback}` : ''
+}
+
+// 从当前账簿同步管理表单，避免页面切换后仍显示上一个账簿的旧值。
+function syncManagementForm() {
+  const ev = st.currentEvent || {}
+  const ceremony = splitDateTime(ev.ceremonyAt)
+  const start = splitDateTime(ev.startDateTime)
+  const end = splitDateTime(ev.endDateTime)
+  managementForm.name = ev.name || ''
+  managementForm.ceremonyDate = ceremony.date
+  managementForm.ceremonyTime = ceremony.time || '00:00'
+  managementForm.startDate = start.date
+  managementForm.startTime = start.time || '00:00'
+  managementForm.endDate = end.date
+  managementForm.endTime = end.time || '23:59'
+  managementForm.location = ev.location || ''
+  managementForm.note = ev.note || ''
+  managementForm.perPage = [8, 10, 12].includes(Number(ev.perPage)) ? Number(ev.perPage) : 12
+  managementForm.voiceEnabled = ev.voiceEnabled !== false
+  managementForm.voiceName = ev.voiceName || ''
+  managementForm.minSpeechAmount = Number(ev.minSpeechAmount) || 0
+  const voice = getVoiceOptions()
+  managementForm.voiceRate = voice.rate
+  managementForm.voiceVolume = voice.volume
+  managementForm.soundEnabled = soundEnabled()
+  managementForm.motionFull = motionPreference() === 'full'
+  managementError.value = ''
+}
+
+// 在设置总览与各分类页之间切换，并回到新页面顶部。
+async function openManagementView(view) {
+  managementView.value = view
+  managementError.value = ''
+  if (view === 'ledger' || view === 'voice') syncManagementForm()
+  await nextTick()
+  document.getElementById('pwa-settings-page')?.scrollTo({ top: 0, behavior: 'auto' })
+  window.scrollTo({ top: 0, behavior: 'auto' })
+}
+
+// 从现场工具直接进入账簿资料，不再打开旧的设置弹窗。
+function openLedgerSettingsFromTools() {
+  closeMobileTools(false)
+  mobileTab.value = 'settings'
+  void openManagementView('ledger')
+}
+
+// 统一保存账簿管理字段，并同步当前会话和页面显示。
+async function persistManagementFields(payload) {
+  if (managementSaving.value) return false
+  managementSaving.value = true
+  managementError.value = ''
+  try {
+    const result = await api.updateEvent(st.currentEvent.id, payload)
+    st.currentEvent = { ...st.currentEvent, ...payload, ...(result.data || {}) }
+    updateSessionEvent(st.currentEvent)
+    notify.success('设置已保存', '', { duration: 2200 })
+    return true
+  } catch (error) {
+    managementError.value = error.message || '保存失败，请稍后重试'
+    return false
+  } finally {
+    managementSaving.value = false
+  }
+}
+
+// 校验日期顺序后保存账簿名称、时间、地点、备注与分页偏好。
+async function saveManagementLedger() {
+  const name = managementForm.name.trim()
+  const start = joinDateTime(managementForm.startDate, managementForm.startTime)
+  const end = joinDateTime(managementForm.endDate, managementForm.endTime, '23:59')
+  if (!name) {
+    managementError.value = '账簿名称不能为空'
+    return
+  }
+  if (start && end && new Date(start) >= new Date(end)) {
+    managementError.value = '开始时间必须早于结束时间'
+    return
+  }
+  await persistManagementFields({
+    name,
+    location: managementForm.location.trim(),
+    note: managementForm.note.trim(),
+    ceremonyAt: joinDateTime(managementForm.ceremonyDate, managementForm.ceremonyTime),
+    startDateTime: start,
+    endDateTime: end,
+    perPage: managementForm.perPage,
+  })
+}
+
+// 把语音与反馈页面的设备级偏好写回本机。
+function applyManagementFeedbackPrefs() {
+  saveVoiceOptions({
+    rate: Math.min(2, Math.max(0.5, Number(managementForm.voiceRate) || 1)),
+    volume: Math.min(1, Math.max(0, Number(managementForm.voiceVolume) || 0)),
+  })
+  setSoundEnabled(Boolean(managementForm.soundEnabled))
+  setMotionPreference(managementForm.motionFull ? 'full' : 'system')
+}
+
+// 按当前草稿试听音色，并明确提示未安装的语音包。
+function previewManagementVoice() {
+  managementError.value = ''
+  applyManagementFeedbackPrefs()
+  const match = resolveVoice(managementForm.voiceName)
+  if (match.status === 'unsupported') {
+    managementError.value = '当前浏览器不支持语音播报'
+    return
+  }
+  if (managementForm.voiceName && match.status !== 'ready') {
+    managementError.value = match.message || '本机尚未安装这个音色'
+    return
+  }
+  if (!previewVoice(managementForm.voiceName, '礼金到账，感谢您的祝福。')) {
+    managementError.value = '语音服务暂时不可用，请稍后再试'
+  }
+}
+
+// 保存这本账簿的语音开关、音色、金额门槛和本机反馈偏好。
+async function saveManagementVoice() {
+  const saved = await persistManagementFields({
+    voiceEnabled: Boolean(managementForm.voiceEnabled),
+    voiceName: managementForm.voiceName.trim(),
+    minSpeechAmount: Math.max(0, Number(managementForm.minSpeechAmount) || 0),
+  })
+  if (saved) applyManagementFeedbackPrefs()
+}
+
+// 在当前设置子页内切换结簿状态，只有不可逆性提示使用确认框。
+function toggleManagementArchive() {
+  const next = !isArchived()
+  if (next && queueCount.value > 0) {
+    managementError.value = `还有 ${queueCount.value} 笔记录待同步，请同步后再结簿`
+    return
+  }
+  showConfirm(
+    next ? '结簿归档' : '解除结簿',
+    next ? '结簿后账簿变为只读，记录仍可查看、统计和导出。确定吗？' : '解除后可以继续录入和修改。确定吗？',
+    async () => {
+      try {
+        const archivedAt = next ? new Date().toISOString() : ''
+        const result = await api.updateEvent(st.currentEvent.id, { archived: next, archivedAt })
+        st.currentEvent = { ...st.currentEvent, archived: next, archivedAt, ...(result.data || {}) }
+        updateSessionEvent(st.currentEvent)
+        notify.success(next ? '已结簿归档' : '已解除结簿', next ? '现在只能查看、统计和导出。' : '账簿已恢复录入。')
+      } catch (error) {
+        managementError.value = error.message || '操作失败，请稍后重试'
+      }
+    },
+  )
+}
 // 打开操作人选择器并记录本次录入的操作人。
 const chooseOperator = () => openOperatorPicker(st.family?.id, (name) => {
   operatorName.value = name
@@ -756,6 +1778,11 @@ const chooseOperator = () => openOperatorPicker(st.family?.id, (name) => {
 function menu(action) {
   dropdownOpen.value = false
   if (action === 'switch') return showHome()
+  if (action === 'edit' && pwaAppMode) {
+    mobileTab.value = 'settings'
+    void openManagementView('ledger')
+    return
+  }
   if (action === 'edit') return openSettings()
   if (action === 'delete') return openSettings({ section: 'delete' })
 }

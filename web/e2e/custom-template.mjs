@@ -217,9 +217,13 @@ try {
   await openMobileTools(page)
   check('手机端自定义账簿仍显示打印与收款码', (await page.locator('#print-btn').isVisible()) && (await page.locator('#qr-show-btn').isVisible()))
   check('自定义账簿不显示来宾档案入口', (await page.locator('#guest-profile-btn').count()) === 0)
-  // 普通浏览器沿用原布局，不渲染 PWA 工具抽屉的专属关闭键。
-  if (await page.locator('.mobile-tools-close').isVisible()) {
-    await page.locator('.mobile-tools-close').click()
+  // PWA 使用底部动作面板，普通手机浏览器沿用原工具抽屉。
+  const appSheetClose = page.locator('.pwa-action-sheet-close')
+  const browserSheetClose = page.locator('.mobile-tools-close')
+  if (await appSheetClose.isVisible()) {
+    await appSheetClose.click()
+  } else if (await browserSheetClose.isVisible()) {
+    await browserSheetClose.click()
   }
   check('自定义记账页无横向溢出', (await overflow(page)) <= 1)
 
@@ -242,13 +246,15 @@ try {
   check('自定义分类已持久化', savedEvent?.category === 'custom' && savedEvent?.theme === 'theme-custom', `${savedEvent?.category || '-'} / ${savedEvent?.theme || '-'}`)
   check('自定义模板名称已持久化', savedEvent?.template === '活动收款', savedEvent?.template || '-')
 
-  const settingsSelector =
-    (await page.locator('.mobile-app-nav').isVisible())
-      ? '#settings-btn'
-      : '#settings-tool-btn'
-  await page.locator(settingsSelector).click()
-  await page.locator('#modal').waitFor({ state: 'visible' })
-  await page.locator('#edit-guest-btn').click()
+  const mobileApp = await page.locator('.mobile-app-nav').isVisible()
+  if (mobileApp) {
+    await page.locator('#mobile-tab-settings').click()
+    await page.locator('#pwa-guest-entry').click()
+  } else {
+    await page.locator('#settings-tool-btn').click()
+    await page.locator('#modal').waitFor({ state: 'visible' })
+    await page.locator('#edit-guest-btn').click()
+  }
   await page.locator('#gb-guest-panel').waitFor({ state: 'visible', timeout: 5000 })
   const firstGuestLink = await page.locator('#gb-guest-link-input').inputValue()
   const firstToken = new URL(firstGuestLink).searchParams.get('gift')

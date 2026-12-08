@@ -42,16 +42,18 @@ type familyInfo struct {
 }
 
 type familyPublic struct {
-	ID               string `json:"id"`
-	Name             string `json:"name"`
-	CreatedAt        string `json:"createdAt"`
-	EventCount       int    `json:"eventCount,omitempty"`
-	HasCode          bool   `json:"hasCode"`
-	Admin            bool   `json:"admin,omitempty"`
-	IsDefault        bool   `json:"isDefault,omitempty"`
-	LastBackupAt     string `json:"lastBackupAt,omitempty"`
-	LastAutoBackupAt string `json:"lastAutoBackupAt,omitempty"`
-	LastActiveAt     string `json:"lastActiveAt,omitempty"`
+	ID               string  `json:"id"`
+	Name             string  `json:"name"`
+	CreatedAt        string  `json:"createdAt"`
+	EventCount       int     `json:"eventCount,omitempty"`
+	GiftCount        int     `json:"giftCount,omitempty"`
+	TotalAmount      float64 `json:"totalAmount,omitempty"`
+	HasCode          bool    `json:"hasCode"`
+	Admin            bool    `json:"admin,omitempty"`
+	IsDefault        bool    `json:"isDefault,omitempty"`
+	LastBackupAt     string  `json:"lastBackupAt,omitempty"`
+	LastAutoBackupAt string  `json:"lastAutoBackupAt,omitempty"`
+	LastActiveAt     string  `json:"lastActiveAt,omitempty"`
 	// BackupAlert 只给管理员：自动备份失败或长时间没跑时，首页设置卡直接提示。
 	BackupAlert string `json:"backupAlert,omitempty"`
 }

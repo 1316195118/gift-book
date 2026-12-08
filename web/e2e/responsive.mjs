@@ -19,11 +19,14 @@ if (!browserPath) throw new Error('找不到浏览器：请先运行 playwright-
 const browser = await chromium.launch({ executablePath: browserPath, headless: true })
 const allViewports = [
   ['small-phone', 320, 568, 'browser'],
+  ['small-phone-pwa', 320, 568, 'pwa'],
   ['phone-375', 375, 812, 'browser'],
   ['phone', 390, 844, 'browser'],
   ['phone-pwa', 390, 844, 'pwa'],
   ['tablet', 768, 1024, 'browser'],
+  ['tablet-pwa', 768, 1024, 'pwa'],
   ['landscape-phone', 844, 390, 'browser'],
+  ['landscape-phone-pwa', 844, 390, 'pwa'],
   ['desktop-compact', 1024, 768, 'browser'],
   ['desktop', 1440, 900, 'browser'],
 ]
@@ -93,7 +96,7 @@ async function openMobileTools(page) {
 
 // 关闭手机端工具抽屉，避免它挡住后续表单或账页操作。
 async function closeMobileTools(page) {
-  const close = page.locator('.mobile-tools-close')
+  const close = page.locator('.pwa-action-sheet-close, .mobile-tools-close')
   if (await close.isVisible()) {
     await close.click()
     await page.locator('#mobile-tools-panel').waitFor({ state: 'hidden', timeout: 3000 })
@@ -104,10 +107,8 @@ async function closeMobileTools(page) {
 async function mobileHeaderOverlaps(page) {
   return page.evaluate(() => {
     const items = [
-      ['返回', document.querySelector('.main-back')],
-      ['账簿标题', document.querySelector('.main-title-block')],
+      ['账簿', document.querySelector('.pwa-app-ledger-switch')],
       ['待同步', document.querySelector('.main-status')],
-      ['设置', document.querySelector('#settings-btn')],
       ['更多', document.querySelector('#mobile-more-btn')],
     ]
       .map(([label, element]) => {
@@ -136,6 +137,7 @@ async function mobileHeaderOverlaps(page) {
 async function ensureSetupScreen(page) {
   const setup = page.locator('#setup-screen')
   for (let attempt = 0; attempt < 3; attempt += 1) {
+    await ensureFamilyAccess(page)
     if (await setup.isVisible()) {
       await page.waitForTimeout(250)
       if (await setup.isVisible()) return
@@ -156,6 +158,7 @@ async function ensureSetupScreen(page) {
 async function ensureTemplateScreen(page) {
   const template = page.locator('.tpl-card').first()
   for (let attempt = 0; attempt < 3; attempt += 1) {
+    await ensureFamilyAccess(page)
     if (await template.isVisible()) return
     if (await page.locator('#home-main-card').isVisible()) {
       await page.locator('#home-main-card').click()
@@ -163,6 +166,19 @@ async function ensureTemplateScreen(page) {
     await template.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {})
     await page.waitForTimeout(300)
   }
+}
+
+// 全新隔离实例首次打开时先进入免访问码家庭，后续页面断言才作用于真实 App。
+async function ensureFamilyAccess(page) {
+  const gate = page.locator('.family-gate')
+  if (!(await gate.isVisible().catch(() => false))) return
+  const openFamily = gate.locator('.family-default-btn').first()
+  if (!(await openFamily.count())) {
+    throw new Error('隔离测试实例未提供免访问码家庭，无法继续跨页面回归')
+  }
+  await openFamily.click()
+  await page.waitForTimeout(350)
+  await gate.waitFor({ state: 'hidden', timeout: 10000 })
 }
 
 // 检查可交互元素的触控尺寸和遮挡情况。
@@ -203,6 +219,8 @@ function blockerInfo(el) {
   const rect = el.getBoundingClientRect()
   const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
   if (hit && (hit === el || el.contains(hit))) return ''
+  const box = `${Math.round(rect.left)},${Math.round(rect.top)} ${Math.round(rect.width)}×${Math.round(rect.height)}`
+  if (!hit) return `no-hit ${box} viewport=${window.innerWidth}×${window.innerHeight} scrollY=${Math.round(window.scrollY)}`
   const style = hit ? getComputedStyle(hit) : null
   const parent = hit?.parentElement
   const label = hit
@@ -210,7 +228,7 @@ function blockerInfo(el) {
     : '?'
   const text = String(hit?.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60)
   const modal = String(document.querySelector('#modal-container')?.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 100)
-  return `${label} [${style?.position || ''}] ${text}${modal ? ` modal=${modal}` : ''}${parent ? ` parent=${parent.tagName}.${String(parent.className || '').slice(0, 30)}` : ''}`
+  return `${label} ${box} [${style?.position || ''}] ${text}${modal ? ` modal=${modal}` : ''}${parent ? ` parent=${parent.tagName}.${String(parent.className || '').slice(0, 30)}` : ''}`
 }
 
 for (const [name, width, height, mode] of viewports) {
@@ -226,22 +244,47 @@ for (const [name, width, height, mode] of viewports) {
       localStorage.setItem('giftbook-backup-prompted', '1')
     } catch { /* ignore */ }
     if (pwa) {
-      Object.defineProperty(navigator, 'standalone', { configurable: true, value: true })
+      const nativeMatchMedia = window.matchMedia.bind(window)
+      window.matchMedia = (query) => query === '(display-mode: minimal-ui)'
+        ? {
+            matches: true,
+            media: query,
+            onchange: null,
+            // 模拟媒体查询监听接口，供实际页面注册显示模式变化。
+            addEventListener() {},
+            // 模拟移除媒体查询监听。
+            removeEventListener() {},
+            // 兼容旧版监听注册接口。
+            addListener() {},
+            // 兼容旧版监听移除接口。
+            removeListener() {},
+            // 测试替身不需要派发媒体查询事件。
+            dispatchEvent() { return true },
+          }
+        : nativeMatchMedia(query)
     }
   }, { pwa: mode === 'pwa' })
   const page = await context.newPage()
   const errors = []
   let appStylesRequested = false
+  let pwaEntryStylesRequested = false
   page.on('pageerror', (error) => errors.push((error.stack || error.message).split('\n')[0]))
   page.on('request', (request) => {
     if (/\/assets\/mobile-app-[^/]+\.css(?:\?|$)/.test(request.url())) appStylesRequested = true
+    if (/\/assets\/pwa-entry-[^/]+\.css(?:\?|$)/.test(request.url())) pwaEntryStylesRequested = true
   })
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text().slice(0, 160))
+    if (message.type() !== 'error') return
+    const text = message.text()
+    // 全新实例会主动探测管理员/家庭接口，受保护的 401/403 是预期权限响应；
+    // 仍保留其他 4xx/5xx、资源加载失败和所有脚本异常，避免把真实故障过滤掉。
+    if (/Failed to load resource:.*\b(?:401|403)\b/.test(text)) return
+    errors.push(text.slice(0, 160))
   })
 
   try {
     await page.goto(BASE + '/', { waitUntil: 'networkidle' })
+    await ensureFamilyAccess(page)
     await dismissLightModals(page)
 
     // 允许脚本在任意上次分类状态下开始，统一切回红事。
@@ -255,6 +298,20 @@ for (const [name, width, height, mode] of viewports) {
 
     const homeVisible = await page.locator('#home-main-card').isVisible()
     check(`${name} 首页主卡片可见`, homeVisible)
+    const obsoleteBrandTitle = await page.evaluate(() =>
+      document.title.includes('电子礼簿') || document.body.innerText.includes('电子礼簿'))
+    check(`${name} 首页不显示旧品牌标题`, !obsoleteBrandTitle)
+    const dedicatedPwaHome = await page.locator('.pwa-home').count()
+    const pwaLegacyChrome = await page.locator(
+      '.pwa-home .home-hero, .pwa-home .home-side, .pwa-home .home-footer, .pwa-home .choice-grid',
+    ).count()
+    check(
+      `${name} ${mode === 'pwa' ? 'PWA 使用独立家庭首页' : '普通浏览器不加载 PWA 首页'}`,
+      dedicatedPwaHome === (mode === 'pwa' ? 1 : 0)
+        && (await page.locator('.pwa-home-intro').isVisible()) === (mode === 'pwa')
+        && pwaLegacyChrome === 0,
+      `pwa-home=${dedicatedPwaHome}, legacy=${pwaLegacyChrome}`,
+    )
     check(`${name} 首页无横向溢出`, (await horizontalOverflow(page)) <= 1, String(await horizontalOverflow(page)))
     const homeTargets = await auditInteractiveTargets(page)
     check(`${name} 首页触控目标不小于 44px`, homeTargets.length === 0, homeTargets.join(' | '))
@@ -286,6 +343,11 @@ for (const [name, width, height, mode] of viewports) {
 
     await ensureTemplateScreen(page)
     check(`${name} 模板页可见`, await page.locator('.tpl-card').first().isVisible())
+    check(
+      `${name} ${mode === 'pwa' ? 'PWA 模板使用步骤式 App 布局' : '普通浏览器保留原模板布局'}`,
+      (await page.locator('#template-screen.pwa-template').count()) === (mode === 'pwa' ? 1 : 0)
+        && (await page.locator('.pwa-flow-bar').isVisible()) === (mode === 'pwa'),
+    )
     check(`${name} 模板页无横向溢出`, (await horizontalOverflow(page)) <= 1, String(await horizontalOverflow(page)))
     const templateCovers = await page.locator('.tpl-card .ledger-cover').evaluateAll((nodes) => nodes.map((node) => [
       node.dataset.style,
@@ -338,6 +400,11 @@ for (const [name, width, height, mode] of viewports) {
 
     await ensureSetupScreen(page)
     check(`${name} 创建页可见`, await page.locator('#setup-screen').isVisible())
+    check(
+      `${name} ${mode === 'pwa' ? 'PWA 创建页使用移动端表单布局' : '普通浏览器保留原创建布局'}`,
+      (await page.locator('#setup-screen.pwa-setup').count()) === (mode === 'pwa' ? 1 : 0)
+        && (await page.locator('.pwa-setup .pwa-flow-intro').isVisible()) === (mode === 'pwa'),
+    )
     check(`${name} 创建页无横向溢出`, (await horizontalOverflow(page)) <= 1, String(await horizontalOverflow(page)))
     const setupBack = page.getByRole('button', { name: '返回首页' })
     const setupBackBox = await setupBack.boundingBox()
@@ -378,6 +445,7 @@ for (const [name, width, height, mode] of viewports) {
       : `${name}-${suffix}`
     await page.locator('#event-name').fill(unique)
     await page.locator('#event-location').fill('多分辨率回归厅')
+    await page.locator('#event-note').fill('账簿备注完整显示校验')
     await page.locator('#start-date').fill(dateInput(0))
     await page.locator('#end-date').fill(dateInput(2))
     await page.locator('.setup-submit').click()
@@ -388,15 +456,21 @@ for (const [name, width, height, mode] of viewports) {
     await page.waitForTimeout(900)
     await dismissLightModals(page)
 
-    check(`${name} 记账页可见`, await page.locator('#entry-panel').isVisible())
+    check(
+      `${name} 记账页可见`,
+      await page.locator(mode === 'pwa' ? '#pwa-entry-page' : '#entry-panel').isVisible(),
+    )
+    const mainBrandTitle = await page.evaluate(() => document.body.innerText.includes('电子礼簿'))
+    check(`${name} 记账页不显示旧品牌标题`, !mainBrandTitle)
     const mobileShell = await page.locator('.mobile-app-nav').isVisible()
     const pwaAppMode = await page.locator('html').evaluate((root) => root.classList.contains('pwa-app-mode'))
     check(
       `${name} ${mode === 'pwa' ? 'PWA 启用 App 外壳' : '普通浏览器保留原布局'}`,
       pwaAppMode === (mode === 'pwa')
         && mobileShell === (mode === 'pwa')
-        && appStylesRequested === (mode === 'pwa'),
-      `class=${pwaAppMode} shell=${mobileShell} css=${appStylesRequested}`,
+        && appStylesRequested === (mode === 'pwa')
+        && pwaEntryStylesRequested === (mode === 'pwa'),
+      `class=${pwaAppMode} shell=${mobileShell} css=${appStylesRequested} entryCss=${pwaEntryStylesRequested}`,
     )
     if (width <= 720 && mode !== 'pwa') {
       check(
@@ -418,22 +492,111 @@ for (const [name, width, height, mode] of viewports) {
         active: tabs.filter((tab) => tab.getAttribute('aria-current') === 'page').map((tab) => tab.id),
       }))
       check(
-        `${name} 手机主导航恰好三个目的地且只有一个当前项`,
-        initialNavigation.count === 3 && initialNavigation.active.length === 1 && initialNavigation.active[0] === 'mobile-tab-entry',
+        `${name} App 主导航恰好五个目的地且只有一个当前项`,
+        initialNavigation.count === 5 && initialNavigation.active.length === 1 && initialNavigation.active[0] === 'mobile-tab-entry',
         JSON.stringify(initialNavigation),
       )
       check(
         `${name} 手机端默认只显示录入视图`,
-        (await page.locator('#entry-panel').isVisible()) && !(await page.locator('#book-panel').isVisible()),
+        (await page.locator('#pwa-entry-page').isVisible())
+          && !(await page.locator('#pwa-query-page').isVisible())
+          && !(await page.locator('#pwa-ledger-page').isVisible()),
       )
       check(
-        `${name} 顶栏设置与更多入口独立且无选中态`,
-        (await page.locator('#settings-btn').isVisible())
-          && (await page.locator('#mobile-more-btn').isVisible())
-          && (await page.locator('#mobile-more-btn').getAttribute('aria-current')) === null,
+        `${name} 录入页不使用滑动切换动画`,
+        await page.locator('#pwa-entry-page').evaluate((element) => getComputedStyle(element).animationName === 'none'),
       )
+      await showMobileTab(page, 'settings')
+      const settingsState = await page.locator('.mobile-app-tab').evaluateAll((tabs) =>
+        tabs.filter((tab) => tab.getAttribute('aria-current') === 'page').map((tab) => tab.id))
+      check(
+        `${name} 设置是独立目的地并显示分类管理页`,
+        settingsState.length === 1
+          && settingsState[0] === 'mobile-tab-settings'
+          && (await page.locator('#pwa-settings-page').isVisible())
+          && (await page.locator('.pwa-management-identity').isVisible())
+          && (await page.locator('.pwa-management-card-grid > button').count()) === 4
+          && (await page.locator('.pwa-management-quick').count()) === 0
+          && !(await page.locator('#pwa-entry-page').isVisible())
+          && !(await page.locator('#pwa-query-page').isVisible())
+          && !(await page.locator('#pwa-ledger-page').isVisible()),
+        settingsState.join(','),
+      )
+      const expectedSettings = ['账簿资料', '语音与反馈', '宾客入口', '现场与数据']
+      const settingsLabels = await page.locator('.pwa-management-card-grid strong').allTextContents()
+      check(
+        `${name} 管理总览只保留分类入口`,
+        settingsLabels.length === expectedSettings.length
+          && expectedSettings.every((label, index) => settingsLabels[index] === label),
+        settingsLabels.join(' / '),
+      )
+      const settingsCardHeights = await page.locator('.pwa-management-card-grid > button').evaluateAll((buttons) =>
+        buttons.map((button) => Math.round(button.getBoundingClientRect().height)))
+      check(
+        `${name} 管理分类卡保持紧凑`,
+        settingsCardHeights.every((height) => height >= 44 && height <= 84),
+        settingsCardHeights.join(','),
+      )
+      await page.screenshot({ path: join(OUT, `${name}-02b-settings.png`), fullPage: true })
+      if (name === 'phone-pwa') {
+        await page.locator('#pwa-settings-voice').click()
+        const voiceTarget = {
+          detailVisible: await page.locator('.pwa-management-detail').isVisible(),
+          modalVisible: await page.locator('#modal-container').isVisible().catch(() => false),
+          title: await page.locator('#pwa-settings-title').innerText(),
+        }
+        check(
+          'phone-pwa 语音设置进入独立页且不弹窗',
+          voiceTarget.detailVisible && !voiceTarget.modalVisible && voiceTarget.title === '语音与反馈',
+          JSON.stringify(voiceTarget),
+        )
+        const voiceCapabilities = await page.locator('.pwa-management-detail').evaluate((form) => ({
+          voiceSelect: Boolean(form.querySelector('#pwa-management-voice')),
+          preview: Boolean(form.querySelector('#pwa-preview-voice')),
+          ranges: form.querySelectorAll('input[type="range"]').length,
+          feedbackToggles: form.querySelectorAll('input[type="checkbox"]').length,
+        }))
+        check(
+          'phone-pwa 语音与反馈页保留完整设置能力',
+          voiceCapabilities.voiceSelect
+            && voiceCapabilities.preview
+            && voiceCapabilities.ranges === 2
+            && voiceCapabilities.feedbackToggles === 3,
+          JSON.stringify(voiceCapabilities),
+        )
+        await page.screenshot({ path: join(OUT, 'phone-pwa-02c-voice-settings.png'), fullPage: true })
+        await page.locator('.pwa-management-back').click()
+        check(
+          'phone-pwa 设置子页可返回分类总览',
+          (await page.locator('.pwa-management-card-grid').isVisible())
+            && (await page.locator('#pwa-settings-title').innerText()) === '设置',
+        )
+        await page.locator('#pwa-settings-ledger').click()
+        check(
+          'phone-pwa 高级账簿参数保留全部低频功能入口',
+          (await page.locator('#pwa-advanced-settings').isVisible())
+            && (await page.locator('#pwa-advanced-settings').innerText()).includes('封面图')
+            && (await page.locator('#pwa-advanced-settings').innerText()).includes('转移家庭'),
+        )
+        await page.locator('#pwa-advanced-settings').click()
+        await page.locator('#modal-container').waitFor({ state: 'visible', timeout: 3000 })
+        check(
+          'phone-pwa 高级账簿参数可打开完整设置',
+          (await page.locator('#modal-container').innerText()).includes('账簿设置'),
+        )
+        await page.keyboard.press('Escape')
+        await page.locator('#modal-container').waitFor({ state: 'hidden', timeout: 3000 })
+      }
+      await showMobileTab(page, 'stats')
+      check(
+        `${name} 统计是独立目的地并显示汇总`,
+        (await page.locator('#pwa-stats-page').isVisible())
+          && (await page.locator('.pwa-stats-hero').isVisible())
+          && (await page.locator('.pwa-stats-panel').count()) >= 3,
+      )
+      await showMobileTab(page, 'entry')
       check(`${name} 手机顶栏控件互不遮挡`, (await mobileHeaderOverlaps(page)).length === 0, (await mobileHeaderOverlaps(page)).join(' | '))
-      const headerTargets = await page.locator('.main-back, #queue-chip, #settings-btn, #mobile-more-btn').evaluateAll((elements) =>
+      const headerTargets = await page.locator('.pwa-app-ledger-switch, #queue-chip, #mobile-more-btn').evaluateAll((elements) =>
         elements
           .filter((element) => element.getClientRects().length > 0)
           .map((element) => ({ id: element.id || element.className, rect: element.getBoundingClientRect().toJSON() })))
@@ -442,7 +605,7 @@ for (const [name, width, height, mode] of viewports) {
         headerTargets.every(({ rect }) => rect.width >= 44 && rect.height >= 44),
         headerTargets.map(({ id, rect }) => `${id}:${Math.round(rect.width)}×${Math.round(rect.height)}`).join(' | '),
       )
-      const titleMetrics = await page.locator('.event-switch > span').evaluate((element) => ({
+      const titleMetrics = await page.locator('.pwa-app-ledger-switch > span').evaluate((element) => ({
         text: element.textContent.trim(),
         clientWidth: element.clientWidth,
         scrollWidth: element.scrollWidth,
@@ -468,13 +631,14 @@ for (const [name, width, height, mode] of viewports) {
         `${name} 查询选中态唯一并显示查询面板`,
         queryState.length === 1
           && queryState[0] === 'mobile-tab-query'
-          && (await page.locator('#book-panel').isVisible())
-          && !(await page.locator('#entry-panel').isVisible())
-          && (await page.locator('.book-search').isVisible())
-          && !(await page.locator('.gift-book-frame').isVisible()),
+          && (await page.locator('#pwa-query-page').isVisible())
+          && !(await page.locator('#pwa-entry-page').isVisible())
+          && (await page.locator('.pwa-search-form').isVisible())
+          && !(await page.locator('#pwa-ledger-page').isVisible()),
         queryState.join(','),
       )
-      const searchSemantics = await page.locator('#search-name').evaluate((input) => ({
+      await page.screenshot({ path: join(OUT, `${name}-02c-query.png`), fullPage: true })
+      const searchSemantics = await page.locator('#pwa-search-name').evaluate((input) => ({
         type: input.getAttribute('type'),
         enterKeyHint: input.getAttribute('enterkeyhint'),
         autocomplete: input.getAttribute('autocomplete'),
@@ -500,35 +664,45 @@ for (const [name, width, height, mode] of viewports) {
         `${name} 账页选中态唯一并只保留账页内容`,
         ledgerState.length === 1
           && ledgerState[0] === 'mobile-tab-ledger'
-          && (await page.locator('#book-panel').isVisible())
-          && (await page.locator('.ledger-summary').isVisible())
-          && !(await page.locator('.book-search').isVisible())
-          && !(await page.locator('#entry-panel').isVisible()),
+          && (await page.locator('#pwa-ledger-page').isVisible())
+          && (await page.locator('.pwa-ledger-summary').isVisible())
+          && !(await page.locator('.pwa-search-form').isVisible())
+          && !(await page.locator('#pwa-entry-page').isVisible()),
         ledgerState.join(','),
       )
+      await page.screenshot({ path: join(OUT, `${name}-02d-ledger.png`), fullPage: true })
       await showMobileTab(page, 'entry')
       const entryState = await page.locator('.mobile-app-tab').evaluateAll((tabs) =>
         tabs.filter((tab) => tab.getAttribute('aria-current') === 'page').map((tab) => tab.id))
       check(
         `${name} 从账页返回录入后选中态正确转移`,
         entryState.length === 1 && entryState[0] === 'mobile-tab-entry'
-          && (await page.locator('#entry-panel').isVisible())
-          && !(await page.locator('#book-panel').isVisible()),
+          && (await page.locator('#pwa-entry-page').isVisible())
+          && !(await page.locator('#pwa-query-page').isVisible())
+          && !(await page.locator('#pwa-ledger-page').isVisible()),
         entryState.join(','),
       )
 
       await openMobileTools(page)
+      await page.screenshot({ path: join(OUT, `${name}-02e-tools.png`), fullPage: true })
       check(
         `${name} 手机端显示打印与收款码`,
         (await page.locator('#print-btn').isVisible()) && (await page.locator('#qr-show-btn').isVisible()),
       )
-      check(`${name} 手机端保留 10 个工具入口`, (await page.locator('.main-tools .main-tool:visible').count()) === 10)
+      const expectedTools = ['收款码', '核对', '统计', '打印', '导出', '扫描礼簿', '来宾档案', '大字', '账簿设置', '锁定账簿']
+      const toolLabels = await page.locator('.pwa-action-sheet-grid button:visible').allTextContents()
+      check(
+        `${name} App 动作面板完整保留 10 个现场工具`,
+        toolLabels.length === expectedTools.length
+          && expectedTools.every((label, index) => toolLabels[index].trim() === label),
+        toolLabels.map((label) => label.trim()).join(' / '),
+      )
       check(
         `${name} 工具抽屉具备模态语义并把焦点移到关闭键`,
         (await page.locator('#mobile-more-btn').getAttribute('aria-expanded')) === 'true'
           && (await page.locator('#mobile-tools-panel').getAttribute('role')) === 'dialog'
           && (await page.locator('#mobile-tools-panel').getAttribute('aria-modal')) === 'true'
-          && await page.locator('.mobile-tools-close').evaluate((button) => document.activeElement === button),
+          && await page.locator('.pwa-action-sheet-close').evaluate((button) => document.activeElement === button),
       )
       check(
         `${name} 工具抽屉遮罩位于主导航之上`,
@@ -541,7 +715,8 @@ for (const [name, width, height, mode] of viewports) {
       await page.keyboard.press('Shift+Tab')
       const reverseWrap = await page.evaluate(() => ({
         inside: Boolean(document.activeElement?.closest?.('#mobile-tools-panel')),
-        onClose: document.activeElement?.classList?.contains('mobile-tools-close') || false,
+        onClose: document.activeElement?.classList?.contains('mobile-tools-close')
+          || document.activeElement?.classList?.contains('pwa-action-sheet-close') || false,
         text: String(document.activeElement?.textContent || '').trim(),
       }))
       check(
@@ -552,12 +727,15 @@ for (const [name, width, height, mode] of viewports) {
       await page.keyboard.press('Tab')
       check(
         `${name} Tab 从末项回绕到关闭键`,
-        await page.locator('.mobile-tools-close').evaluate((button) => document.activeElement === button),
+        await page.locator('.pwa-action-sheet-close').evaluate((button) => document.activeElement === button),
       )
       check(
         `${name} 减少动态效果时抽屉不做位移动画`,
         mode !== 'pwa'
-          || await page.locator('#mobile-tools-panel').evaluate((panel) => getComputedStyle(panel).animationName === 'none'),
+          || await page.locator('#mobile-tools-panel').evaluate((panel) =>
+            getComputedStyle(panel).transitionDuration
+              .split(',')
+              .every((duration) => Number.parseFloat(duration) <= 0.001)),
       )
       await page.keyboard.press('Escape')
       await page.locator('#mobile-tools-panel').waitFor({ state: 'hidden', timeout: 3000 })
@@ -589,18 +767,24 @@ for (const [name, width, height, mode] of viewports) {
     ))
     check(
       `${name} 快捷键提示按输入方式显示`,
-      (await page.locator('.entry-shortcuts-hint').isVisible()) === !shouldHideShortcutHint
+      (mode === 'pwa'
+        ? (await page.locator('.entry-shortcuts-hint').count()) === 0
+        : (await page.locator('.entry-shortcuts-hint').isVisible()) === !shouldHideShortcutHint)
         && (await page.locator('.entry-hint').count()) === 0,
     )
     if (mobileShell) await showMobileTab(page, 'ledger')
     check(
       `${name} 空账簿不同时显示页码与空白明细`,
-      (await page.locator('.book-empty').isVisible())
-        && !(await page.locator('.book-navigation').isVisible())
-        && !(await page.locator('.book-scroll').isVisible()),
+      mode === 'pwa'
+        ? (await page.locator('#pwa-ledger-page .pwa-empty-state').isVisible())
+          && !(await page.locator('.pwa-ledger-list').isVisible())
+        : (await page.locator('.book-empty').isVisible())
+          && !(await page.locator('.book-navigation').isVisible())
+          && !(await page.locator('.book-scroll').isVisible()),
     )
     if (mobileShell) await showMobileTab(page, 'entry')
-    await page.locator('.event-switch').click()
+    const eventSwitch = page.locator('.event-switch, .pwa-app-ledger-switch').first()
+    await eventSwitch.click()
     await page.locator('#event-menu').waitFor({ state: 'visible' })
     const menuState = await page.locator('#event-menu').evaluate((menu) => {
       const items = [...menu.querySelectorAll('[role="menuitem"]')]
@@ -629,7 +813,9 @@ for (const [name, width, height, mode] of viewports) {
     const firstMenuText = await page.evaluate(() => document.activeElement?.textContent?.trim() || '')
     await page.keyboard.press('Escape')
     const menuClosed = await page.locator('#event-menu').count() === 0
-    const menuFocusRestored = await page.evaluate(() => document.activeElement?.classList?.contains('event-switch'))
+    const menuFocusRestored = await page.evaluate(() =>
+      document.activeElement?.classList?.contains('event-switch')
+      || document.activeElement?.classList?.contains('pwa-app-ledger-switch'))
     check(
       `${name} 账簿菜单方向键与 Esc 可用`,
       secondMenuText === '账簿设置'
@@ -639,30 +825,44 @@ for (const [name, width, height, mode] of viewports) {
         && menuFocusRestored,
       `${secondMenuText} → ${lastMenuText} → ${firstMenuText}，closed=${menuClosed}，focus=${menuFocusRestored}`,
     )
-    await page.locator('.event-switch').click()
+    await eventSwitch.click()
     await page.locator('#event-menu').waitFor({ state: 'visible' })
     await page.keyboard.press('Tab')
     await page.locator('#event-menu').waitFor({ state: 'detached' })
     const tabFocusInsideMenu = await page.evaluate(() => Boolean(document.activeElement?.closest?.('#event-menu')))
     check(`${name} 账簿菜单 Tab 退出后焦点离开菜单`, !tabFocusInsideMenu)
-    const submit = page.locator('#submit-gift-btn')
-    // 底部固定浮条（跳转条、回执条）压在页面最下方。scrollIntoViewIfNeeded 只要
-    // 认为按钮「可见」就不再滚，按钮恰好落在浮条底下时这条检查会假失败；
-    // 直接滚到页面底部，才是用户把表单拖到眼前时的样子。
-    // 逐屏滚动到页面底部并等待内容稳定。
+    const submit = page.locator(mode === 'pwa' ? '#pwa-submit-gift-btn' : '#submit-gift-btn')
+    // 分别检查初次可见和展开更多字段后的提交按钮。后者先滚到视口中部，
+    // 才能让 elementFromPoint 同时覆盖“按钮在屏幕外”和“被浮条遮挡”两种情况。
     const scrollToPageBottom = () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     await scrollToPageBottom()
     const blocker = await submit.evaluate(blockerInfo)
     check(`${name} 确认录入按钮无遮挡`, !blocker, blocker)
     await page.screenshot({ path: join(OUT, `${name}-03-main.png`), fullPage: true })
 
-    await page.locator('#guest-name').fill('测试来宾')
-    await page.locator('#gift-amount').fill('888')
+    await page.locator(mode === 'pwa' ? '#pwa-guest-name' : '#guest-name').fill('测试来宾')
+    await page.locator(mode === 'pwa' ? '#pwa-gift-amount' : '#gift-amount').fill('888')
+    if (mode === 'pwa') {
+      await page.locator('.pwa-disclosure-row').click()
+      await page.locator('.pwa-more-fields input[type="tel"]').fill('13800000000')
+      await page.locator('.pwa-more-fields textarea').fill('最近一笔备注校验')
+    } else {
+      await page.locator('.entry-more-toggle').click()
+      await page.locator('#phone').fill('13800000000')
+      await page.locator('#remarks').fill('最近一笔备注校验')
+    }
     await dismissLightModals(page)
-    await scrollToPageBottom()
-    const blockerAfterFill = await submit.evaluate(blockerInfo)
+    // 用 Playwright 的 trial click 做最终可交互性判断：它会像真实点击一样滚动到
+    // 目标并核对命中元素，但不会提交。字段展开后滚动容器可能不是 window，
+    // 单看 elementFromPoint 会把屏幕外坐标误报成遮挡。
+    let blockerAfterFill = ''
+    try {
+      await submit.click({ trial: true, timeout: 3000 })
+    } catch (error) {
+      blockerAfterFill = String(error.message || error).split('\n')[0]
+    }
     check(`${name} 填表后按钮仍可点击`, !blockerAfterFill, blockerAfterFill)
-    await submit.click({ force: true })
+    await submit.click()
     const confirmButton = page.locator('#modal-actions button').filter({ hasText: /^确定$/ }).last()
     await confirmButton.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {})
     if (!(await confirmButton.count())) {
@@ -670,24 +870,60 @@ for (const [name, width, height, mode] of viewports) {
       throw new Error(`提交后未出现确认框：${message.join(' / ').slice(0, 160)}`)
     }
     await confirmButton.click({ force: true })
+    // 确认按钮会先关闭弹窗再异步保存；等退场完成再切换底栏，避免点在新旧图层交界处。
+    await page.locator('#modal').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {})
+    if (mobileShell) await showMobileTab(page, 'entry')
+    const recentReceipt = page.locator(mode === 'pwa' ? '.pwa-last-entry' : '.entry-last-card')
+    await recentReceipt.waitFor({ state: 'visible', timeout: 5000 })
+    // 确认框会在实际保存完成前先关闭；等待回执内容更新后再断言，
+    // 避免把异步保存中的旧空状态误判为功能丢失。
+    await page.waitForFunction(
+      (selector) => document.querySelector(selector)?.textContent?.includes('测试来宾'),
+      mode === 'pwa' ? '.pwa-last-entry' : '.entry-last-card',
+      { timeout: 5000 },
+    )
+    const recentText = (await recentReceipt.innerText()).replace(/\s+/g, ' ')
+    check(
+      `${name} 录入页顶部显示最近姓名电话与备注`,
+      /测试来宾/.test(recentText) && /13800000000/.test(recentText) && /最近一笔备注校验/.test(recentText),
+      recentText.slice(0, 160),
+    )
     if (mobileShell) await showMobileTab(page, 'ledger')
-    await page.locator('#gift-book-content .name-cell .name').first().waitFor({ state: 'visible', timeout: 15000 })
+    await page.locator(mode === 'pwa'
+      ? '#pwa-ledger-page .pwa-ledger-row'
+      : '#gift-book-content .name-cell .name').first().waitFor({ state: 'visible', timeout: 15000 })
     check(`${name} 录入后无横向溢出`, (await horizontalOverflow(page)) <= 1, String(await horizontalOverflow(page)))
     await page.screenshot({ path: join(OUT, `${name}-04-filled.png`), fullPage: true })
 
     if (mobileShell) await showMobileTab(page, 'query')
-    const searchForm = page.locator('.book-search')
+    const searchForm = page.locator(mode === 'pwa' ? '.pwa-search-form' : '.book-search')
     check(`${name} 查找使用原生表单提交`, (await searchForm.evaluate((form) => form.tagName)) === 'FORM')
-    if (mobileShell) {
-      check(`${name} 进入查询会自动聚焦姓名框`, await page.evaluate(() => document.activeElement?.id === 'search-name'))
+    if (mode === 'pwa') {
+      const queryLayers = await page.locator('.mobile-view-query .book-search').evaluateAll((nodes) =>
+        nodes.filter((node) => getComputedStyle(node).display !== 'none').length)
+      check(`${name} 查询页不叠加旧搜索框`, queryLayers === 0)
     }
-    await page.locator('#search-name').fill('测试来宾')
-    await page.locator('#search-name').press('Enter')
-    await page.locator('#modal').waitFor({ state: 'visible', timeout: 5000 })
-    const searchText = (await page.locator('#modal').innerText()).replace(/\s+/g, ' ').trim()
+    if (mobileShell) {
+      check(
+        `${name} 进入查询会自动聚焦姓名框`,
+        await page.evaluate((expectedId) => document.activeElement?.id === expectedId,
+          mode === 'pwa' ? 'pwa-search-name' : 'search-name'),
+      )
+    }
+    const searchInput = page.locator(mode === 'pwa' ? '#pwa-search-name' : '#search-name')
+    await searchInput.fill('测试来宾')
+    await searchInput.press('Enter')
+    if (mode === 'pwa') {
+      await page.locator('#pwa-query-page .pwa-record-row').first().waitFor({ state: 'visible', timeout: 5000 })
+    } else {
+      await page.locator('#modal').waitFor({ state: 'visible', timeout: 5000 })
+    }
+    const searchText = (await page.locator(mode === 'pwa' ? '#pwa-query-page' : '#modal').innerText()).replace(/\s+/g, ' ').trim()
     check(`${name} 姓名框回车可查找`, /测试来宾/.test(searchText), searchText.slice(0, 120))
-    await page.locator('#modal-close').click()
-    await page.locator('#modal').waitFor({ state: 'hidden' })
+    if (mode !== 'pwa') {
+      await page.locator('#modal-close').click()
+      await page.locator('#modal').waitFor({ state: 'hidden' })
+    }
 
     if (mobileShell) await openMobileTools(page)
     const exportButton = page.locator('#export-btn')
@@ -742,10 +978,141 @@ for (const [name, width, height, mode] of viewports) {
     await page.locator('#modal-close').click()
     await page.waitForTimeout(250)
 
-    await page.locator('.main-back').click()
+    await page.locator('.main-back, .pwa-app-home').first().click()
     await page.locator('#home-screen').waitFor({ state: 'visible', timeout: 5000 })
     const recentCard = page.locator('.recent-item').filter({ hasText: unique }).first()
     const recentOpen = recentCard.getByRole('button', { name: `打开账簿「${unique}」` })
+    if (mode === 'pwa') {
+      const homeNavigation = page.locator('.pwa-home-nav button')
+      if ((await homeNavigation.filter({ hasText: '首页' }).getAttribute('aria-current')) !== 'page') {
+        await homeNavigation.filter({ hasText: '首页' }).click()
+      }
+      const homeCards = page.locator('.pwa-home-recent-list .pwa-home-ledger')
+      check(`${name} 首页最近账簿只显示一本`, (await homeCards.count()) === 1)
+      const homeCard = homeCards.first()
+      check(
+        `${name} 首页账簿标题、编号与备注完整显示`,
+        (await homeCard.locator('.pwa-home-ledger-top strong').innerText()).trim() === unique
+          && /^No\.\d+/.test((await homeCard.locator('.pwa-home-ledger-number').innerText()).trim())
+          && (await homeCard.locator('.pwa-home-ledger-note').innerText()).includes('账簿备注完整显示校验')
+          && await homeCard.locator('.pwa-home-ledger-top strong').evaluate((el) => getComputedStyle(el).whiteSpace === 'normal'),
+      )
+      const ledgerCardLayout = await homeCard.evaluate((card) => {
+        const number = card.querySelector('.pwa-home-ledger-number')
+        const amounts = [...card.querySelectorAll('.pwa-home-ledger-stats b')]
+        const cardRect = card.getBoundingClientRect()
+        const numberRect = number.getBoundingClientRect()
+        return {
+          numberAtTopRight: numberRect.top - cardRect.top <= 16
+            && cardRect.right - numberRect.right <= 60
+            && numberRect.left > cardRect.left + cardRect.width / 2,
+          valuesFit: amounts.every((element) => element.scrollWidth <= element.clientWidth + 1),
+          values: amounts.map((element) => element.textContent.trim()),
+        }
+      })
+      check(
+        `${name} 账簿编号位于右上角且金额人数不截断`,
+        ledgerCardLayout.numberAtTopRight && ledgerCardLayout.valuesFit && ledgerCardLayout.values.length === 2,
+        JSON.stringify(ledgerCardLayout),
+      )
+      await homeNavigation.filter({ hasText: '账簿' }).click()
+      check(
+        `${name} 全部账簿使用独立菜单`,
+        (await page.locator('.pwa-home-recent-list .pwa-home-ledger').count()) >= 1
+          && (await page.locator('#pwa-home-title').innerText()).trim() === '全部账簿',
+      )
+      await homeNavigation.filter({ hasText: '家庭' }).click()
+      await page.locator('.pwa-family-overview').waitFor({ state: 'visible', timeout: 5000 })
+      check(
+        `${name} 家庭菜单顶部显示统计并列出家庭`,
+        (await page.locator('.pwa-family-overview-grid article').count()) === 4
+          && (await page.locator('.pwa-family-overview').innerText()).includes('全部家庭')
+          && (await page.locator('.pwa-family-overview').innerText()).includes('待备份')
+          && (await page.locator('.pwa-family-list > button').count()) >= 1,
+      )
+      const familyPageFit = await page.evaluate(() => {
+        const root = document.querySelector('.pwa-family-page')
+        return {
+          pageOverflow: Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
+          rootOverflow: root ? Math.max(0, root.scrollHeight - root.clientHeight) : -1,
+        }
+      })
+      check(
+        `${name} 家庭页一屏显示且不纵向滚动`,
+        familyPageFit.pageOverflow === 0 && familyPageFit.rootOverflow === 0,
+        JSON.stringify(familyPageFit),
+      )
+      if (name === 'phone-pwa') {
+        await page.screenshot({ path: join(OUT, 'phone-pwa-06-family-overview.png'), fullPage: true })
+      }
+      const familyManage = page.locator('#pwa-family-manage')
+      if (await familyManage.isVisible()) {
+        await familyManage.click()
+        await page.locator('.pwa-family-admin-section').waitFor({ state: 'visible', timeout: 3000 })
+        const familyAdminEntries = await page.locator('.pwa-family-admin-section strong').allTextContents()
+        check(
+          `${name} 家庭管理保留顶部统计和完整入口`,
+          (await page.locator('.pwa-family-overview').isVisible())
+            && (await page.locator('.pwa-family-overview-grid article').count()) === 4
+            && ['多家庭管理', '管理员密码', '家庭总览', '家庭归档', '操作记录']
+            .every((label) => familyAdminEntries.includes(label)),
+          familyAdminEntries.join(' / '),
+        )
+        if (name === 'phone-pwa') {
+          await page.screenshot({ path: join(OUT, 'phone-pwa-06-family-admin.png'), fullPage: true })
+        }
+        await page.locator('#pwa-family-manage-back').click()
+      }
+      const familyCards = page.locator('.pwa-family-list > button')
+      const currentFamilyCard = familyCards.filter({ has: page.locator('.pwa-family-list-title i') }).first()
+      if (await currentFamilyCard.count()) await currentFamilyCard.click()
+      else await familyCards.first().click()
+      const familyActions = await page.locator('.pwa-family-menu-list > button strong').allTextContents()
+      check(
+        `${name} 家庭菜单只在卡片内显示四项操作`,
+        familyActions.length >= 3
+          && familyActions.length <= 4
+          && familyActions.includes('回收站')
+          && familyActions.includes('访问码')
+          && familyActions.includes('资料设置')
+          && !(await page.locator('#modal-container').isVisible().catch(() => false)),
+        familyActions.join(' / '),
+      )
+      if (name === 'phone-pwa') {
+        await page.screenshot({ path: join(OUT, 'phone-pwa-06-family-detail.png'), fullPage: true })
+      }
+      await homeNavigation.filter({ hasText: '设置' }).click()
+      const homeSettingsText = await page.locator('.pwa-root-settings').innerText()
+      const baseSettingsEntries = [
+        '首页分类', '本机与程序', '备份健康', '家庭备份',
+      ]
+      const adminSettingsEntries = ['公开访问域名', '整站备份与恢复']
+      const rootSettingsButtons = await page.locator('.pwa-root-settings .pwa-root-action-list button').count()
+      check(
+        `${name} 设置只保留应用、公开入口与备份`,
+        (await page.locator('.pwa-root-settings').isVisible())
+          && !(await page.locator('.pwa-family-page').isVisible())
+          && (await page.locator('.pwa-root-settings').innerText()).includes('数据与备份')
+          && !(await page.locator('.pwa-root-settings').innerText()).includes('管理员设置')
+          && baseSettingsEntries.every((label) => homeSettingsText.includes(label))
+          && (rootSettingsButtons === 4
+            || (rootSettingsButtons === 6 && adminSettingsEntries.every((label) => homeSettingsText.includes(label)))),
+        `${rootSettingsButtons} 项；缺：${[...baseSettingsEntries, ...adminSettingsEntries]
+          .filter((label) => !homeSettingsText.includes(label)).join(' / ')}`,
+      )
+      if (name === 'phone-pwa') {
+        const settingsFit = await page.evaluate(() => ({
+          pageOverflow: Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
+          buttons: document.querySelectorAll('.pwa-root-settings .pwa-root-action-list button').length,
+        }))
+        check(
+          'phone-pwa 全局设置一屏显示',
+          settingsFit.pageOverflow === 0 && settingsFit.buttons === rootSettingsButtons,
+          JSON.stringify(settingsFit),
+        )
+      }
+      await homeNavigation.filter({ hasText: '首页' }).click()
+    }
     const recentStructure = await recentCard.evaluate((el) => {
       const controls = [...el.querySelectorAll('button, a[href], [role="button"]')]
       return {
@@ -766,7 +1133,7 @@ for (const [name, width, height, mode] of viewports) {
 
     check(`${name} 无浏览器错误`, errors.length === 0, errors.slice(0, 3).join(' | '))
   } catch (error) {
-    check(`${name} 核心链路`, false, String(error.stack || error.message).split('\n').slice(0, 5).join(' | '))
+    check(`${name} 核心链路`, false, String(error.stack || error.message).replace(/\s*\n\s*/g, ' | '))
   } finally {
     await context.close()
   }
@@ -788,6 +1155,7 @@ for (const [name, width, height] of [['small-phone', 320, 568], ['desktop', 1440
   const page = await context.newPage()
   try {
     await page.goto(BASE + '/', { waitUntil: 'networkidle' })
+    await ensureFamilyAccess(page)
     await setFamilyCategory(page, 'white')
     await dismissLightModals(page)
     await ensureTemplateScreen(page)
