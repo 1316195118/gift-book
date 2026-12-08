@@ -18,13 +18,14 @@ if (!browserPath) throw new Error('找不到浏览器：请先运行 playwright-
 
 const browser = await chromium.launch({ executablePath: browserPath, headless: true })
 const allViewports = [
-  ['small-phone', 320, 568],
-  ['phone-375', 375, 812],
-  ['phone', 390, 844],
-  ['tablet', 768, 1024],
-  ['landscape-phone', 844, 390],
-  ['desktop-compact', 1024, 768],
-  ['desktop', 1440, 900],
+  ['small-phone', 320, 568, 'browser'],
+  ['phone-375', 375, 812, 'browser'],
+  ['phone', 390, 844, 'browser'],
+  ['phone-pwa', 390, 844, 'pwa'],
+  ['tablet', 768, 1024, 'browser'],
+  ['landscape-phone', 844, 390, 'browser'],
+  ['desktop-compact', 1024, 768, 'browser'],
+  ['desktop', 1440, 900, 'browser'],
 ]
 const wanted = new Set(String(process.env.VIEWPORTS || '').split(',').map((value) => value.trim()).filter(Boolean))
 const viewports = wanted.size ? allViewports.filter(([name]) => wanted.has(name)) : allViewports
@@ -212,22 +213,29 @@ function blockerInfo(el) {
   return `${label} [${style?.position || ''}] ${text}${modal ? ` modal=${modal}` : ''}${parent ? ` parent=${parent.tagName}.${String(parent.className || '').slice(0, 30)}` : ''}`
 }
 
-for (const [name, width, height] of viewports) {
+for (const [name, width, height, mode] of viewports) {
   const context = await browser.newContext({
     viewport: { width, height },
     isMobile: width < 768,
     hasTouch: width < 1024,
-    reducedMotion: name === 'phone' ? 'reduce' : 'no-preference',
+    reducedMotion: mode === 'pwa' || name === 'phone' ? 'reduce' : 'no-preference',
   })
-  await context.addInitScript(() => {
+  await context.addInitScript(({ pwa }) => {
     try {
       localStorage.setItem('giftbook_category', 'red')
       localStorage.setItem('giftbook-backup-prompted', '1')
     } catch { /* ignore */ }
-  })
+    if (pwa) {
+      Object.defineProperty(navigator, 'standalone', { configurable: true, value: true })
+    }
+  }, { pwa: mode === 'pwa' })
   const page = await context.newPage()
   const errors = []
+  let appStylesRequested = false
   page.on('pageerror', (error) => errors.push((error.stack || error.message).split('\n')[0]))
+  page.on('request', (request) => {
+    if (/\/assets\/mobile-app-[^/]+\.css(?:\?|$)/.test(request.url())) appStylesRequested = true
+  })
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text().slice(0, 160))
   })
@@ -382,6 +390,22 @@ for (const [name, width, height] of viewports) {
 
     check(`${name} 记账页可见`, await page.locator('#entry-panel').isVisible())
     const mobileShell = await page.locator('.mobile-app-nav').isVisible()
+    const pwaAppMode = await page.locator('html').evaluate((root) => root.classList.contains('pwa-app-mode'))
+    check(
+      `${name} ${mode === 'pwa' ? 'PWA 启用 App 外壳' : '普通浏览器保留原布局'}`,
+      pwaAppMode === (mode === 'pwa')
+        && mobileShell === (mode === 'pwa')
+        && appStylesRequested === (mode === 'pwa'),
+      `class=${pwaAppMode} shell=${mobileShell} css=${appStylesRequested}`,
+    )
+    if (width <= 720 && mode !== 'pwa') {
+      check(
+        `${name} 普通手机浏览器显示原快速跳转`,
+        (await page.locator('.mobile-jump').isVisible())
+          && (await page.locator('#mobile-more-btn').count()) === 0
+          && (await page.locator('#settings-btn').count()) === 0,
+      )
+    }
     check(
       `${name} 核心导航可见`,
       mobileShell
@@ -532,7 +556,7 @@ for (const [name, width, height] of viewports) {
       )
       check(
         `${name} 减少动态效果时抽屉不做位移动画`,
-        name !== 'phone'
+        mode !== 'pwa'
           || await page.locator('#mobile-tools-panel').evaluate((panel) => getComputedStyle(panel).animationName === 'none'),
       )
       await page.keyboard.press('Escape')
@@ -543,13 +567,13 @@ for (const [name, width, height] of viewports) {
           && await page.locator('#mobile-more-btn').evaluate((button) => document.activeElement === button),
       )
 
-      if (name === 'phone') {
+      if (mode === 'pwa') {
         await openMobileTools(page)
         await page.locator('.large-text-toggle').click()
-        check('phone 大字模式可即时切换', await page.locator('html').evaluate((root) => root.classList.contains('large-text')))
+        check('phone-pwa 大字模式可即时切换', await page.locator('html').evaluate((root) => root.classList.contains('large-text')))
         await openMobileTools(page)
         await page.locator('.large-text-toggle').click()
-        check('phone 标准字号可恢复', await page.locator('html').evaluate((root) => !root.classList.contains('large-text')))
+        check('phone-pwa 标准字号可恢复', await page.locator('html').evaluate((root) => !root.classList.contains('large-text')))
       }
     } else {
       check(
@@ -666,7 +690,19 @@ for (const [name, width, height] of viewports) {
     await page.locator('#modal').waitFor({ state: 'hidden' })
 
     if (mobileShell) await openMobileTools(page)
-    await page.locator('#export-btn').click()
+    const exportButton = page.locator('#export-btn')
+    await exportButton.scrollIntoViewIfNeeded()
+    const exportHit = await exportButton.evaluate((button) => {
+      const rect = button.getBoundingClientRect()
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+      return {
+        rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+        hit: hit ? `${hit.tagName}#${hit.id || ''}.${String(hit.className || '').replace(/\s+/g, '.')}` : '',
+        clickable: hit === button || button.contains(hit),
+      }
+    })
+    check(`${name} 导出入口未被遮挡`, exportHit.clickable, JSON.stringify(exportHit))
+    await exportButton.click()
     await page.locator('#modal').waitFor({ state: 'visible' })
     await page.locator('.export-option').filter({ hasText: 'PDF' }).click()
     await page.locator('.pdf-cover-picker').waitFor({ state: 'visible', timeout: 5000 })
@@ -730,7 +766,7 @@ for (const [name, width, height] of viewports) {
 
     check(`${name} 无浏览器错误`, errors.length === 0, errors.slice(0, 3).join(' | '))
   } catch (error) {
-    check(`${name} 核心链路`, false, error.message.split('\n')[0])
+    check(`${name} 核心链路`, false, String(error.stack || error.message).split('\n').slice(0, 5).join(' | '))
   } finally {
     await context.close()
   }

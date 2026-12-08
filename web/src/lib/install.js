@@ -26,6 +26,12 @@ export function isStandalone() {
     document.referrer.includes('android-app://')
 }
 
+// 判断 App 专属样式是否已经加载成功；普通浏览器不会命中。
+export function isPwaAppMode() {
+  return typeof document !== 'undefined' &&
+    document.documentElement.classList.contains('pwa-app-mode')
+}
+
 // 判断当前设备是否运行 iOS、iPadOS 或桌面模式下的 iPadOS。
 export function isIOS() {
   if (typeof navigator === 'undefined') return false

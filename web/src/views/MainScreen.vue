@@ -1,17 +1,18 @@
 <template>
   <div
     id="app-container"
-    :class="[`mobile-view-${mobileTab}`, { 'mobile-more-open': mobileMoreOpen }]"
+    :class="{ [`mobile-view-${mobileTab}`]: pwaAppMode, 'mobile-more-open': pwaAppMode && mobileMoreOpen }"
   >
     <div id="main-screen" :class="{ 'main-locked': st.locked }">
       <header class="main-header">
         <div class="main-header-main">
-          <button class="main-back" type="button" @click="goHome" aria-label="返回首页">
+          <button v-if="pwaAppMode" class="main-back" type="button" @click="goHome" aria-label="返回首页">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="m14.5 5-7 7 7 7" />
             </svg>
             <span>返回</span>
           </button>
+          <button v-else class="main-back" type="button" @click="goHome" aria-label="返回首页">返回</button>
           <div class="main-title-block">
             <div class="relative">
               <button
@@ -61,7 +62,7 @@
             @click="onMobileToolAction"
             @keydown="onMobileToolsKeydown"
           >
-            <div class="mobile-tools-head">
+            <div v-if="pwaAppMode" class="mobile-tools-head">
               <div>
                 <strong>更多工具</strong>
                 <span>统计、导出、扫描与账簿设置</span>
@@ -69,7 +70,7 @@
               <button ref="mobileToolsClose" type="button" class="mobile-tools-close" aria-label="关闭更多工具" @click="closeMobileTools(true)">关闭</button>
             </div>
             <div class="main-tool-group" role="group" aria-label="常用工具">
-              <span class="mobile-tool-group-title" aria-hidden="true">现场操作</span>
+              <span v-if="pwaAppMode" class="mobile-tool-group-title" aria-hidden="true">现场操作</span>
               <button id="qr-show-btn" class="main-tool" type="button" title="展示或上传收款码" @click="showQr">收款码</button>
               <button id="review-btn" class="main-tool" type="button" title="核对金额、同名、大额与低置信度记录" @click="openReviewQueue">
                 核对<span v-if="reviewCount" class="main-tool-badge">{{ reviewCount > 99 ? '99+' : reviewCount }}</span>
@@ -79,7 +80,7 @@
               <button id="export-btn" class="main-tool main-tool-primary" type="button" title="导出 Excel / PDF / Word" @click="openExport">导出</button>
             </div>
             <div class="main-tool-group is-secondary" role="group" aria-label="更多工具">
-              <span class="mobile-tool-group-title" aria-hidden="true">账簿与资料</span>
+              <span v-if="pwaAppMode" class="mobile-tool-group-title" aria-hidden="true">账簿与资料</span>
               <button id="ocr-btn" class="main-tool" type="button" :disabled="!st.ocrAvailable || readOnly" :title="st.ocrAvailable ? `扫描${copy.bookTitle}` : '当前部署未内置 OCR'" @click="openOcr">{{ canReturn ? '扫描礼簿' : '扫描' }}</button>
               <button v-if="canUseGuestProfiles" id="guest-profile-btn" class="main-tool" type="button" title="查看来宾在本会话已解锁账簿中的往来" @click="openGuestProfiles">档案</button>
               <button type="button" class="main-tool large-text-toggle" :aria-pressed="st.largeText" @click="onToggleLargeText">{{ st.largeText ? '标准' : '大字' }}</button>
@@ -87,13 +88,14 @@
               <button id="lock-btn" class="main-tool" type="button" title="暂时锁定录入与修改" @click="onToggleLock">{{ st.locked ? '解锁' : '锁定' }}</button>
             </div>
           </div>
-          <button id="settings-btn" type="button" class="mobile-header-settings" aria-label="账簿设置" title="账簿设置" @click="openSettings()">
+          <button v-if="pwaAppMode" id="settings-btn" type="button" class="mobile-header-settings" aria-label="账簿设置" title="账簿设置" @click="openSettings()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />
               <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
             </svg>
           </button>
           <button
+            v-if="pwaAppMode"
             id="mobile-more-btn"
             ref="mobileMoreButton"
             type="button"
@@ -327,10 +329,10 @@
       </div>
     </div>
 
-    <button v-if="mobileMoreOpen" type="button" class="mobile-tools-backdrop" aria-label="关闭更多工具" @click="closeMobileTools(true)"></button>
+    <button v-if="pwaAppMode && mobileMoreOpen" type="button" class="mobile-tools-backdrop" aria-label="关闭更多工具" @click="closeMobileTools(true)"></button>
 
     <!-- 手机端主导航：把录入、查找和账页拆成三个明确视图，低频工具收进「更多」。 -->
-    <nav class="mobile-app-nav" aria-label="账簿主导航">
+    <nav v-if="pwaAppMode" class="mobile-app-nav" aria-label="账簿主导航">
       <button
         id="mobile-tab-entry"
         type="button"
@@ -374,6 +376,12 @@
         <span>账页</span>
       </button>
     </nav>
+
+    <!-- 普通手机浏览器继续使用原来的快速跳转，不套用 PWA 的三视图外壳。 -->
+    <div v-if="!pwaAppMode" class="mobile-jump" aria-label="快速跳转">
+      <button type="button" @click="scrollToSection('entry')">录入</button>
+      <button type="button" @click="scrollToSection('book')">礼簿</button>
+    </div>
 
     <!-- 录入回执：手机端礼簿在表单上方，记完一笔看不到更新；这条浮在底部，可一键回礼簿定位。 -->
     <div v-if="receiptVisible && recentEntry.name" id="entry-receipt" class="entry-receipt" role="status">
@@ -427,10 +435,12 @@ import { pageRangeFor } from '../lib/page-size.js'
 import { openGuestProfiles, openReviewQueue } from '../lib/insights.js'
 import { buildReviewQueue, filterReviewed } from '../lib/review-queue.js'
 import { currentOperator, openOperatorPicker } from '../lib/operator.js'
+import { isPwaAppMode } from '../lib/install.js'
 
 const dropdownOpen = ref(false)
 const eventSwitchButton = ref(null)
 const eventMenu = ref(null)
+const pwaAppMode = isPwaAppMode()
 const mobileTab = ref('entry')
 const mobileMoreOpen = ref(false)
 const mobileToolsPanel = ref(null)
@@ -674,12 +684,20 @@ function onBlank() {
   submitBlank(resetEntry)
 }
 
+// 把普通手机浏览器中的录入区或礼簿区平滑滚动到视口顶部。
+function scrollToSection(which) {
+  const target = document.getElementById(which === 'entry' ? 'entry-panel' : 'book-panel')
+  target?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+}
+
 // 「在礼簿中查看」：翻到那一页并把它滚到视野中间，闪一下做定位。
 // 关闭录入回执并定位到最近保存的礼金行。
 async function revealRecent() {
   receiptVisible.value = false
-  mobileTab.value = 'ledger'
-  await nextTick()
+  if (pwaAppMode) {
+    mobileTab.value = 'ledger'
+    await nextTick()
+  }
   if (recentEntry.index < 0) {
     document.querySelector('.gift-book-frame')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' })
     return
@@ -872,7 +890,7 @@ function onKeydown(event) {
   if (typing || event.metaKey || event.ctrlKey || event.altKey) return
   if (event.key === '/') {
     event.preventDefault()
-    mobileTab.value = 'query'
+    if (pwaAppMode) mobileTab.value = 'query'
     void nextTick(() => searchNameInput.value?.focus())
     return
   }

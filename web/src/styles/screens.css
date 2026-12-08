@@ -1438,11 +1438,14 @@ body.theme-solemn .hero-book-art .book {
 }
 
 .main-title-block {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
 .event-switch {
   display: inline-flex;
+  width: 100%;
+  min-width: 0;
   align-items: center;
   gap: var(--sp-2);
   max-width: 100%;
@@ -1464,6 +1467,7 @@ body.theme-solemn .hero-book-art .book {
 }
 
 .event-switch span {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3065,6 +3069,13 @@ body.theme-solemn .hero-book-art .book {
     gap: var(--sp-3);
   }
 
+  html:not(.pwa-app-mode) .main-header-main,
+  html:not(.pwa-app-mode) .main-header-right {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
   .main-header-right {
     align-items: stretch;
   }
@@ -3439,6 +3450,7 @@ body.theme-solemn .hero-book-art .book {
 .book-page-label,
 .page-edge,
 .page-jump-btn,
+.mobile-jump button,
 .entry-receipt-link,
 .entry-receipt-close,
 .search-filter-toggle,
@@ -3456,6 +3468,7 @@ body.theme-solemn .hero-book-art .book {
 #modal-close,
 .amount-quick button,
 .page-edge,
+.mobile-jump button,
 .entry-receipt-close {
   min-width: 44px;
 }
@@ -3479,9 +3492,10 @@ body.theme-solemn .hero-book-art .book {
    全站字号走 px 的 --fs-* 令牌，改这里 html 的 font-size 不会生效。 */
 
 /* --------------------------------------------------------------------------
-   移动端底部浮层：内容要给固定条让位
+   普通手机浏览器底部浮层：内容要给固定条让位
    --------------------------------------------------------------------------
-   手机 App 导航固定在底部；回执与页面内容都要给导航和系统手势区让位。
+   「快速跳转」条固定在距底 14px 处显示到 720px；回执条替代它出现时，
+   页面底部统一留出固定条高度，最后一屏的「确认录入」不会被压住。
    -------------------------------------------------------------------------- */
 
 @media (max-width: 720px) {
@@ -3489,7 +3503,11 @@ body.theme-solemn .hero-book-art .book {
     padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   }
 
+  #app-container:has(.entry-receipt) .mobile-jump {
+    display: none;
+  }
+
   .entry-receipt {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   }
 }

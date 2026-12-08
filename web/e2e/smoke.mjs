@@ -42,17 +42,22 @@ const dismiss = async () => {
   }
 }
 
-// 打开手机端「更多」抽屉，继续验证统计和导出入口。
+// PWA 手机端打开「更多」抽屉；普通手机浏览器继续使用常驻工具栏。
 const openMobileTools = async () => {
+  if (!(await page.locator('#mobile-more-btn').count())) return
   if (!(await page.locator('#mobile-tools-panel').isVisible())) {
     await page.locator('#mobile-more-btn').click()
     await page.locator('#mobile-tools-panel').waitFor({ state: 'visible', timeout: 3000 })
   }
 }
 
-// 从录入视图切到账页，点击或核对刚写入的礼簿行。
+// PWA 切到账页；普通浏览器用原有的「礼簿」快速跳转定位同一区域。
 const showMobileLedger = async () => {
-  await page.locator('#mobile-tab-ledger').click()
+  if (await page.locator('#mobile-tab-ledger').count()) {
+    await page.locator('#mobile-tab-ledger').click()
+  } else {
+    await page.locator('.mobile-jump').getByRole('button', { name: '礼簿', exact: true }).click()
+  }
   await page.waitForTimeout(180)
 }
 

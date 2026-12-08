@@ -12,12 +12,10 @@ import './styles/motion.css'
 import './styles/features.css'
 // 先抬高窄屏输入控件的字号下限，避免 iOS 聚焦输入框时自动放大页面。
 import './styles/mobile-inputs.css'
-// App 壳随后覆盖手机布局，负责底部导航、单视图切换与低频工具抽屉。
-import './styles/mobile-app.css'
 
 import { createApp } from 'vue'
 import { fold } from './lib/fold.js'
-import { initInstallPrompt } from './lib/install.js'
+import { initInstallPrompt, isStandalone } from './lib/install.js'
 import App from './App.vue'
 import { initFeedback } from './lib/feedback.js'
 import { initHints } from './lib/hint.js'
@@ -47,7 +45,16 @@ function reportClientError(kind, detail) {
 const app = createApp(App)
 app.directive('fold', fold)
 app.config.errorHandler = (err, _instance, info) => reportClientError(`渲染错误（${info}）`, err)
-app.mount('#app')
+
+// App 壳只供从主屏幕打开的 PWA 使用。先确认样式加载成功再挂载，
+// 普通手机浏览器不下载这份样式，也不会看到未着色的 App 控件。
+const mobileAppStyleReady = isStandalone()
+  ? import('./styles/mobile-app.css')
+    .then(() => document.documentElement.classList.add('pwa-app-mode'))
+    .catch(() => { /* 样式加载失败时保留普通浏览器布局 */ })
+  : Promise.resolve()
+
+mobileAppStyleReady.then(() => app.mount('#app'))
 
 // 发布后旧页面懒加载的 chunk 会 404：这不是数据问题，自动刷新一次即可恢复。
 // 用 sessionStorage 记一次标记，避免真正的代码错误导致无限刷新。

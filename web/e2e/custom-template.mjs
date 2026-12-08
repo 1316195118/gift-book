@@ -217,7 +217,10 @@ try {
   await openMobileTools(page)
   check('手机端自定义账簿仍显示打印与收款码', (await page.locator('#print-btn').isVisible()) && (await page.locator('#qr-show-btn').isVisible()))
   check('自定义账簿不显示来宾档案入口', (await page.locator('#guest-profile-btn').count()) === 0)
-  await page.locator('.mobile-tools-close').click()
+  // 普通浏览器沿用原布局，不渲染 PWA 工具抽屉的专属关闭键。
+  if (await page.locator('.mobile-tools-close').isVisible()) {
+    await page.locator('.mobile-tools-close').click()
+  }
   check('自定义记账页无横向溢出', (await overflow(page)) <= 1)
 
   await page.locator('#guest-name').fill('测试付款人')
