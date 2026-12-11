@@ -229,6 +229,7 @@ try {
 
   await page.locator('#guest-name').fill('测试付款人')
   await page.locator('#gift-amount').fill('208.50')
+  await page.locator('#submit-gift-btn').scrollIntoViewIfNeeded()
   await page.locator('#submit-gift-btn').click()
   const confirm = page.locator('#modal-actions button').filter({ hasText: /^确定$/ }).last()
   await confirm.waitFor({ state: 'visible', timeout: 5000 })
@@ -251,6 +252,11 @@ try {
     await page.locator('#mobile-tab-settings').click()
     await page.locator('#pwa-guest-entry').click()
   } else {
+    // 普通手机浏览器把账簿设置收进“更多账簿工具”，桌面宽屏则直接显示。
+    const browseTools = page.locator('.browser-tools-toggle:visible')
+    if (!(await page.locator('#settings-tool-btn').isVisible()) && await browseTools.count()) {
+      await browseTools.click()
+    }
     await page.locator('#settings-tool-btn').click()
     await page.locator('#modal').waitFor({ state: 'visible' })
     await page.locator('#edit-guest-btn').click()

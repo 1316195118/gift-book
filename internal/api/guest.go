@@ -77,7 +77,7 @@ func guestExpiresAtValue(event store.Record) string {
 // POST /api/events/{id}/guest（家庭成员：开启/关闭宾客登记）
 func (s *Server) handleGuestToggle(w http.ResponseWriter, r *http.Request, id string) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyManager(w, r, family) {
 		return
 	}
 	var body struct {
@@ -247,6 +247,10 @@ func (s *Server) handleGuestPending(w http.ResponseWriter, r *http.Request, id s
 
 // 校验账簿归属后忽略一条待确认的宾客登记。
 func (s *Server) handleGuestDismiss(w http.ResponseWriter, r *http.Request, id string) {
+	family, ok := s.requireFamily(w, r)
+	if !ok || !s.requireFamilyEditor(w, r, family) {
+		return
+	}
 	if !s.listGuestPending(w, r, id) {
 		return
 	}

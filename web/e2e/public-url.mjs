@@ -72,6 +72,10 @@ async function openRegistrationPanel(buttonSelector, panelSelector) {
     await page.locator('#mobile-tab-settings').click()
     await page.locator(buttonSelector === '#edit-guest-btn' ? '#pwa-guest-entry' : '#pwa-visit-entry').click()
   } else {
+    const browseTools = page.locator('.browser-tools-toggle:visible')
+    if (!(await page.locator('#settings-tool-btn').isVisible()) && await browseTools.count()) {
+      await browseTools.click()
+    }
     await page.locator('#settings-tool-btn').click()
     await page.locator('#modal').waitFor({ state: 'visible' })
     await page.locator(buttonSelector).click()

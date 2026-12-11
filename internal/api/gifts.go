@@ -5,6 +5,8 @@ import (
 	"encoding/hex"
 	"errors"
 	"net/http"
+	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -75,7 +77,13 @@ func (s *Server) handleGetGifts(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "缺少事件ID")
 		return
 	}
+	page, pageSize, paged, pageOK := giftPageRequest(r)
+	if !pageOK {
+		fail(w, http.StatusBadRequest, "分页参数无效")
+		return
+	}
 	var out map[string]map[string]any
+	var total int
 	var status int
 	var message string
 	var needsMigration bool
@@ -91,9 +99,34 @@ func (s *Server) handleGetGifts(w http.ResponseWriter, r *http.Request) {
 		}
 		migrated, valid := ledger.Migrate(event)
 		needsMigration = migrated && valid
-		out = make(map[string]map[string]any, len(gifts))
-		for id, gift := range gifts {
-			out[id] = publicGift(gift)
+		ids := make([]string, 0, len(gifts))
+		for id := range gifts {
+			ids = append(ids, id)
+		}
+		sort.Slice(ids, func(i, j int) bool {
+			left, right := gifts[ids[i]], gifts[ids[j]]
+			leftAt, _ := left["createdAt"].(string)
+			rightAt, _ := right["createdAt"].(string)
+			if leftAt != rightAt {
+				return leftAt < rightAt
+			}
+			return ids[i] < ids[j]
+		})
+		total = len(ids)
+		if paged {
+			start := (page - 1) * pageSize
+			if start > len(ids) {
+				start = len(ids)
+			}
+			end := start + pageSize
+			if end > len(ids) {
+				end = len(ids)
+			}
+			ids = ids[start:end]
+		}
+		out = make(map[string]map[string]any, len(ids))
+		for _, id := range ids {
+			out[id] = publicGift(gifts[id])
 		}
 		return nil
 	})
@@ -118,13 +151,48 @@ func (s *Server) handleGetGifts(w http.ResponseWriter, r *http.Request) {
 			return changed && valid, nil
 		})
 	}
+	if paged {
+		writeJSON(w, http.StatusOK, response{Success: true, Data: map[string]any{
+			"items": out, "page": page, "pageSize": pageSize, "total": total,
+			"hasMore": page*pageSize < total,
+		}})
+		return
+	}
 	writeJSON(w, http.StatusOK, response{Success: true, Data: out})
+}
+
+// 解析大账簿分页参数；不传任何分页参数时保持旧接口整本返回。
+func giftPageRequest(r *http.Request) (page, pageSize int, paged, ok bool) {
+	rawPage := strings.TrimSpace(r.URL.Query().Get("page"))
+	rawSize := strings.TrimSpace(r.URL.Query().Get("pageSize"))
+	if rawPage == "" && rawSize == "" {
+		return 1, 0, false, true
+	}
+	page, pageSize = 1, 500
+	if rawPage != "" {
+		value, err := strconv.Atoi(rawPage)
+		if err != nil || value < 1 {
+			return 0, 0, true, false
+		}
+		page = value
+	}
+	if rawSize != "" {
+		value, err := strconv.Atoi(rawSize)
+		if err != nil || value < 1 || value > 1000 {
+			return 0, 0, true, false
+		}
+		pageSize = value
+	}
+	return page, pageSize, true, true
 }
 
 // 在账簿写事务中创建礼金密文，并执行权限、重复提交和近邻重复校验。
 func (s *Server) handleCreateGift(w http.ResponseWriter, r *http.Request) {
 	family, familyOK := s.requireFamily(w, r)
 	if !familyOK {
+		return
+	}
+	if !s.requireFamilyEditor(w, r, family) {
 		return
 	}
 	var body map[string]any
@@ -268,6 +336,9 @@ func (s *Server) handleUpdateGift(w http.ResponseWriter, r *http.Request, giftID
 	if !familyOK {
 		return
 	}
+	if !s.requireFamilyEditor(w, r, family) {
+		return
+	}
 	var body map[string]any
 	if err := decodeJSON(w, r, &body); err != nil || body == nil {
 		fail(w, http.StatusBadRequest, "无效的请求数据")
@@ -366,6 +437,9 @@ func (s *Server) handleUpdateGift(w http.ResponseWriter, r *http.Request, giftID
 func (s *Server) handleDeleteGift(w http.ResponseWriter, r *http.Request, giftID string) {
 	family, familyOK := s.requireFamily(w, r)
 	if !familyOK {
+		return
+	}
+	if !s.requireFamilyEditor(w, r, family) {
 		return
 	}
 	eventID := r.URL.Query().Get("eventId")

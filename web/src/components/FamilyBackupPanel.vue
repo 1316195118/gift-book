@@ -68,8 +68,10 @@ import { escapeHtml, safeFileName } from '../lib/crypto.js'
 
 const familyName = computed(() => st.family?.name || '当前家庭')
 const lastBackupText = computed(() => st.family?.lastBackupAt || '还没有备份过')
+const isSiteAdmin = computed(() => Boolean(st.family?.admin))
+const canManageFamily = computed(() => Boolean(st.family?.canManage) || st.family?.role === 'admin')
 // 还原需要二次验证：有访问码就输码；开放家庭只能管理员来。
-const canRestore = computed(() => Boolean(st.family?.admin || st.family?.hasCode))
+const canRestore = computed(() => canManageFamily.value && Boolean(isSiteAdmin.value || st.family?.hasCode))
 const busy = ref(false)
 const error = ref('')
 const fileInput = ref(null)
@@ -225,7 +227,7 @@ async function confirmRestore(file, options = {}) {
     if (!password) return
   }
   const hasCode = Boolean(st.family?.hasCode)
-  const isAdmin = Boolean(st.family?.admin)
+  const isAdmin = isSiteAdmin.value
   // 开放家庭没有访问码可以二次验证，服务端也会拒绝；提前说清楚，别让用户白选文件。
   if (!isAdmin && !hasCode) {
     showAlert('需要管理员登录', '开放家庭没有访问码可以作为二次验证，还原只能由管理员操作。')

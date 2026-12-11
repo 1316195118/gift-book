@@ -1,0 +1,7 @@
+/* 安装态样式总入口
+   四个兼容与视觉层必须按固定顺序参与级联。合并为一个动态 CSS 请求后，
+   浏览器仍按原顺序应用规则，同时减少三次请求并让 gzip 共享重复字典。 */
+@import './mobile-app.css';
+@import './pwa-entry.css';
+@import './pwa-v2.css';
+@import './pwa-desk.css';

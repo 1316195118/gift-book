@@ -1,12 +1,12 @@
 {
   "name": "giftbook-web",
   "private": true,
-  "version": "2.4.87",
+  "version": "2.4.88",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node ../scripts/check-fonts.mjs && node ../scripts/license-report.mjs && vite build && node scripts/sw-precache.mjs && node ../scripts/collect-licenses.mjs",
+    "build": "node ../scripts/check-fonts.mjs && node ../scripts/check-design-tokens.mjs && node ../scripts/license-report.mjs && vite build && node scripts/sw-precache.mjs && node ../scripts/collect-licenses.mjs",
     "preview": "vite preview",
     "app": "cd .. && node scripts/build.mjs",
     "test": "vitest run",

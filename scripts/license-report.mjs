@@ -19,7 +19,6 @@ const PYTHON_LICENSES = new Map(Object.entries({
   'flatbuffers': { version: '25.12.19', license: 'Apache-2.0' },
   'humanfriendly': { version: '10.0', license: 'MIT' },
   'idna': { version: '3.20', license: 'BSD-3-Clause' },
-  'mpmath': { version: '1.3.0', license: 'BSD-3-Clause' },
   'numpy': { version: '2.2.6', license: 'BSD-3-Clause' },
   'omegaconf': { version: '2.4.0', license: 'BSD-3-Clause' },
   'onnxruntime': { version: '1.23.2', license: 'MIT' },
@@ -34,7 +33,6 @@ const PYTHON_LICENSES = new Map(Object.entries({
   'requests': { version: '2.34.2', license: 'Apache-2.0' },
   'shapely': { version: '2.2.0', license: 'BSD-3-Clause' },
   'six': { version: '1.17.0', license: 'MIT' },
-  'sympy': { version: '1.14.0', license: 'BSD-3-Clause' },
   'tqdm': { version: '4.70.1', license: 'MPL-2.0 AND MIT' },
   'urllib3': { version: '2.8.0', license: 'MIT' },
 }))

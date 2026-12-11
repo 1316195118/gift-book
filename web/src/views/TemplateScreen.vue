@@ -34,7 +34,7 @@
           @keydown.enter.prevent="select(template.key)"
           @keydown.space.prevent="select(template.key)"
         >
-          <div class="tpl-cover" v-html="coverFor(template.key)"></div>
+          <div class="tpl-cover" v-html="coverFor(template.key)" aria-hidden="true"></div>
           <div class="tpl-body">
             <span class="tpl-tag">{{ template.sub }}</span>
             <h3>{{ template.name }}</h3>
@@ -52,9 +52,17 @@
 
   <div v-else id="template-screen" class="home-screen-wrap">
     <div class="home-inner">
-      <button type="button" class="back-link" @click="showHome">← 返回首页</button>
+      <div class="browser-flow-topbar">
+        <button type="button" class="back-link" @click="showHome">← 返回首页</button>
+        <div class="browser-flow-progress" aria-label="新建账簿第 1 步，共 2 步">
+          <span class="is-active"><b>01</b>选择场景</span>
+          <i aria-hidden="true"></i>
+          <span><b>02</b>填写资料</span>
+        </div>
+      </div>
       <div class="home-hero">
         <div class="hero-copy">
+          <span class="home-eyebrow"><i aria-hidden="true"></i>先选场景，再调整细节</span>
           <h1 id="tpl-title">选择模板</h1>
           <div class="sub" id="tpl-sub">选一个最接近的场景，名称与封面会自动带出，之后仍可随时修改。</div>
         </div>
@@ -72,12 +80,12 @@
           @keydown.enter.prevent="select(template.key)"
           @keydown.space.prevent="select(template.key)"
         >
-          <div class="tpl-cover" v-html="coverFor(template.key)"></div>
+          <div class="tpl-cover" v-html="coverFor(template.key)" aria-hidden="true"></div>
           <div class="tpl-body">
             <div class="tpl-tag">{{ template.sub }}</div>
             <h3>{{ template.name }}</h3>
             <p>{{ template.desc }}</p>
-            <div class="use">使用此模板</div>
+            <div class="use">使用此模板 <span aria-hidden="true">→</span></div>
           </div>
         </div>
       </div>

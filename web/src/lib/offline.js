@@ -180,11 +180,16 @@ export function readQueue() {
         eventId: String(item.eventId),
         encryptedContent: item.encryptedContent,
         queuedAt: item.queuedAt || new Date().toISOString(),
+        status: ['pending', 'retrying', 'blocked'].includes(item.status) ? item.status : 'pending',
+        retryCount: Math.max(0, Number(item.retryCount) || 0),
       }
       if (item.requestId) entry.requestId = String(item.requestId)
       // clientAt/nameHash 参与服务端近邻去重，补传时必须一起带回，否则重复提醒失效。
       if (item.clientAt) entry.clientAt = String(item.clientAt)
       if (item.nameHash) entry.nameHash = String(item.nameHash)
+      if (item.lastError) entry.lastError = String(item.lastError).slice(0, 240)
+      if (item.lastAttemptAt) entry.lastAttemptAt = String(item.lastAttemptAt)
+      if (item.nextRetryAt) entry.nextRetryAt = String(item.nextRetryAt)
       clean.push(entry)
     })
     const encoded = JSON.stringify(clean)
@@ -237,6 +242,8 @@ export function enqueueGift(record) {
     eventId: String(record.eventId),
     encryptedContent: record.encryptedContent,
     queuedAt: new Date().toISOString(),
+    status: 'pending',
+    retryCount: 0,
   }
   if (record.requestId) item.requestId = String(record.requestId)
   if (record.clientAt) item.clientAt = String(record.clientAt)
@@ -251,4 +258,31 @@ export function enqueueGift(record) {
 export function removeQueued(qid) {
   writeQueue(readQueue().filter((item) => item.qid !== qid))
   emitQueueChange('remove', { qid })
+}
+
+// 更新单条队列项的状态；只改写本地重试元数据，不触碰密文。
+export function updateQueued(qid, patch) {
+  const list = readQueue()
+  const index = list.findIndex((item) => item.qid === qid)
+  if (index < 0) return null
+  const next = { ...list[index], ...patch, qid: list[index].qid }
+  list[index] = next
+  writeQueue(list)
+  emitQueueChange('update', { item: next })
+  return next
+}
+
+// 记录一次补传失败，并给出指数退避时间；鉴权或只读错误标记为需要处理。
+export function markQueueFailure(qid, error, blocked = false) {
+  const current = readQueue().find((item) => item.qid === qid)
+  if (!current) return null
+  const retries = Math.max(0, Number(current.retryCount) || 0) + 1
+  const delay = Math.min(5 * 60 * 1000, 5 * 1000 * (2 ** Math.min(6, retries - 1)))
+  return updateQueued(qid, {
+    status: blocked ? 'blocked' : 'retrying',
+    retryCount: retries,
+    lastAttemptAt: new Date().toISOString(),
+    nextRetryAt: new Date(Date.now() + delay).toISOString(),
+    lastError: String(error?.message || error || '补传失败').slice(0, 240),
+  })
 }

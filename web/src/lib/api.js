@@ -146,6 +146,9 @@ async function performApiRequest(url, method, data, options, ledgerKey) {
       if (result.code === 'family_ambiguous') code = 'FAMILY_AMBIGUOUS'
       if (result.code === 'family_code_taken') code = 'FAMILY_CODE_TAKEN'
       if (result.code === 'admin_required') code = 'ADMIN_REQUIRED'
+      if (result.code === 'family_readonly') code = 'FAMILY_READONLY'
+      if (result.code === 'family_admin_required') code = 'FAMILY_ADMIN_REQUIRED'
+      if (result.code === 'member_code') code = 'MEMBER_CODE'
       throw new ApiError(result.message || '请求失败', { code: code || 'REJECT', status: response.status, data: result.data ?? null })
     }
     return result
@@ -205,6 +208,18 @@ export const api = {
   // 退出管理员会话并让服务端轮换会话密钥。
   logout: () => apiRequest('/api/auth', 'DELETE'),
 
+  // 用一次性成员配对码登录家庭设备。
+  familyMemberLogin: (payload) => apiRequest('/api/family/member-login', 'POST', payload, { skipAuthRedirect: true }),
+
+  // 列出当前家庭管理员可维护的成员授权。
+  familyMembers: () => apiRequest('/api/family/members'),
+
+  // 创建成员授权；响应中的 pairingCode 只在这一次返回。
+  createFamilyMember: (payload) => apiRequest('/api/family/members', 'POST', payload),
+
+  // 撤销指定成员设备，下一次请求立即生效。
+  deleteFamilyMember: (memberId) => apiRequest(`/api/family/members/${encodeURIComponent(memberId)}`, 'DELETE'),
+
   // 读取账簿列表。
   listEvents: () => apiRequest('/api/events'),
 
@@ -230,6 +245,15 @@ export const api = {
   // 读取指定账簿的礼金记录。
   listGifts: (eventId, ledgerKey) => apiRequest(`/api/gifts?eventId=${encodeURIComponent(eventId)}`, 'GET', null, ledgerKey !== undefined ? { ledgerKey } : {}),
 
+  // 分页读取大型账簿，返回 items、page、pageSize、total 与 hasMore。
+  listGiftPage: (eventId, page = 1, pageSize = 500, ledgerKey) =>
+    apiRequest(
+      `/api/gifts?eventId=${encodeURIComponent(eventId)}&page=${encodeURIComponent(page)}&pageSize=${encodeURIComponent(pageSize)}`,
+      'GET',
+      null,
+      ledgerKey !== undefined ? { ledgerKey } : {},
+    ),
+
   /** 新建礼金：payload = { eventId, encryptedContent, requestId, clientAt?, nameHash? }；返回体可能带 warning（近邻重复提醒）。 */
   createGift: (payload) => apiRequest('/api/gifts', 'POST', payload),
   // 读取尚未成功同步的加密礼金草稿。
@@ -249,6 +273,13 @@ export const api = {
   // 删除指定礼金记录。
   deleteGift: (eventId, giftId) =>
     apiRequest(`/api/gifts/${encodeURIComponent(giftId)}?eventId=${encodeURIComponent(eventId)}`, 'DELETE'),
+
+  // 读取交账复核密文快照。
+  listHandovers: (eventId) => apiRequest(`/api/events/${encodeURIComponent(eventId)}/handovers`),
+
+  // 保存只含密文的交账复核快照。
+  saveHandover: (eventId, encryptedContent) =>
+    apiRequest(`/api/events/${encodeURIComponent(eventId)}/handovers`, 'POST', { encryptedContent }),
 
   // 读取整站备份概况。
   backupInfo: () => apiRequest('/api/backup/info'),

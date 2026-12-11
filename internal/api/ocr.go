@@ -38,8 +38,12 @@ func (e OCREngine) Enabled() bool {
 
 var ocrMu sync.Mutex
 
-// 校验调用头、文件类型和大小后，以短生命周期子进程执行本地 OCR。
+// 校验家庭写权限、调用头、文件类型和大小后，以短生命周期子进程执行本地 OCR。
 func (s *Server) handleOCR(w http.ResponseWriter, r *http.Request) {
+	family, ok := s.requireFamily(w, r)
+	if !ok || !s.requireFamilyEditor(w, r, family) {
+		return
+	}
 	if r.Header.Get("X-GiftBook-OCR") != "1" {
 		fail(w, http.StatusForbidden, "无效的识别请求。")
 		return

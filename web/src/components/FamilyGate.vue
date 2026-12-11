@@ -11,6 +11,7 @@
       <div v-else class="auth-seal" aria-hidden="true">家</div>
       <h1>{{ adminFamilies.length ? '选择要进入的家庭' : '选择家庭' }}</h1>
       <p v-if="adminFamilies.length">管理员已登录。请选择要进入的家庭，不需要再输入家庭访问码。</p>
+      <p v-else-if="entryMode === 'member'">输入家庭管理员发给你的成员配对码，以录入员或只读成员身份进入。</p>
       <p v-else>输入家庭访问码，进入对应家庭的礼簿。不同家庭之间看不到彼此的账簿。</p>
       <button v-if="lastFamily && lastFamily.hasCode" type="button" class="family-last-hint" @click="focusCode">
         上次进入：{{ lastFamily.name }}（输入访问码）
@@ -18,11 +19,21 @@
       <button v-else-if="lastOpen" type="button" class="family-last-hint" @click="enterOpen(lastOpen)">
         上次进入：{{ lastOpen.name }}
       </button>
-      <form v-if="!adminFamilies.length" @submit.prevent="submit">
+      <div v-if="!adminFamilies.length" class="family-entry-mode" role="tablist" aria-label="家庭进入方式">
+        <button type="button" role="tab" :aria-selected="entryMode === 'access'" :class="{ active: entryMode === 'access' }" @click="setEntryMode('access')">家庭访问码</button>
+        <button type="button" role="tab" :aria-selected="entryMode === 'member'" :class="{ active: entryMode === 'member' }" @click="setEntryMode('member')">成员配对码</button>
+      </div>
+      <form v-if="!adminFamilies.length && entryMode === 'access'" @submit.prevent="submit">
         <label class="sr-only" for="family-code">家庭访问码</label>
         <input ref="codeInput" v-model="code" type="password" id="family-code" placeholder="家庭访问码" autocomplete="off" required />
         <div v-if="error" class="auth-error" id="family-error" role="alert">{{ error }}</div>
         <button type="submit" id="family-submit" :disabled="busy">{{ busy ? '验证中…' : '进入家庭' }}</button>
+      </form>
+      <form v-else-if="!adminFamilies.length" @submit.prevent="submitMember">
+        <label class="sr-only" for="member-code">成员配对码</label>
+        <input ref="memberCodeInput" v-model="memberCode" type="text" id="member-code" placeholder="例如 A1B2-C3D4-E5F6-7890" autocomplete="one-time-code" autocapitalize="characters" required />
+        <div v-if="error" class="auth-error" id="family-error" role="alert">{{ error }}</div>
+        <button type="submit" id="member-submit" :disabled="busy">{{ busy ? '验证中…' : '以成员身份进入' }}</button>
       </form>
       <div v-if="candidates.length" class="family-open-list">
         <p class="family-open-title">这个访问码对应多个家庭，请选择</p>
@@ -87,7 +98,10 @@ const adminFamilies = ref([])
 const candidates = ref([])
 const lastFamily = ref(null)
 const code = ref('')
+const memberCode = ref('')
 const codeInput = ref(null)
+const memberCodeInput = ref(null)
+const entryMode = ref('access')
 const error = ref('')
 const busy = ref(false)
 let optionsRequest = 0
@@ -113,7 +127,15 @@ function rememberFamily(family) {
 
 // 聚焦家庭访问码输入框，减少一步手动操作。
 function focusCode() {
-  codeInput.value?.focus()
+  if (entryMode.value === 'member') memberCodeInput.value?.focus()
+  else codeInput.value?.focus()
+}
+
+// 在家庭访问码与成员配对码之间切换，并清理旧提示。
+function setEntryMode(mode) {
+  entryMode.value = mode
+  error.value = ''
+  candidates.value = []
 }
 
 // 打开管理员登录门。
@@ -145,6 +167,22 @@ async function submit() {
       return
     }
     error.value = err.message || '家庭访问码不正确'
+  } finally {
+    busy.value = false
+  }
+}
+
+// 用一次性配对码登录；成功后才刷新页面加载该成员的家庭权限。
+async function submitMember() {
+  if (!memberCode.value.trim() || busy.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    const result = await api.familyMemberLogin({ memberCode: memberCode.value.trim() })
+    rememberFamily(result.data)
+    location.reload()
+  } catch (err) {
+    error.value = err.message || '成员配对码不正确或已被撤销'
   } finally {
     busy.value = false
   }
@@ -236,3 +274,39 @@ async function enterCandidate(item) {
   }
 }
 </script>
+
+<style scoped>
+.family-entry-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin: 2px 0 12px;
+  padding: 3px;
+  border: 1px solid var(--line, #ddd2c2);
+  border-radius: 10px;
+  background: var(--soft, #f5ede1);
+}
+.family-entry-mode button {
+  min-height: 38px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted, #75695d);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+}
+.family-entry-mode button.active {
+  background: var(--surface, #fffaf2);
+  color: var(--ink, #241c14);
+  box-shadow: 0 1px 3px rgb(67 43 22 / 10%);
+}
+#member-code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+@media (max-width: 340px) {
+  .family-entry-mode { grid-template-columns: 1fr; }
+}
+</style>

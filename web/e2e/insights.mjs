@@ -47,11 +47,16 @@ async function dismiss(page) {
 
 // 打开手机端「更多」抽屉，让洞察工具仍使用原有入口和 ID。
 async function openMobileTools(page) {
-  if (!(await page.locator('.mobile-app-nav').isVisible())) return false
-  if (!(await page.locator('#mobile-tools-panel').isVisible())) {
+  if (await page.locator('.mobile-app-nav').isVisible()) {
+    if (await page.locator('#mobile-tools-panel').isVisible()) return true
     await page.locator('#mobile-more-btn').click()
     await page.locator('#mobile-tools-panel').waitFor({ state: 'visible', timeout: 3000 })
+    return true
   }
+  // 普通手机浏览器把低频工具收进“更多账簿工具”；PWA 使用底部抽屉。
+  const browserToggle = page.locator('.browser-tools-toggle:visible')
+  if (!(await browserToggle.count())) return false
+  if (!(await page.locator('#guest-profile-btn').isVisible())) await browserToggle.click()
   return true
 }
 
@@ -117,6 +122,7 @@ async function addGift(page, name, amount) {
   await settleModal(page)
   await page.locator('#guest-name').fill(name)
   await page.locator('#gift-amount').fill(String(amount))
+  await page.locator('#submit-gift-btn').scrollIntoViewIfNeeded()
   await page.locator('#submit-gift-btn').click()
   const confirm = page.locator('#modal-actions button').filter({ hasText: /^确定$/ }).last()
   await confirm.waitFor({ state: 'visible', timeout: 4000 })

@@ -46,6 +46,10 @@ function bindFeedbackPrefs() {
 export function openSettings({ section = 'general' } = {}) {
   const ev = st.currentEvent
   if (!ev) return
+  if (!st.family?.canManage && st.family?.role !== 'admin') {
+    notify.warn('需要家庭管理员权限', '录入员和只读成员不能修改账簿结构或设置。')
+    return
+  }
   if (section === 'delete') return deleteEventFlow()
   // 独立设置页的入口直接定位到对应分区，避免用户再次在长表单中寻找。
   const sectionTargets = {

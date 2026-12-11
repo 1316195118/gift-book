@@ -50,6 +50,7 @@ import { formatDateTime } from '../lib/format.js'
 import { notify } from '../lib/notify.js'
 
 const isAdmin = computed(() => Boolean(st.family?.admin))
+const canManageFamily = computed(() => Boolean(st.family?.canManage) || st.family?.role === 'admin')
 const loading = ref(true)
 const loadingText = ref('正在读取备份概况…')
 const busy = ref(false)
@@ -64,12 +65,14 @@ const health = computed(() => assessBackupHealth({ auto: auto.value, family: st.
 async function load() {
   loading.value = true
   error.value = ''
-  const tasks = [api.familyAutoBackups()]
+  const tasks = canManageFamily.value ? [api.familyAutoBackups()] : []
   if (isAdmin.value) tasks.push(api.autobackupGet())
   loadingText.value = isAdmin.value ? '正在检查整站与家庭备份…' : '正在检查家庭备份…'
   const results = await Promise.allSettled(tasks)
-  if (results[0]?.status === 'fulfilled') familyInfo.value = results[0].value.data || null
-  if (results[1]?.status === 'fulfilled') auto.value = results[1].value.data || null
+  const familyResult = canManageFamily.value ? results[0] : null
+  const siteResult = isAdmin.value ? results[canManageFamily.value ? 1 : 0] : null
+  if (familyResult?.status === 'fulfilled') familyInfo.value = familyResult.value.data || null
+  if (siteResult?.status === 'fulfilled') auto.value = siteResult.value.data || null
   const failure = results.find((result) => result.status === 'rejected')
   if (failure) error.value = failure.reason?.message || '部分备份状态读取失败'
   loading.value = false

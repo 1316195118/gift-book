@@ -50,7 +50,7 @@ func (s *Server) handleListTrash(w http.ResponseWriter, r *http.Request) {
 // 校验快照归属后恢复单本账簿，不触碰整站数据。
 func (s *Server) handleRestoreTrash(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyManager(w, r, family) {
 		return
 	}
 	name := r.PathValue("name")

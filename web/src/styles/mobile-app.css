@@ -116,7 +116,7 @@ html.pwa-app-mode .auth-gate {
 
 .pwa-gate-brand-copy small {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
@@ -129,7 +129,7 @@ html.pwa-app-mode .auth-gate {
   border: 1px solid color-mix(in srgb, var(--line-strong) 78%, var(--paper));
   border-radius: var(--r-pill);
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -245,7 +245,7 @@ html.pwa-app-mode .auth-gate {
   display: block;
   margin: 3px 0 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 400;
 }
 
@@ -319,7 +319,7 @@ html.pwa-app-mode .auth-gate {
 
   .pwa-gate-mode {
     padding: 0 7px;
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 
@@ -444,9 +444,6 @@ html.pwa-app-mode .auth-gate {
 
 .pwa-app-ledger-switch:focus-visible,
 .pwa-app-bar-actions button:focus-visible,
-.pwa-settings-row:focus-visible,
-.pwa-settings-danger:focus-visible,
-.pwa-ledger-identity:focus-visible,
 .mobile-app-tab:focus-visible,
 .pwa-action-sheet button:focus-visible {
   outline: 2px solid var(--accent);
@@ -457,7 +454,7 @@ html.pwa-app-mode .auth-gate {
   overflow: hidden;
   margin: 1px 0 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -558,32 +555,6 @@ html.pwa-app-mode .auth-gate {
   padding: 14px 0 0;
 }
 
-.mobile-view-entry .book-panel,
-.mobile-view-query .entry-panel,
-.mobile-view-ledger .entry-panel {
-  display: none;
-}
-
-.mobile-view-query .book-panel,
-.mobile-view-ledger .book-panel {
-  display: block;
-  animation: gb-pwa-view-in 160ms var(--ease-out) both;
-}
-
-.mobile-view-query .gift-book-frame,
-.mobile-view-ledger .book-search,
-.mobile-view-ledger .search-filter-panel {
-  display: none;
-}
-
-.mobile-view-query .book-panel {
-  padding-top: 4px;
-}
-
-.mobile-view-ledger .book-panel {
-  padding-top: 0;
-}
-
 .pwa-settings-page {
   width: 100%;
   max-width: 900px;
@@ -603,65 +574,6 @@ html.pwa-app-mode .auth-gate {
   border: 0;
   background: transparent;
   box-shadow: none;
-}
-
-.pwa-entry-overview {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 2px 2px 16px;
-  padding: 13px 14px 14px;
-  border-top: 1px solid var(--line-strong);
-  border-bottom: 1px solid var(--line-strong);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--gold-soft) 30%, transparent), transparent);
-}
-
-.pwa-entry-overview > div {
-  min-width: 0;
-}
-
-.pwa-entry-overview span,
-.pwa-entry-overview dt {
-  display: block;
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 550;
-  letter-spacing: .04em;
-}
-
-.pwa-entry-overview strong {
-  display: block;
-  margin-top: 2px;
-  color: var(--accent);
-  font-family: var(--font-serif);
-  font-size: clamp(26px, 8vw, 34px);
-  font-weight: 650;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-
-.pwa-entry-overview dl {
-  display: flex;
-  flex: none;
-  gap: 15px;
-  margin: 0;
-}
-
-.pwa-entry-overview dl > div {
-  min-width: 48px;
-  padding-left: 12px;
-  border-left: 1px solid var(--line);
-  text-align: right;
-}
-
-.pwa-entry-overview dd {
-  margin: 3px 0 0;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .entry-heading {
@@ -718,7 +630,7 @@ html.pwa-app-mode .auth-gate {
   border-radius: var(--r-pill);
   background: var(--surface);
   color: var(--ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -739,7 +651,7 @@ html.pwa-app-mode .auth-gate {
   background: var(--warn-soft);
   color: var(--warn);
   font-family: var(--font-ui);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -780,7 +692,7 @@ html.pwa-app-mode .auth-gate {
 .entry-field > label small,
 .field-counter {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -788,7 +700,7 @@ html.pwa-app-mode .auth-gate {
   position: relative;
 }
 
-.field-shell .entry-field-icon,
+
 .field-icon {
   color: var(--muted);
 }
@@ -887,7 +799,7 @@ html.pwa-app-mode .auth-gate {
 .entry-more-toggle small {
   overflow: hidden;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1081,7 +993,7 @@ html.pwa-app-mode .auth-gate {
 
 .summary-card > span:first-child {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .summary-card > span:nth-child(2) {
@@ -1102,7 +1014,7 @@ html.pwa-app-mode .auth-gate {
   display: block;
   margin-top: 2px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 /* 账页保留礼簿本身，只把外框收成适合单手浏览的 App 纸页。 */
@@ -1124,7 +1036,7 @@ html.pwa-app-mode .auth-gate {
 }
 
 .book-caption p {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .book-navigation {
@@ -1143,7 +1055,7 @@ html.pwa-app-mode .auth-gate {
 .book-note {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -1153,115 +1065,6 @@ html.pwa-app-mode .auth-gate {
 
 .pwa-settings-page > .pwa-page-heading {
   padding-bottom: 18px;
-}
-
-.pwa-ledger-identity {
-  display: flex;
-  width: 100%;
-  min-height: 84px;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-xl);
-  background: color-mix(in srgb, var(--accent-soft) 42%, var(--surface));
-  color: var(--ink);
-  text-align: left;
-}
-
-.pwa-ledger-identity-seal {
-  display: grid;
-  width: 46px;
-  height: 46px;
-  flex: none;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-family: var(--font-kai);
-  font-size: 22px;
-}
-
-.pwa-ledger-identity-copy {
-  min-width: 0;
-  flex: 1;
-}
-
-.pwa-ledger-identity-copy strong,
-.pwa-ledger-identity-copy small {
-  display: block;
-}
-
-.pwa-ledger-identity-copy strong {
-  overflow: hidden;
-  font-size: 16px;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pwa-ledger-identity-copy small {
-  overflow: hidden;
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 11.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pwa-ledger-identity-action {
-  flex: none;
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.pwa-settings-group {
-  margin-top: 22px;
-}
-
-.pwa-settings-group h2 {
-  margin: 0 0 8px 14px;
-  color: var(--muted);
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: .04em;
-}
-
-.pwa-settings-list {
-  border: 1px solid var(--line);
-  border-radius: var(--r-xl);
-  background: var(--surface);
-  overflow: hidden;
-}
-
-.pwa-settings-row {
-  display: flex;
-  width: 100%;
-  min-height: 62px;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink);
-  text-align: left;
-  touch-action: manipulation;
-}
-
-.pwa-settings-row:last-child {
-  border-bottom: 0;
-}
-
-.pwa-settings-row:active {
-  background: var(--surface-sunken);
-}
-
-.pwa-settings-row.is-warning .pwa-settings-copy small {
-  color: var(--warn);
 }
 
 .pwa-settings-icon {
@@ -1300,92 +1103,10 @@ html.pwa-app-mode .auth-gate {
   overflow: hidden;
   margin-top: 2px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.pwa-settings-chevron {
-  width: 8px;
-  height: 8px;
-  flex: none;
-  border-top: 1.5px solid var(--muted);
-  border-right: 1.5px solid var(--muted);
-  transform: rotate(45deg);
-}
-
-.pwa-settings-list-compact .pwa-settings-row {
-  min-height: 56px;
-}
-
-.pwa-settings-value {
-  flex: none;
-  max-width: 44%;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 11.5px;
-  text-align: right;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pwa-settings-value.is-alert {
-  color: var(--warn);
-  font-weight: 650;
-}
-
-.pwa-settings-switch {
-  position: relative;
-  width: 46px;
-  height: 28px;
-  flex: none;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-pill);
-  background: var(--surface-sunken);
-  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
-}
-
-.pwa-settings-switch::after {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 24%, transparent);
-  content: "";
-  transition: transform var(--dur-fast) var(--ease);
-}
-
-.pwa-settings-switch.is-on {
-  border-color: var(--accent);
-  background: var(--accent);
-}
-
-.pwa-settings-switch.is-on::after {
-  transform: translateX(18px);
-}
-
-.pwa-settings-danger {
-  width: 100%;
-  min-height: 50px;
-  margin-top: 24px;
-  border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--line));
-  border-radius: var(--r-lg);
-  background: transparent;
-  color: var(--danger);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.pwa-settings-footnote {
-  margin: 18px 0 8px;
-  color: var(--muted);
-  font-size: 10.5px;
-  line-height: 1.5;
-  text-align: center;
 }
 
 /* --------------------------------------------------------------------------
@@ -1425,7 +1146,7 @@ html.pwa-app-mode .auth-gate {
   border-radius: var(--r-md);
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 550;
   line-height: 1.2;
   touch-action: manipulation;
@@ -1530,7 +1251,7 @@ html.pwa-app-mode .auth-gate {
   max-width: 60vw;
   margin-top: 2px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1584,7 +1305,7 @@ html.pwa-app-mode .auth-gate {
   border-radius: var(--r-pill);
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 9px;
+  font-size: 12px;
   text-align: center;
 }
 
@@ -1616,19 +1337,11 @@ body:has(#app-container.mobile-more-open) {
   bottom: calc(var(--pwa-nav-height, 78px) + 8px + env(safe-area-inset-bottom, 0px));
 }
 
-.mobile-view-entry .entry-receipt {
-  bottom: calc(var(--pwa-nav-height, 78px) + 76px + env(safe-area-inset-bottom, 0px));
-}
-
 .offline-toast {
   right: max(12px, env(safe-area-inset-right, 0px));
   bottom: calc(var(--pwa-nav-height, 78px) + 8px + env(safe-area-inset-bottom, 0px));
   left: max(12px, env(safe-area-inset-left, 0px));
   width: auto;
-}
-
-.mobile-view-entry .offline-toast {
-  bottom: calc(var(--pwa-nav-height, 78px) + 76px + env(safe-area-inset-bottom, 0px));
 }
 
 /* --------------------------------------------------------------------------
@@ -1663,21 +1376,6 @@ body:has(#app-container.mobile-more-open) {
     font-size: 16px;
   }
 
-  .pwa-entry-overview {
-    gap: 10px;
-    padding-right: 11px;
-    padding-left: 11px;
-  }
-
-  .pwa-entry-overview dl {
-    gap: 9px;
-  }
-
-  .pwa-entry-overview dl > div {
-    min-width: 42px;
-    padding-left: 8px;
-  }
-
   #add-gift-form {
     padding-right: 13px;
     padding-left: 13px;
@@ -1697,11 +1395,6 @@ body:has(#app-container.mobile-more-open) {
 
   .ledger-summary .summary-card.primary {
     grid-column: 1 / -1;
-  }
-
-  .pwa-settings-row {
-    padding-right: 12px;
-    padding-left: 12px;
   }
 }
 
@@ -1745,19 +1438,12 @@ body:has(#app-container.mobile-more-open) {
     padding-top: 10px;
   }
 
-  .pwa-settings-page > .pwa-page-heading,
-  .pwa-ledger-identity,
-  .pwa-settings-danger,
-  .pwa-settings-footnote {
+  .pwa-settings-page > .pwa-page-heading {
     grid-column: 1 / -1;
   }
 
   .pwa-settings-page > .pwa-page-heading {
     padding-bottom: 16px;
-  }
-
-  .pwa-settings-group {
-    margin-top: 20px;
   }
 
   .mobile-app-nav {
@@ -1780,20 +1466,11 @@ body:has(#app-container.mobile-more-open) {
     bottom: calc(var(--pwa-nav-height) + 24px + env(safe-area-inset-bottom, 0px));
   }
 
-  .mobile-view-entry .entry-receipt {
-    bottom: calc(var(--pwa-nav-height) + 92px + env(safe-area-inset-bottom, 0px));
-  }
-
   .entry-submit-row {
     right: 24px;
     bottom: calc(var(--pwa-nav-height) + 24px + env(safe-area-inset-bottom, 0px));
     left: 24px;
     max-width: 640px;
-  }
-
-  .mobile-view-entry .entry-receipt,
-  .mobile-view-entry .offline-toast {
-    bottom: calc(var(--pwa-nav-height) + 92px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -1864,10 +1541,10 @@ body:has(#app-container.mobile-more-open) {
 
 .last-entry-card {
   display: grid;
-  gap: 10px;
-  padding: 15px;
+  gap: 5px;
+  padding: 9px 11px;
   border: 1px solid var(--app-separator, var(--line));
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--app-surface, var(--surface));
 }
 
@@ -1881,7 +1558,7 @@ body:has(#app-container.mobile-more-open) {
 .last-entry-card > header {
   justify-content: space-between;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: .03em;
 }
@@ -1893,46 +1570,36 @@ body:has(#app-container.mobile-more-open) {
 .last-entry-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 14px;
+  align-items: center;
+  gap: 10px;
 }
 
 .last-entry-main strong {
   display: block;
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 21px;
-  line-height: 1.35;
+  font-size: 18px;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
 .last-entry-main p {
-  margin: 3px 0 0;
+  margin: 2px 0 0;
+  overflow: hidden;
   color: var(--muted);
   font-size: 12px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   overflow-wrap: anywhere;
 }
 
 .last-entry-main > b {
   color: var(--accent);
-  font-size: 20px;
+  font-size: 17px;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
   white-space: nowrap;
-}
-
-.last-entry-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.last-entry-tags span {
-  padding: 3px 8px;
-  border-radius: 999px;
-  color: var(--ink-2);
-  background: var(--app-surface-muted, var(--surface-sunken));
-  font-size: 10.5px;
 }
 
 .last-entry-note,
@@ -1940,8 +1607,16 @@ body:has(#app-container.mobile-more-open) {
   margin: 0;
   color: var(--ink-2);
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+.last-entry-note {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
 }
 
 .last-entry-placeholder {
@@ -1951,37 +1626,33 @@ body:has(#app-container.mobile-more-open) {
   background: var(--app-surface-muted, var(--surface-sunken));
 }
 
-.last-entry-jump {
-  width: max-content;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--app-separator, var(--line));
-  border-radius: 10px;
-  color: var(--accent);
-  background: transparent;
-  font-size: 12px;
-  font-weight: 650;
-}
-
 .last-entry-card > footer {
   flex-wrap: wrap;
-  padding-top: 10px;
+  gap: 4px 7px;
+  padding-top: 5px;
   border-top: 1px solid var(--app-separator, var(--line));
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 .last-entry-card > footer b {
   margin-left: auto;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
 .last-entry-card > footer small {
-  width: 100%;
+  width: auto;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
+}
+
+.pwa-entry-screen .pwa-last-entry > footer > span,
+.pwa-entry-screen .pwa-last-entry > footer > b,
+.pwa-entry-screen .pwa-last-entry > footer > small {
+  font-size: 12px;
 }
 
 .pwa-more-fields input {
@@ -1995,13 +1666,6 @@ body:has(#app-container.mobile-more-open) {
   font-size: 16px;
 }
 
-.mobile-view-query .book-panel > .pwa-page-heading,
-.mobile-view-query .book-search,
-.mobile-view-query .search-filter-panel,
-.mobile-view-query .ledger-summary {
-  display: none;
-}
-
 .pwa-search-form {
   padding: 0;
   border: 0;
@@ -2013,12 +1677,6 @@ body:has(#app-container.mobile-more-open) {
 .pwa-search-amount {
   appearance: none;
   box-shadow: none;
-}
-
-.pwa-search-field:focus-within,
-.pwa-search-amount:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-soft);
 }
 
 .pwa-stats-screen {
@@ -2036,7 +1694,7 @@ body:has(#app-container.mobile-more-open) {
 
 .pwa-stats-hero > span {
   color: var(--app-secondary-label);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -2054,7 +1712,7 @@ body:has(#app-container.mobile-more-open) {
   gap: 7px 16px;
   padding-top: 3px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .pwa-stats-hero > div b {
@@ -2082,7 +1740,7 @@ body:has(#app-container.mobile-more-open) {
 .pwa-stats-kpis span,
 .pwa-stats-kpis small {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .pwa-stats-kpis strong {
@@ -2118,12 +1776,12 @@ body:has(#app-container.mobile-more-open) {
 .pwa-stats-panel header p {
   margin: 3px 0 0;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .pwa-stats-panel header > span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .pwa-stats-bars {
@@ -2142,7 +1800,7 @@ body:has(#app-container.mobile-more-open) {
   justify-content: space-between;
   gap: 12px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .pwa-stats-bar-row b {
@@ -2184,7 +1842,7 @@ body:has(#app-container.mobile-more-open) {
 
 .pwa-stats-top-list li > span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2211,7 +1869,7 @@ body:has(#app-container.mobile-more-open) {
   justify-content: space-between;
   gap: 12px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .pwa-stats-ledger-summary h2 {
@@ -2225,7 +1883,7 @@ body:has(#app-container.mobile-more-open) {
 .pwa-stats-ledger-summary p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -2255,7 +1913,7 @@ body:has(#app-container.mobile-more-open) {
 .pwa-management-heading p {
   margin: 5px 0 0;
   color: var(--app-secondary-label);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .pwa-management-heading > button {
@@ -2296,7 +1954,7 @@ body:has(#app-container.mobile-more-open) {
 
 .pwa-management-id {
   color: var(--app-secondary-label);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2306,7 +1964,7 @@ body:has(#app-container.mobile-more-open) {
   border-radius: 999px;
   color: var(--ok);
   background: color-mix(in srgb, var(--ok) 10%, var(--app-surface));
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -2327,15 +1985,8 @@ body:has(#app-container.mobile-more-open) {
 .pwa-management-identity > p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.55;
-}
-
-.pwa-management-note {
-  padding: 9px 10px;
-  border-radius: 9px;
-  background: var(--app-surface-muted);
-  overflow-wrap: anywhere;
 }
 
 .pwa-management-figures {
@@ -2363,240 +2014,7 @@ body:has(#app-container.mobile-more-open) {
 
 .pwa-management-figures small {
   color: var(--muted);
-  font-size: 10px;
-}
-
-.pwa-management-quick {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-  margin-top: 11px;
-}
-
-.pwa-management-quick button {
-  display: grid;
-  min-height: 112px;
-  grid-template-rows: auto auto 1fr;
-  justify-items: start;
-  gap: 4px;
-  padding: 13px;
-  border: 1px solid var(--app-separator);
-  border-radius: 15px;
-  color: var(--ink);
-  background: var(--app-surface);
-  text-align: left;
-}
-
-.pwa-management-quick button > span {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  margin-bottom: 5px;
-  border-radius: 9px;
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.pwa-management-quick svg {
-  width: 18px;
-  height: 18px;
-}
-
-.pwa-management-quick strong {
-  font-size: 13px;
-}
-
-.pwa-management-quick small {
-  color: var(--muted);
-  font-size: 10.5px;
-}
-
-.pwa-management-quick button.is-warning {
-  border-color: color-mix(in srgb, var(--warn) 32%, var(--app-separator));
-}
-
-.pwa-management-section {
-  margin-top: 23px;
-}
-
-.pwa-management-section > header {
-  padding: 0 3px 9px;
-}
-
-.pwa-management-section h2 {
-  margin: 0;
-  color: var(--ink);
-  font-size: 15px;
-}
-
-.pwa-management-section > header p {
-  margin: 3px 0 0;
-  color: var(--muted);
-  font-size: 10.5px;
-}
-
-.pwa-management-link-grid,
-.pwa-management-action-grid {
-  display: grid;
-  gap: 8px;
-}
-
-.pwa-management-link-grid button {
-  display: flex;
-  min-height: 68px;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 13px;
-  border: 1px solid var(--app-separator);
-  border-radius: 14px;
-  color: var(--ink);
-  background: var(--app-surface);
-  text-align: left;
-}
-
-.pwa-management-link-icon {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  flex: none;
-  place-items: center;
-  border-radius: 11px;
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.pwa-management-link-icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-.pwa-management-link-grid button > span:last-child {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.pwa-management-link-grid strong {
-  font-size: 13.5px;
-}
-
-.pwa-management-link-grid small {
-  color: var(--muted);
-  font-size: 10.5px;
-  line-height: 1.45;
-}
-
-.pwa-management-action-grid button {
-  display: flex;
-  min-height: 50px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 13px;
-  border: 1px solid var(--app-separator);
-  border-radius: 12px;
-  color: var(--ink);
-  background: var(--app-surface);
-  text-align: left;
-}
-
-.pwa-management-action-grid span {
-  font-size: 13px;
-  font-weight: 620;
-}
-
-.pwa-management-action-grid b {
-  color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 500;
-}
-
-.pwa-management-action-grid b.is-alert {
-  color: var(--warn);
-  font-weight: 700;
-}
-
-.pwa-management-stack {
-  overflow: hidden;
-  border: 1px solid var(--app-separator);
-  border-radius: 15px;
-  background: var(--app-surface);
-}
-
-.pwa-management-stack > button {
-  display: flex;
-  width: 100%;
-  min-height: 62px;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 13px;
-  border: 0;
-  border-bottom: 1px solid var(--app-separator);
-  color: var(--ink);
-  background: transparent;
-  text-align: left;
-}
-
-.pwa-management-stack > button:last-child {
-  border-bottom: 0;
-}
-
-.pwa-management-stack > button > span {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.pwa-management-stack strong {
-  font-size: 13.5px;
-}
-
-.pwa-management-stack small {
-  color: var(--muted);
-  font-size: 10.5px;
-}
-
-.pwa-management-stack b {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.pwa-management-danger {
-  margin-top: 24px;
-  padding: 15px;
-  border: 1px solid color-mix(in srgb, var(--danger) 25%, var(--app-separator));
-  border-radius: 15px;
-  background: var(--app-surface);
-}
-
-.pwa-management-danger h2 {
-  margin: 0;
-  color: var(--danger);
-  font-size: 13px;
-}
-
-.pwa-management-danger button {
-  width: 100%;
-  min-height: 46px;
-  margin-top: 10px;
-  border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--app-separator));
-  border-radius: 11px;
-  color: var(--danger);
-  background: transparent;
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.pwa-management-danger p {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 10.5px;
-  line-height: 1.5;
+  font-size: 12px;
 }
 
 @media (max-width: 360px) {
@@ -2614,13 +2032,6 @@ body:has(#app-container.mobile-more-open) {
 }
 
 @media (min-width: 700px) {
-  .pwa-management-link-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .pwa-management-action-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2642,12 +2053,8 @@ body:has(#app-container.mobile-more-open) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mobile-view-query .book-panel,
-  .mobile-view-ledger .book-panel,
   .pwa-settings-page,
   .pwa-action-sheet,
-  .pwa-settings-switch,
-  .pwa-settings-switch::after,
   .mobile-app-icon {
     animation: none;
     transition: none;
@@ -2721,7 +2128,7 @@ html.pwa-app-mode #main-screen {
 .pwa-app-context p {
   margin-top: 0;
   color: var(--app-secondary-label);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .pwa-app-more {
@@ -2823,7 +2230,7 @@ html.pwa-app-mode #main-screen {
 .pwa-operator-button small {
   max-width: 84px;
   overflow: hidden;
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2836,7 +2243,7 @@ html.pwa-app-mode #main-screen {
   color: var(--accent);
 }
 
-.pwa-ledger-receipt,
+
 .pwa-ledger-summary {
   display: flex;
   align-items: flex-end;
@@ -2849,21 +2256,21 @@ html.pwa-app-mode #main-screen {
   background: var(--app-surface);
 }
 
-.pwa-ledger-receipt > div:first-child,
+
 .pwa-ledger-summary {
   min-width: 0;
 }
 
-.pwa-ledger-receipt span,
+
 .pwa-ledger-summary > span {
   display: block;
   margin-bottom: 3px;
   color: var(--app-secondary-label);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
-.pwa-ledger-receipt strong,
+
 .pwa-ledger-summary > strong {
   display: block;
   overflow: hidden;
@@ -2874,27 +2281,6 @@ html.pwa-app-mode #main-screen {
   letter-spacing: -.025em;
   line-height: 1.15;
   text-overflow: ellipsis;
-}
-
-.pwa-receipt-facts {
-  display: flex;
-  flex: none;
-  gap: 12px;
-}
-
-.pwa-receipt-facts span {
-  margin: 0;
-  color: var(--app-secondary-label);
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.pwa-receipt-facts b {
-  display: block;
-  color: var(--app-label);
-  font-size: 17px;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
 }
 
 .pwa-entry-form {
@@ -2915,7 +2301,7 @@ html.pwa-app-mode #main-screen {
   display: block;
   margin-bottom: 8px;
   color: var(--app-secondary-label);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: .02em;
 }
@@ -2959,7 +2345,7 @@ html.pwa-app-mode #main-screen {
 .pwa-name-field small {
   flex: none;
   color: var(--app-secondary-label);
-  font-size: 10px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -3011,7 +2397,7 @@ html.pwa-app-mode #main-screen {
   min-height: 18px;
   margin: 2px 0 10px;
   color: var(--app-secondary-label);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .pwa-quick-amounts {
@@ -3065,7 +2451,7 @@ html.pwa-app-mode #main-screen {
   place-items: center;
   border-radius: 9px;
   color: var(--app-secondary-label);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -3109,7 +2495,7 @@ html.pwa-app-mode #main-screen {
 
 .pwa-disclosure-row small {
   color: var(--app-secondary-label);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .pwa-disclosure-row b {
@@ -3189,18 +2575,22 @@ html.pwa-app-mode #main-screen {
 }
 
 .pwa-search-form {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
+  isolation: isolate;
 }
 
 .pwa-search-field {
   display: flex;
   grid-column: 1 / -1;
+  box-sizing: border-box;
   min-height: 48px;
   align-items: center;
   gap: 9px;
   padding: 0 13px;
+  overflow: hidden;
   border: 1px solid var(--app-separator);
   border-radius: 13px;
   background: var(--app-surface);
@@ -3215,24 +2605,38 @@ html.pwa-app-mode #main-screen {
 
 .pwa-search-field input,
 .pwa-search-amount input {
+  display: block;
   width: 100%;
   min-width: 0;
+  height: 46px;
+  box-sizing: border-box;
   padding: 0;
   border: 0;
   outline: 0;
   background: transparent;
   color: var(--app-label);
   font-size: 16px;
+  line-height: 46px;
 }
 
 .pwa-search-amount {
   display: flex;
+  box-sizing: border-box;
   min-height: 44px;
   align-items: center;
   padding: 0 13px;
+  overflow: hidden;
   border: 1px solid var(--app-separator);
   border-radius: 12px;
   background: var(--app-surface);
+}
+
+.pwa-search-field:focus-within,
+.pwa-search-amount:focus-within {
+  border-color: var(--accent);
+  background: var(--app-surface);
+  color: var(--app-label);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .pwa-filter-button {
@@ -3270,7 +2674,7 @@ html.pwa-app-mode #main-screen {
 
 .pwa-filter-sheet label > span {
   color: var(--app-secondary-label);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -3324,7 +2728,7 @@ html.pwa-app-mode #main-screen {
 
 .pwa-result-heading span {
   color: var(--app-secondary-label);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .pwa-record-list,
@@ -3414,7 +2818,7 @@ html.pwa-app-mode #main-screen {
 .pwa-ledger-meta {
   overflow: hidden;
   color: var(--app-secondary-label);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3438,7 +2842,7 @@ html.pwa-app-mode #main-screen {
 
 .pwa-ledger-summary small {
   color: var(--app-secondary-label);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .pwa-page-toolbar {
@@ -3448,6 +2852,14 @@ html.pwa-app-mode #main-screen {
   align-items: center;
   gap: 5px;
   margin-bottom: 10px;
+}
+
+.pwa-page-status {
+  margin: -3px 2px 8px;
+  color: var(--app-secondary-label);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
 }
 
 .pwa-page-toolbar > button {
@@ -3479,7 +2891,7 @@ html.pwa-app-mode #main-screen {
 
 .pwa-page-number small {
   color: var(--app-secondary-label);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -3515,7 +2927,7 @@ html.pwa-app-mode #main-screen {
   height: 30px;
   background: transparent;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -3529,7 +2941,7 @@ html.pwa-app-mode #main-screen {
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
 }
 
@@ -3567,51 +2979,6 @@ html.pwa-app-mode #main-screen {
   font-size: 28px;
 }
 
-.pwa-ledger-identity {
-  min-height: 64px;
-  padding: 10px 12px;
-  border-color: var(--app-separator);
-  border-radius: 16px;
-  background: var(--app-surface);
-}
-
-.pwa-ledger-identity-seal {
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
-  box-shadow: none;
-}
-
-.pwa-settings-group {
-  margin-top: 22px;
-}
-
-.pwa-settings-group h2 {
-  padding: 0 13px;
-  color: var(--app-secondary-label);
-  font-size: 11px;
-  letter-spacing: .04em;
-}
-
-.pwa-settings-list {
-  overflow: hidden;
-  border: 1px solid var(--app-separator);
-  border-radius: 16px;
-  background: var(--app-surface);
-}
-
-.pwa-settings-row {
-  min-height: 56px;
-  gap: 11px;
-  padding: 10px 13px;
-  border-bottom-color: var(--app-separator);
-  background: var(--app-surface);
-}
-
-.pwa-settings-row:active {
-  background: var(--app-surface-muted);
-}
-
 .pwa-settings-icon {
   width: 34px;
   height: 34px;
@@ -3625,14 +2992,7 @@ html.pwa-app-mode #main-screen {
 
 .pwa-settings-copy small {
   color: var(--app-secondary-label);
-  font-size: 11px;
-}
-
-.pwa-settings-danger {
-  min-height: 50px;
-  background: var(--app-surface);
-  border-color: var(--app-separator);
-  border-radius: 14px;
+  font-size: 12px;
 }
 
 .mobile-app-nav {
@@ -3652,7 +3012,7 @@ html.pwa-app-mode #main-screen {
   border-radius: 12px;
   color: var(--app-secondary-label);
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -3731,7 +3091,7 @@ html.pwa-app-mode #main-screen {
   border-radius: 0;
   background: var(--app-surface);
   color: var(--app-label);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -3762,8 +3122,8 @@ html.pwa-app-mode #main-screen {
   border-radius: 0 !important;
   background: transparent !important;
   color: inherit !important;
-  font-size: 10px !important;
-  line-height: 1.25;
+  font-size: 12px !important;
+  line-height: 1.3;
   text-align: center;
 }
 
@@ -3776,7 +3136,7 @@ html.pwa-app-mode #main-screen {
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-size: 8px;
+  font-size: 12px;
   font-style: normal;
 }
 
@@ -3790,11 +3150,6 @@ html.pwa-app-mode #main-screen {
   color: var(--app-label);
   font-size: 15px;
   font-weight: 650;
-}
-
-.mobile-view-entry .entry-receipt,
-.mobile-view-entry .offline-toast {
-  bottom: calc(var(--pwa-nav-height, 78px) + 72px + env(safe-area-inset-bottom, 0px));
 }
 
 @media (max-width: 380px) {
@@ -3814,7 +3169,7 @@ html.pwa-app-mode #main-screen {
   }
 
   .pwa-segmented span {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .pwa-action-sheet-grid button {
@@ -3854,10 +3209,7 @@ html.pwa-app-mode #main-screen {
     align-items: start;
   }
 
-  .pwa-settings-page > .pwa-page-heading,
-  .pwa-ledger-identity,
-  .pwa-settings-danger,
-  .pwa-settings-footnote {
+  .pwa-settings-page > .pwa-page-heading {
     grid-column: 1 / -1;
   }
 
@@ -3881,7 +3233,7 @@ html.pwa-app-mode #main-screen {
     min-height: 64px;
     flex-direction: column;
     gap: 4px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .mobile-app-icon {
@@ -3903,13 +3255,6 @@ html.pwa-app-mode #main-screen {
 
   .pwa-entry-dock {
     bottom: 12px;
-  }
-
-  .mobile-view-entry .entry-receipt,
-  .mobile-view-entry .offline-toast {
-    right: 24px;
-    bottom: 12px;
-    left: calc(96px + 24px);
   }
 }
 
@@ -3939,7 +3284,6 @@ html.pwa-app-mode #main-screen {
     font-size: 26px;
   }
 
-  .pwa-ledger-receipt,
   .pwa-ledger-summary {
     margin-bottom: 8px;
     padding: 10px 14px;
@@ -4052,7 +3396,7 @@ html.pwa-app-mode {
 
 .pwa-management-heading p {
   margin-top: 3px;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .pwa-management-heading > button {
@@ -4086,7 +3430,7 @@ html.pwa-app-mode {
 
 .pwa-management-summary .pwa-management-id,
 .pwa-management-summary .pwa-management-state {
-  font-size: 9.5px;
+  font-size: 12px;
 }
 
 .pwa-management-summary h2 {
@@ -4099,7 +3443,7 @@ html.pwa-app-mode {
 
 .pwa-management-summary > p {
   margin-top: 2px;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .pwa-management-summary .pwa-management-figures {
@@ -4113,7 +3457,7 @@ html.pwa-app-mode {
 }
 
 .pwa-management-summary .pwa-management-figures small {
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .pwa-management-card-grid {
@@ -4166,7 +3510,7 @@ html.pwa-app-mode {
 
 .pwa-management-card-grid strong {
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 680;
   line-height: 1.35;
   text-overflow: ellipsis;
@@ -4177,8 +3521,8 @@ html.pwa-app-mode {
   display: -webkit-box;
   overflow: hidden;
   color: var(--muted);
-  font-size: 9.5px;
-  line-height: 1.35;
+  font-size: 12px;
+  line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -4186,14 +3530,14 @@ html.pwa-app-mode {
 .pwa-management-card-grid b {
   align-self: center;
   color: var(--faint-deco);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
 }
 
 .pwa-management-footnote {
   margin: 11px 2px 0;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -4215,7 +3559,7 @@ html.pwa-app-mode {
 .pwa-management-detail > label > span,
 .pwa-management-detail > fieldset > legend {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -4287,13 +3631,13 @@ html.pwa-app-mode {
   align-items: center;
   justify-content: space-between;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 650;
 }
 
 .pwa-management-range-grid output {
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -4317,7 +3661,7 @@ html.pwa-app-mode {
 
 .pwa-management-detail-grid label > span {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 12px;
 }
 
 .pwa-management-choice {
@@ -4362,13 +3706,13 @@ html.pwa-app-mode {
   border-radius: 8px;
   color: var(--danger);
   background: color-mix(in srgb, var(--danger) 8%, var(--app-surface));
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .pwa-management-detail-hint {
   margin: 0;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -4397,7 +3741,7 @@ html.pwa-app-mode {
 
 .pwa-management-toggle small {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 12px;
 }
 
 .pwa-management-toggle input {
@@ -4422,7 +3766,7 @@ html.pwa-app-mode {
   border-radius: 9px;
   color: var(--muted);
   background: transparent;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .pwa-management-detail-danger button.is-danger {
@@ -4472,13 +3816,13 @@ html.pwa-app-mode {
 
 .pwa-management-action-page small {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
 .pwa-management-action-page > button > b {
   color: var(--faint-deco);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -4486,42 +3830,23 @@ html.pwa-app-mode {
   color: var(--warn);
 }
 
-.pwa-management-callout,
-.pwa-management-family-summary,
-.pwa-management-about {
+.pwa-management-callout {
   margin: 10px;
   padding: 10px 11px;
   border-radius: 9px;
   background: var(--app-surface-muted);
 }
 
-.pwa-management-callout b,
-.pwa-management-family-summary > span,
-.pwa-management-about > span {
+.pwa-management-callout b {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 12px;
 }
 
-.pwa-management-callout p,
-.pwa-management-family-summary p {
+.pwa-management-callout p {
   margin: 3px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
-}
-
-.pwa-management-family-summary strong,
-.pwa-management-about strong {
-  display: block;
-  margin-top: 3px;
-  font-size: 16px;
-}
-
-.pwa-management-about small {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 9.5px;
 }
 
 .pwa-management-more {
@@ -4552,7 +3877,7 @@ html.pwa-app-mode {
 
 .pwa-management-more small {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -4614,5 +3939,180 @@ html.pwa-app-mode #main-screen {
 
   .pwa-management-card-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   PWA 账簿页可读字号
+   --------------------------------------------------------------------------
+   家庭、设置与账簿管理使用同一套手持阅读尺度：说明和表单标签至少 14px，
+   操作标题与底部导航至少 15px，状态标签至少 12px，输入控件保持 16px。
+   信息过密时由页面或列表内部滚动承担，不能把字号压回蚂蚁大小。
+   -------------------------------------------------------------------------- */
+.pwa-app-context p,
+.pwa-operator-button small,
+.entry-field > label small,
+.field-counter,
+.entry-more-toggle small,
+.summary-card > span:first-child,
+.summary-sub,
+.book-caption p,
+.book-note,
+.pwa-settings-copy small,
+.last-entry-card > header,
+.last-entry-main p,
+.last-entry-note,
+.last-entry-card > footer,
+.last-entry-card > footer small,
+.pwa-entry-screen .pwa-last-entry > footer > span,
+.pwa-entry-screen .pwa-last-entry > footer > b,
+.pwa-entry-screen .pwa-last-entry > footer > small,
+.pwa-stats-hero > span,
+.pwa-stats-hero > div,
+.pwa-stats-hero > div b,
+.pwa-stats-kpis span,
+.pwa-stats-kpis small,
+.pwa-stats-kpis strong,
+.pwa-stats-panel header p,
+.pwa-stats-panel header > span,
+.pwa-stats-bar-row,
+.pwa-stats-top-list li > span,
+.pwa-stats-ledger-summary > header,
+.pwa-stats-ledger-summary p,
+.pwa-stats-empty,
+.pwa-management-heading p,
+.pwa-management-summary > p,
+.pwa-management-summary .pwa-management-figures b,
+.pwa-management-figures small,
+.pwa-management-card-grid small,
+.pwa-management-footnote,
+.pwa-management-detail > label > span,
+.pwa-management-detail > fieldset > legend,
+.pwa-management-range-grid label > span,
+.pwa-management-detail-grid label > span,
+.pwa-management-detail-hint,
+.pwa-management-toggle small,
+.pwa-management-action-page small,
+.pwa-management-callout b,
+.pwa-management-callout p,
+.pwa-management-more small,
+.pwa-entry-screen .pwa-app-ledger-switch p,
+.pwa-form-section > label,
+.pwa-more-fields label > span,
+.pwa-amount-preview,
+.pwa-text-action,
+.pwa-skip-entry,
+.pwa-search-error,
+.pwa-batch-note,
+.pwa-filter-button,
+.pwa-page-menu,
+.pwa-page-number,
+.pwa-page-number small,
+.pwa-page-status {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.mobile-app-tab,
+.pwa-action-sheet-grid button,
+.pwa-tool-label,
+.pwa-settings-copy strong,
+.pwa-management-card-grid strong,
+.pwa-management-action-page strong,
+.pwa-management-more strong,
+.pwa-management-toggle b {
+  font-size: 15px;
+}
+
+.pwa-management-heading > button,
+.pwa-management-figures b,
+.pwa-page-number {
+  font-size: 14px !important;
+}
+
+.pwa-management-summary .pwa-management-id,
+.pwa-management-summary .pwa-management-state {
+  font-size: 12px !important;
+}
+
+.pwa-management-summary .pwa-management-figures small,
+.pwa-stats-ledger-summary p,
+.pwa-stats-bar-row span,
+.pwa-stats-bar-row b,
+.pwa-query-screen .pwa-screen-title p,
+.pwa-result-heading span,
+.pwa-ledger-screen .pwa-screen-title p,
+.pwa-ledger-summary > span,
+.pwa-ledger-summary > small,
+.pwa-action-sheet-head span,
+.pwa-screen-title p,
+.pwa-empty-state > span,
+.pwa-name-field small,
+.pwa-amount-field small,
+.pwa-quick-amounts button,
+.pwa-segmented span,
+.pwa-disclosure-row small,
+.pwa-management-select-row button,
+.pwa-management-choice button,
+.pwa-management-detail-danger button {
+  font-size: 14px !important;
+  line-height: 1.45;
+}
+
+.pwa-batch-note,
+.pwa-page-menu,
+.pwa-tool-label {
+  font-size: 15px !important;
+}
+
+.pwa-ledger-index,
+.pwa-ledger-flags i,
+.pwa-tool-badge,
+.pwa-management-card-grid b,
+.pwa-management-range-grid output,
+.pwa-management-action-page > button > b {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.last-entry-main strong {
+  font-size: 20px;
+}
+
+.last-entry-main > b {
+  font-size: 19px;
+}
+
+.pwa-management-card-grid > button {
+  min-height: 84px;
+  gap: 7px;
+  padding: 8px;
+}
+
+.pwa-management-card-grid small,
+.pwa-management-action-page small,
+.pwa-management-more small {
+  -webkit-line-clamp: 2;
+}
+
+.pwa-management-detail {
+  gap: 9px;
+}
+
+.pwa-management-detail > label,
+.pwa-management-detail > fieldset {
+  gap: 5px;
+}
+
+.pwa-management-toggle {
+  min-height: 62px;
+  padding-top: 9px !important;
+  padding-bottom: 9px !important;
+}
+
+@media (max-width: 350px) {
+  .pwa-management-card-grid > button {
+    min-height: 80px;
+    padding: 7px;
   }
 }

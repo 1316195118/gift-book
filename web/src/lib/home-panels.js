@@ -16,6 +16,11 @@ export function showFamilySettings() {
   return openComponent('FamilySettingsPanel', '家庭设置')
 }
 
+// 打开家庭成员设备授权面板。
+export function showFamilyMembers() {
+  return openComponent('FamilyMembersPanel', '家庭成员权限')
+}
+
 // 打开家庭归档列表。
 export function showFamilyArchives() {
   return openComponent('FamilyArchivePanel', '家庭归档', 'large')

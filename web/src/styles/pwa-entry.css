@@ -41,143 +41,6 @@
   animation: pwa-entry-in 220ms var(--ease-out) both;
 }
 
-.pwa-home-appbar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  display: flex;
-  min-height: calc(56px + env(safe-area-inset-top, 0px));
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  padding:
-    env(safe-area-inset-top, 0px)
-    max(16px, env(safe-area-inset-right, 0px))
-    8px
-    max(16px, env(safe-area-inset-left, 0px));
-  border-bottom: 1px solid var(--app-separator, var(--line));
-  background: var(--app-surface, var(--surface));
-}
-
-.pwa-home-brand,
-.pwa-home-brand-copy,
-.pwa-home-family,
-.pwa-home-appbar-actions {
-  display: flex;
-  align-items: center;
-}
-
-.pwa-home-brand {
-  min-width: 0;
-  gap: 9px;
-}
-
-.pwa-home-seal {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  place-items: center;
-  border-radius: 10px;
-  color: var(--accent-ink);
-  background: var(--accent);
-  font-family: var(--font-serif);
-  font-size: 21px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.pwa-home-brand-copy {
-  min-width: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.15;
-}
-
-.pwa-home-brand-copy b {
-  overflow: hidden;
-  max-width: 110px;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pwa-home-brand-copy small {
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-.pwa-home-appbar-actions {
-  min-width: 0;
-  justify-content: flex-end;
-  gap: 4px;
-}
-
-.pwa-home-family {
-  min-width: 0;
-  max-width: 178px;
-  min-height: 44px;
-  gap: 7px;
-  padding: 4px 9px 4px 4px;
-  border: 0;
-  border-radius: 12px;
-  color: var(--ink);
-  background: transparent;
-  cursor: pointer;
-}
-
-.pwa-home-family:active,
-.pwa-home-help:active {
-  background: var(--app-surface-muted, var(--surface-sunken));
-}
-
-.pwa-home-family-avatar {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  place-items: center;
-  border: 1px solid var(--line-strong);
-  border-radius: 9px;
-  color: var(--accent);
-  background: var(--surface);
-  font-family: var(--font-serif);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.pwa-home-family-name {
-  overflow: hidden;
-  min-width: 0;
-  color: var(--ink-2);
-  font-size: 12.5px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pwa-home-help {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  color: var(--ink-2);
-  background: transparent;
-  cursor: pointer;
-}
-
-.pwa-home-help svg {
-  width: 22px;
-  height: 22px;
-}
-
 .pwa-home-main {
   width: 100%;
   max-width: 760px;
@@ -252,83 +115,29 @@
   box-shadow: var(--shadow-1);
 }
 
-.pwa-home-create {
-  position: relative;
-  display: grid;
+/* PWA 首页直接复用浏览器的红绸主卡，保持内容层级、纹理和动作完全一致。 */
+.pwa-home .pwa-home-create.choice-card {
   width: 100%;
-  min-height: 88px;
-  grid-template-columns: 46px minmax(0, 1fr) 20px;
-  align-items: center;
-  gap: 13px;
-  padding: 15px 16px;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--accent) 80%, var(--ink));
-  border-radius: 16px;
-  color: var(--accent-ink);
-  background: var(--accent);
+  appearance: none;
+  font: inherit;
   text-align: left;
-  cursor: pointer;
-}
-
-.pwa-home-create::after {
-  position: absolute;
-  inset: 7px;
-  border: 1px solid rgb(255 255 255 / .15);
-  border-radius: 11px;
-  content: "";
-  pointer-events: none;
-}
-
-.pwa-home-create:active {
-  background: var(--accent-press);
-}
-
-.pwa-home-create-icon {
-  display: grid;
-  width: 46px;
-  height: 46px;
-  place-items: center;
-  border: 1px solid rgb(255 255 255 / .22);
-  border-radius: 13px;
-  background: rgb(255 255 255 / .1);
-}
-
-.pwa-home-create-icon svg {
-  width: 25px;
-  height: 25px;
 }
 
 .pwa-home-create-copy {
-  display: flex;
+  display: block;
+  width: 100%;
   min-width: 0;
-  flex-direction: column;
-  gap: 5px;
 }
 
-.pwa-home-create-copy strong {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -.015em;
+.pwa-home-create-copy > .choice-title,
+.pwa-home-create-copy > .choice-desc {
+  display: block;
 }
 
-.pwa-home-create-copy small {
-  color: rgb(255 250 242 / .78);
-  font-size: 12px;
-}
 
-.pwa-home-chevron,
 .pwa-template-select {
   display: grid;
   place-items: center;
-}
-
-.pwa-home-chevron::before {
-  width: 8px;
-  height: 8px;
-  border-top: 1.5px solid currentColor;
-  border-right: 1.5px solid currentColor;
-  content: "";
-  transform: rotate(45deg);
 }
 
 .pwa-home-recent {
@@ -354,7 +163,7 @@
 .pwa-home-recent-head p {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -362,7 +171,7 @@
   flex: none;
   padding-top: 2px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -448,7 +257,7 @@
   border-radius: 999px;
   color: var(--warn);
   background: var(--warn-soft);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -457,7 +266,7 @@
   gap: 5px;
   overflow: hidden;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -469,66 +278,6 @@
 .pwa-home-ledger-location {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.pwa-home-ledger-money {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  pointer-events: none;
-}
-
-.pwa-home-ledger-money .rm-value,
-.pwa-home-ledger-money .rm-mask {
-  display: flex;
-  min-width: 72px;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-}
-
-.pwa-home-ledger-money .hidden {
-  display: none;
-}
-
-.pwa-home-ledger-money b {
-  color: var(--ink);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.pwa-home-ledger-money small {
-  color: var(--muted);
-  font-size: 10.5px;
-  font-variant-numeric: tabular-nums;
-}
-
-.pwa-home-ledger-money .eye-btn {
-  display: grid;
-  width: 40px;
-  height: 44px;
-  flex: 0 0 40px;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  color: var(--muted);
-  background: transparent;
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-.pwa-home-ledger-money .eye-btn:active {
-  background: var(--app-surface-muted, var(--surface-sunken));
-}
-
-.pwa-home-ledger-money .eye-btn svg {
-  width: 17px;
-  height: 17px;
 }
 
 .pwa-home-row-skeleton {
@@ -633,7 +382,7 @@
   border-radius: 12px;
   color: var(--muted);
   background: transparent;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -736,7 +485,7 @@
 .pwa-setup .pwa-flow-heading small {
   margin-top: 2px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -856,7 +605,7 @@
 .pwa-template-screen .tpl-tag {
   margin: 0;
   color: var(--accent);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -879,7 +628,7 @@
   margin: 1px 0 0;
   overflow: hidden;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -948,7 +697,7 @@
 
 .pwa-setup-hero-copy > span {
   color: var(--accent);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -964,7 +713,7 @@
 .pwa-setup-hero-copy p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -1040,7 +789,7 @@
   display: block;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -1072,14 +821,14 @@
   border-radius: 999px;
   color: var(--muted);
   background: var(--app-surface-muted, var(--surface-sunken));
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 550;
 }
 
 .pwa-setup-field > small {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -1166,7 +915,7 @@
 .pwa-setup .setup-more-summary b {
   margin-right: auto;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -1264,17 +1013,6 @@
 }
 
 @media (max-width: 360px) {
-  .pwa-home-brand-copy small {
-    display: none;
-  }
-
-  .pwa-home-family {
-    max-width: 132px;
-  }
-
-  .pwa-home-family-name {
-    max-width: 78px;
-  }
 
   .pwa-home-main {
     padding-top: 20px;
@@ -1294,15 +1032,6 @@
 
   .pwa-home-ledger-top strong {
     font-size: 15px;
-  }
-
-  .pwa-home-ledger-money b {
-    font-size: 13px;
-  }
-
-  .pwa-home-ledger-money .eye-btn {
-    width: 36px;
-    flex-basis: 36px;
   }
 
   .pwa-template-screen .pwa-flow-bar,
@@ -1332,14 +1061,12 @@
     padding: 14px 12px 14px 14px;
   }
 
-  .pwa-hero,
   .pwa-home-create {
     min-height: 96px;
   }
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
-  .pwa-home-appbar,
   .pwa-template-screen .pwa-flow-bar,
   .pwa-setup .pwa-flow-bar {
     position: static;
@@ -1456,20 +1183,6 @@
   white-space: normal;
 }
 
-.pwa-home-ledger-id {
-  flex: none;
-  padding: 2px 7px;
-  border: 1px solid var(--app-separator, var(--line));
-  border-radius: 999px;
-  color: var(--muted);
-  background: var(--app-surface-muted, var(--surface-sunken));
-  font-family: var(--font-ui);
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 650;
-  letter-spacing: .02em;
-}
-
 .pwa-home-ledger-meta {
   flex-wrap: wrap;
   overflow: visible;
@@ -1493,32 +1206,6 @@
   font-size: 12px;
   line-height: 1.6;
   overflow-wrap: anywhere;
-}
-
-.pwa-home-ledger-money {
-  grid-area: money;
-  width: 100%;
-  justify-content: space-between;
-  padding-top: 3px;
-  border-top: 1px solid var(--app-separator, var(--line));
-  pointer-events: none;
-}
-
-.pwa-home-ledger-money .rm-value,
-.pwa-home-ledger-money .rm-mask {
-  min-width: 0;
-  flex-direction: row;
-  align-items: baseline;
-  gap: 9px;
-}
-
-.pwa-home-ledger-money b {
-  font-size: 16px;
-}
-
-.pwa-home-ledger-money .eye-btn {
-  width: 44px;
-  flex-basis: 44px;
 }
 
 .pwa-home-nav {
@@ -1567,87 +1254,6 @@
   font-weight: 650;
 }
 
-.pwa-family-card {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 13px;
-  padding: 16px;
-  border: 1px solid var(--app-separator, var(--line));
-  border-radius: 16px;
-  background: var(--app-surface, var(--surface));
-}
-
-.pwa-family-seal {
-  display: grid;
-  width: 52px;
-  height: 52px;
-  place-items: center;
-  border-radius: 15px;
-  color: var(--accent);
-  background: var(--accent-soft);
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.pwa-family-card h2 {
-  margin: 0;
-  color: var(--ink);
-  font-size: 18px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.pwa-family-card p,
-.pwa-family-count {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.pwa-family-card p {
-  margin: 4px 0 0;
-}
-
-.pwa-family-count {
-  white-space: nowrap;
-}
-
-.pwa-root-status-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-  margin-top: 10px;
-}
-
-.pwa-root-status-grid article {
-  display: flex;
-  min-height: 102px;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 5px;
-  padding: 13px;
-  border: 1px solid var(--app-separator, var(--line));
-  border-radius: 14px;
-  background: var(--app-surface, var(--surface));
-}
-
-.pwa-root-status-grid span,
-.pwa-root-status-grid small {
-  color: var(--muted);
-  font-size: 10.5px;
-}
-
-.pwa-root-status-grid strong {
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.pwa-root-status-grid article.is-warning strong {
-  color: var(--warn);
-}
-
 .pwa-root-section {
   margin-top: 22px;
 }
@@ -1665,7 +1271,7 @@
 .pwa-root-section > header p {
   margin: 3px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .pwa-root-action-list {
@@ -1712,7 +1318,7 @@
 
 .pwa-root-action-list small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -1721,13 +1327,6 @@
   color: var(--faint-deco);
   font-size: 22px;
   font-weight: 400;
-}
-
-.pwa-root-footnote {
-  margin: 24px 0 0;
-  color: var(--muted);
-  font-size: 10.5px;
-  text-align: center;
 }
 
 .pwa-family-overview {
@@ -1753,7 +1352,7 @@
 .pwa-family-overview-grid span,
 .pwa-family-overview-grid small {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .pwa-family-overview-total strong {
@@ -1859,7 +1458,7 @@
   border-radius: 999px;
   color: var(--accent);
   background: var(--accent-soft);
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 650;
 }
@@ -1871,7 +1470,7 @@
 
 .pwa-family-list-copy small {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .pwa-family-list-copy small.is-warning {
@@ -2032,8 +1631,13 @@
 .pwa-home-intro .pwa-home-count-copy {
   margin: 0;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.4;
+}
+
+.pwa-home-create .choice-kicker,
+.pwa-home-create .choice-count {
+  font-size: 12px;
 }
 
 .pwa-home-help-inline {
@@ -2042,72 +1646,20 @@
   border: 0;
   color: var(--muted);
   background: transparent;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .pwa-home-categories {
   margin-bottom: 11px;
 }
 
-.pwa-home-create {
-  min-height: 104px;
-  grid-template-columns: 50px minmax(0, 1fr) 18px;
-  gap: 13px;
-  padding: 15px;
-  border-radius: 14px;
-}
-
-.pwa-home-create::after {
-  inset: 6px;
-  border-radius: 10px;
-}
-
-.pwa-home-create-seal {
-  display: grid;
-  width: 50px;
-  height: 50px;
-  place-items: center;
-  border: 1px solid rgb(255 255 255 / .24);
-  border-radius: 13px;
-  background: rgb(255 255 255 / .10);
-  font-family: var(--font-serif);
-  font-size: 27px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.pwa-home-create-copy {
-  gap: 1px;
-}
-
-.pwa-home-create-kicker {
-  color: rgb(255 250 242 / .72) !important;
-  font-size: 9.5px !important;
-  font-weight: 650;
-  letter-spacing: .16em;
-}
-
-.pwa-home-create-copy strong {
-  overflow: hidden;
-  font-family: var(--font-ui);
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pwa-home-create-copy > small:last-child {
-  font-size: 11.5px;
-}
-
 .pwa-home-recent {
-  margin-top: 21px;
+  margin-top: 12px;
 }
 
 .pwa-home-recent-head {
   align-items: center;
-  padding-bottom: 8px;
+  padding-bottom: 6px;
 }
 
 .pwa-home-recent-head h2 {
@@ -2116,36 +1668,36 @@
 
 .pwa-home-recent-head p {
   margin-top: 2px;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .pwa-home-recent-list {
-  gap: 6px;
+  gap: 5px;
 }
 
 .pwa-home .pwa-home-ledger {
   display: grid;
-  min-height: 94px;
+  min-height: 64px;
   grid-template-areas:
     "mark body eye"
     "stats stats stats";
   grid-template-columns: 30px minmax(0, 1fr) 36px;
   align-items: start;
-  gap: 7px;
-  padding: 9px 5px 8px 9px;
+  gap: 3px 7px;
+  padding: 6px 5px 5px 8px;
   border-radius: 12px;
 }
 
 .pwa-home-ledger-number {
   position: absolute;
   z-index: 2;
-  top: 9px;
+  top: 7px;
   right: 49px;
   padding: 1px 5px;
   border-radius: 5px;
   color: var(--muted);
   background: var(--app-surface-muted, var(--surface-sunken));
-  font-size: 8.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
   pointer-events: none;
@@ -2166,8 +1718,8 @@
 
 .pwa-home .pwa-home-ledger-body {
   grid-area: body;
-  gap: 2px;
-  padding-right: 42px;
+  gap: 1px;
+  padding: 0 42px 0 0;
 }
 
 .pwa-home .pwa-home-ledger-top {
@@ -2183,9 +1735,9 @@
   min-width: 0;
   overflow: hidden;
   font-family: var(--font-ui);
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 680;
-  line-height: 1.3;
+  line-height: 1.25;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -2193,14 +1745,14 @@
 
 .pwa-home .recent-pending-badge {
   padding: 1px 4px;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .pwa-home .pwa-home-ledger-meta {
   flex-wrap: nowrap;
   gap: 4px;
   overflow: hidden;
-  font-size: 9.5px;
+  font-size: 12px;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2224,7 +1776,7 @@
   border-radius: 0;
   color: var(--muted);
   background: transparent;
-  font-size: 9.5px;
+  font-size: 12px;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2236,9 +1788,9 @@
   grid-area: stats;
   grid-template-columns: minmax(0, 1.8fr) minmax(62px, .8fr);
   align-items: center;
-  gap: 5px;
-  margin-top: 1px;
-  padding-top: 7px;
+  gap: 4px;
+  margin-top: 0;
+  padding-top: 4px;
   border-top: 1px solid var(--app-separator, var(--line));
 }
 
@@ -2246,7 +1798,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   padding-left: 5px;
 }
 
@@ -2256,14 +1808,14 @@
 
 .pwa-home-ledger-stats small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1;
 }
 
 .pwa-home-ledger-stats b {
   overflow: visible;
   color: var(--ink);
-  font-size: 11.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   font-weight: 680;
   line-height: 1.35;
@@ -2321,7 +1873,7 @@
   }
 
   .pwa-home-ledger-stats b {
-    font-size: 10.5px;
+    font-size: 12px;
   }
 
   .pwa-home .pwa-home-ledger-eye {
@@ -2329,10 +1881,293 @@
   }
 }
 
-@media (min-width: 700px) {
+@media (max-width: 420px) and (max-height: 700px),
+  (max-height: 520px) and (orientation: landscape) {
+  .pwa-home-main {
+    padding-top: calc(8px + env(safe-area-inset-top, 0px));
+    padding-bottom: 8px;
+  }
+
+  .pwa-home-intro {
+    padding-bottom: 6px;
+  }
+
+  .pwa-home-slogan {
+    margin-top: 2px;
+    font-size: 12px;
+  }
+
+  .pwa-home-title-meta {
+    min-height: 22px;
+  }
+
+  .pwa-home-categories {
+    margin-bottom: 6px;
+  }
+
+  .pwa-home-categories .cat-btn {
+    height: 44px;
+  }
+
+  /* 保留浏览器主卡的全部文案，仅在矮屏上重排为紧凑三行。 */
+  .pwa-home .pwa-home-create.choice-card {
+    display: grid;
+    min-height: 132px;
+    align-content: center;
+    gap: 6px;
+    padding: 11px 12px;
+    border-radius: var(--r-md);
+  }
+
+  .pwa-home-create .hero-book-art {
+    display: none;
+  }
+
+  .pwa-home-create .pwa-home-create-copy {
+    display: grid;
+    grid-template-areas:
+      "kicker count"
+      "title title"
+      "desc go";
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 10px;
+  }
+
+  .pwa-home-create .choice-kicker {
+    grid-area: kicker;
+    gap: 6px;
+    font-size: 12px;
+    letter-spacing: .2em;
+  }
+
+  .pwa-home-create .choice-kicker::before {
+    width: 16px;
+  }
+
+  .pwa-home-create .choice-title {
+    grid-area: title;
+    margin: 1px 0;
+    font-size: clamp(24px, 7vw, 28px);
+    line-height: 1.05;
+    letter-spacing: .14em;
+  }
+
+  .pwa-home-create .choice-desc {
+    grid-area: desc;
+    overflow: hidden;
+    font-size: 12px;
+    letter-spacing: .02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pwa-home-create .choice-count {
+    grid-area: count;
+    justify-self: end;
+    margin: 0;
+    padding: 1px 6px;
+    font-size: 12px;
+  }
+
+  .pwa-home-create .choice-go {
+    justify-self: end;
+    align-self: center;
+    height: 34px;
+    min-height: 34px;
+    margin: 0;
+    padding: 0 11px;
+    font-size: 12px;
+    letter-spacing: .04em;
+  }
+}
+
+/* 手机与横屏把最近账簿压成完整的一行凭证：
+   标题和备注放左侧，金额、人数各占一列，显隐按钮独立在右侧。 */
+@media (max-width: 699px),
+  (max-height: 520px) and (orientation: landscape) {
+  .pwa-home-recent {
+    margin-top: 5px;
+  }
+
+  .pwa-home-recent-head {
+    padding-bottom: 3px;
+  }
+
+  .pwa-home-recent-head h2 {
+    font-size: 14px;
+  }
+
+  .pwa-home-recent-head p {
+    display: none;
+  }
+
+  .pwa-home-recent-list {
+    gap: 4px;
+  }
+
+  .pwa-home .pwa-home-ledger {
+    min-height: 82px;
+    grid-template-areas: "body stats eye";
+    grid-template-columns: minmax(0, 1fr) minmax(112px, 118px) 34px;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 5px 9px 9px;
+  }
+
+  .pwa-home .pwa-home-ledger-mark {
+    display: none;
+  }
+
+  .pwa-home .pwa-home-ledger-body {
+    align-self: center;
+    gap: 1px;
+    padding: 0 32px 0 0;
+  }
+
+  .pwa-home .pwa-home-ledger-top strong {
+    display: -webkit-box;
+    font-size: 14.5px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .pwa-home .pwa-home-ledger-meta {
+    display: flex;
+    gap: 3px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .pwa-home .pwa-home-ledger-note {
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: normal;
+    -webkit-line-clamp: 1;
+  }
+
+  .pwa-home-ledger-stats {
+    align-self: center;
+    grid-area: stats;
+    grid-template-columns: minmax(64px, 1fr) 36px;
+    gap: 3px;
+    padding: 0 0 0 7px;
+    border-top: 0;
+    border-left: 1px solid var(--app-separator, var(--line));
+  }
+
+  .pwa-home-ledger-stats > span {
+    gap: 0;
+    padding-left: 3px;
+  }
+
+  .pwa-home-ledger-stats small {
+    font-size: 12px;
+  }
+
+  .pwa-home-ledger-stats b {
+    font-size: 12px;
+  }
+
+  .pwa-home .pwa-home-ledger-eye {
+    align-self: center;
+    grid-area: eye;
+  }
+}
+
+/* 320px 级手机再收紧最近账簿的上下留白，让三本都在底栏上方完整显示。 */
+@media (max-width: 350px) {
+  .pwa-home-main {
+    padding-top: calc(4px + env(safe-area-inset-top, 0px));
+  }
+
+  .pwa-home-intro {
+    padding-bottom: 3px;
+  }
+
+  .pwa-home-title-meta {
+    min-height: 20px;
+  }
+
+  .pwa-home-categories {
+    margin-bottom: 3px;
+  }
+
+  .pwa-home-recent {
+    margin-top: 1px;
+  }
+
+  .pwa-home-recent-head {
+    padding-bottom: 1px;
+  }
+
+  .pwa-home-recent-list {
+    gap: 1px;
+  }
+
+  .pwa-home .pwa-home-ledger {
+    height: 65px;
+    min-height: 65px;
+    grid-template-columns: minmax(0, 1fr) 108px 32px;
+    padding: 4px 4px 4px 7px;
+  }
+
+  .pwa-home .pwa-home-ledger-body {
+    height: 100%;
+    justify-content: center;
+    overflow: hidden;
+    padding-right: 22px;
+  }
+
+  .pwa-home .pwa-home-ledger-top strong {
+    font-size: 12.5px;
+  }
+
+  .pwa-home .pwa-home-ledger-meta {
+    display: none;
+  }
+
+  .pwa-home .pwa-home-ledger-note {
+    font-size: 12px;
+  }
+
+  .pwa-home-ledger-stats small {
+    font-size: 12px;
+  }
+
+  .pwa-home-ledger-stats b {
+    font-size: 12.5px;
+  }
+
+  .pwa-home .pwa-home-create.choice-card {
+    min-height: 108px;
+    gap: 4px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+}
+
+/* 平板与桌面宽度沿用横向账簿卡；手机横屏仍由上面的紧凑单行布局控制。 */
+@media (min-width: 700px) and (min-height: 521px) {
   .pwa-home .pwa-home-ledger {
     grid-template-columns: 32px minmax(0, 1fr) 38px;
     padding: 9px 6px 9px 10px;
+  }
+
+  .pwa-home .pwa-home-ledger-top strong {
+    font-size: 14.5px;
+  }
+
+  .pwa-home .pwa-home-ledger-note {
+    font-size: 12px;
+  }
+
+  .pwa-home-ledger-stats b {
+    font-size: 12px;
   }
 }
 
@@ -2358,7 +2193,7 @@
 
 .pwa-root-heading p {
   margin-top: 3px;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .pwa-root-heading > button {
@@ -2383,11 +2218,13 @@
 }
 
 .pwa-root-action-list strong {
-  font-size: 12.5px;
+  font-size: 14px;
+  line-height: 1.35;
 }
 
 .pwa-root-action-list small {
-  font-size: 9.5px;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .pwa-root-action-list b {
@@ -2454,7 +2291,7 @@
 }
 
 .pwa-family-list-copy small {
-  font-size: 9.5px;
+  font-size: 12px;
 }
 
 .pwa-family-list > button > b {
@@ -2473,14 +2310,14 @@
 
 .pwa-family-detail-back {
   display: inline-flex;
-  min-height: 40px !important;
+  min-height: 44px !important;
   align-items: center;
   gap: 1px;
   padding: 0 9px 0 6px !important;
   border-radius: 10px !important;
   color: var(--muted) !important;
   background: var(--app-surface) !important;
-  font-size: 10.5px !important;
+  font-size: 12px !important;
 }
 
 .pwa-family-detail-back svg {
@@ -2507,12 +2344,12 @@
 }
 
 .pwa-family-detail-summary strong {
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .pwa-family-detail-summary small {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 12px;
 }
 
 .pwa-family-detail-summary > i {
@@ -2520,7 +2357,7 @@
   border-radius: 999px;
   color: var(--accent);
   background: var(--accent-soft);
-  font-size: 8.5px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 650;
 }
@@ -2536,7 +2373,7 @@
 .pwa-family-menu-list > button {
   display: flex;
   width: 100%;
-  min-height: 58px;
+  min-height: 66px;
   align-items: center;
   gap: 9px;
   padding: 8px 10px;
@@ -2580,12 +2417,12 @@
 }
 
 .pwa-family-menu-list strong {
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .pwa-family-menu-list small {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 12px;
 }
 
 .pwa-family-menu-list > button > b {
@@ -2607,7 +2444,7 @@
 
 @media (max-width: 360px) {
   .pwa-family-overview-total {
-    min-height: 94px;
+    min-height: 0;
   }
 }
 
@@ -2638,7 +2475,7 @@
 }
 
 .pwa-family-page > .pwa-root-heading {
-  min-height: 50px;
+  min-height: 58px;
   flex: none;
   align-items: center;
   padding-top: 0;
@@ -2650,41 +2487,43 @@
 }
 
 .pwa-family-page .pwa-root-heading p {
-  margin-top: 1px;
-  font-size: 9.5px;
+  margin-top: 2px;
+  font-size: var(--fs-sm);
 }
 
 .pwa-family-page .pwa-root-heading > button {
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 10px;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .pwa-family-page .pwa-family-overview {
   display: grid;
+  height: 102px;
   flex: none;
   grid-template-columns: minmax(112px, .9fr) minmax(0, 1.6fr);
+  align-items: stretch;
   gap: 6px;
 }
 
 .pwa-family-page .pwa-family-overview-total {
   display: flex;
-  min-height: 122px;
+  min-height: 0;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 3px;
-  padding: 12px;
-  border-radius: 14px;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 12px;
 }
 
 .pwa-family-page .pwa-family-overview-total span {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: var(--fs-sm);
 }
 
 .pwa-family-page .pwa-family-overview-total strong {
   color: var(--ink);
-  font-size: 34px;
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
   line-height: 1;
   letter-spacing: -.045em;
@@ -2692,32 +2531,36 @@
 
 .pwa-family-page .pwa-family-overview-total small {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
 }
 
 .pwa-family-page .pwa-family-overview-grid {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 
 .pwa-family-page .pwa-family-overview-grid article {
-  min-height: 58px;
-  gap: 2px;
-  padding: 9px;
-  border-radius: 11px;
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 7px;
+  border-radius: 10px;
 }
 
 .pwa-family-page .pwa-family-overview-grid span,
 .pwa-family-page .pwa-family-overview-grid small {
   overflow: hidden;
-  font-size: 10.5px;
+  font-size: var(--fs-sm);
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .pwa-family-page .pwa-family-overview-grid strong {
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.1;
 }
 
@@ -2736,61 +2579,43 @@
 }
 
 .pwa-family-page .pwa-family-list-section > header h2 {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .pwa-family-page .pwa-family-list-section > header p {
-  margin-top: 1px;
-  font-size: 8.5px;
+  margin-top: 2px;
+  font-size: var(--fs-xs);
 }
 
 .pwa-family-page .pwa-family-list {
+  display: grid;
   min-height: 0;
-  flex: 1;
-  gap: 6px;
-  overflow: hidden;
-}
-
-.pwa-family-page .pwa-family-list.family-count-1 {
   grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
   align-content: start;
-}
-
-.pwa-family-page .pwa-family-list.family-count-2,
-.pwa-family-page .pwa-family-list.family-count-3,
-.pwa-family-page .pwa-family-list.family-count-4 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-}
-
-.pwa-family-page .pwa-family-list.family-count-5 {
-  display: flex;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding-bottom: 3px;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
+  flex: 1;
+  gap: 5px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 
 .pwa-family-page .pwa-family-list > button {
-  min-height: 74px;
-  grid-template-columns: 30px minmax(0, 1fr) 8px;
-  align-items: start;
-  gap: 7px;
-  padding: 8px;
+  width: 100%;
+  min-height: 72px;
+  grid-template-columns: 34px minmax(0, 1fr) 8px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
   border-radius: 10px;
-  scroll-snap-align: start;
-}
-
-.pwa-family-page .pwa-family-list.family-count-5 > button {
-  flex: 0 0 min(240px, 78vw);
+  scroll-snap-align: none;
 }
 
 .pwa-family-page .pwa-family-list-seal {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  font-size: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  font-size: 16px;
 }
 
 .pwa-family-page .pwa-family-list-copy {
@@ -2803,7 +2628,7 @@
 
 .pwa-family-page .pwa-family-list-title strong {
   overflow: hidden;
-  font-size: 11.5px;
+  font-size: var(--fs-sm);
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2811,30 +2636,29 @@
 
 .pwa-family-page .pwa-family-list-title i,
 .pwa-family-page .pwa-family-list-title em {
-  padding: 1px 4px;
-  font-size: 7.5px;
+  padding: 2px 5px;
+  font-size: 12px;
 }
 
-.pwa-family-page .pwa-family-list-copy > small {
-  overflow: hidden;
-  font-size: 8px;
-  line-height: 1.35;
-  text-overflow: ellipsis;
+.pwa-family-page .pwa-family-list-backup {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
-.pwa-family-page .pwa-family-list-stats {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 5px;
-  color: var(--ink-2) !important;
-  font-variant-numeric: tabular-nums;
+.pwa-family-page .pwa-family-list-backup.is-warning {
+  color: var(--warn);
 }
 
-.pwa-family-page .pwa-family-list-stats span:last-child {
+.pwa-family-page .pwa-family-list-summary {
   overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pwa-family-page .pwa-family-list > button > b {
@@ -2847,11 +2671,11 @@
 }
 
 .pwa-family-page.is-detail .pwa-family-menu-list > button {
-  min-height: 52px;
+  min-height: 64px;
 }
 
 .pwa-root-action-list button.is-danger strong {
-  color: var(--danger, #a52b24);
+  color: var(--danger);
 }
 
 .pwa-family-heading-actions {
@@ -2864,7 +2688,7 @@
 .pwa-family-heading-actions > button {
   min-height: 44px !important;
   padding: 0 9px !important;
-  font-size: 10.5px !important;
+  font-size: 12px !important;
 }
 
 .pwa-family-admin-section {
@@ -2880,10 +2704,10 @@
 }
 
 .pwa-family-admin-section .pwa-root-action-list button {
-  min-height: 66px;
+  min-height: 82px;
   align-items: flex-start;
-  gap: 3px;
-  padding: 8px 9px;
+  gap: 4px;
+  padding: 10px;
   border: 1px solid var(--app-separator);
   border-radius: 10px;
   background: var(--app-surface);
@@ -2898,13 +2722,13 @@
 }
 
 .pwa-family-admin-section .pwa-root-action-list strong {
-  font-size: 11.5px;
+  font-size: var(--fs-sm);
 }
 
 .pwa-family-admin-section .pwa-root-action-list small {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 8.5px;
+  font-size: var(--fs-xs);
   line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -2916,8 +2740,8 @@
 }
 
 .pwa-root-settings .pwa-root-heading {
-  min-height: 48px;
-  padding-bottom: 8px;
+  min-height: 56px;
+  padding-bottom: 9px;
 }
 
 .pwa-root-settings .pwa-root-heading h1 {
@@ -2933,7 +2757,7 @@
 }
 
 .pwa-root-settings .pwa-root-section h2 {
-  font-size: 11px;
+  font-size: var(--fs-sm);
 }
 
 .pwa-root-settings .pwa-root-action-list {
@@ -2943,10 +2767,10 @@
 }
 
 .pwa-root-settings .pwa-root-action-list button {
-  min-height: 64px;
+  min-height: 82px;
   align-items: flex-start;
   gap: 4px;
-  padding: 8px 9px;
+  padding: 10px;
   border: 1px solid var(--app-separator);
   border-radius: 10px;
   background: var(--app-surface);
@@ -2961,22 +2785,17 @@
 }
 
 .pwa-root-settings .pwa-root-action-list strong {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.35;
 }
 
 .pwa-root-settings .pwa-root-action-list small {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 8.5px;
+  font-size: var(--fs-xs);
   line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-}
-
-.pwa-root-settings .pwa-root-footnote {
-  margin-top: 9px;
-  text-align: center;
 }
 
 @media (max-width: 360px) {
@@ -2985,17 +2804,747 @@
   }
 
   .pwa-family-page .pwa-family-overview-total {
-    min-height: 102px;
+    min-height: 0;
   }
 
   .pwa-family-page .pwa-family-list > button {
-    grid-template-columns: 28px minmax(0, 1fr) 7px;
+    min-height: 68px;
+    grid-template-columns: 32px minmax(0, 1fr) 7px;
     gap: 6px;
-    padding: 7px;
+    padding: 7px 8px;
   }
 
   .pwa-family-page .pwa-family-list-seal {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* 最近账簿最终版式：编号独占右上角，金额与人数占用独立整行，
+   避免在窄屏上被显隐按钮、编号或彼此挤压。 */
+@media (max-width: 699px),
+  (max-height: 520px) and (orientation: landscape) {
+  .pwa-home-recent-head p {
+    display: none;
+  }
+
+  .pwa-home .pwa-home-ledger {
+    height: auto;
+    min-height: 98px;
+    grid-template-areas:
+      "body number eye"
+      "stats stats eye";
+    grid-template-columns: minmax(0, 1fr) auto 34px;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 3px 7px;
+    padding: 6px 5px 5px 9px;
+  }
+
+  .pwa-home-ledger-number {
+    position: static;
+    inset: auto;
+    width: auto;
+    grid-area: number;
+    align-self: start;
+    justify-self: end;
+    padding: 2px 6px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .pwa-home .pwa-home-ledger-body {
+    height: auto;
+    grid-area: body;
+    align-self: start;
+    gap: 2px;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .pwa-home .pwa-home-ledger-top strong {
+    font-size: 14.5px;
+  }
+
+  .pwa-home .pwa-home-ledger-meta {
+    font-size: 12px;
+  }
+
+  .pwa-home .pwa-home-ledger-note {
+    font-size: 12px;
+  }
+
+  .pwa-home-ledger-stats {
+    display: grid;
+    min-width: 0;
+    grid-area: stats;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-self: end;
+    gap: 8px;
+    margin: 0;
+    padding: 5px 0 0;
+    border-top: 1px solid var(--app-separator, var(--line));
+    border-left: 0;
+  }
+
+  .pwa-home-ledger-stats > span {
+    min-width: 0;
+    gap: 1px;
+    padding-left: 0;
+    overflow: hidden;
+  }
+
+  .pwa-home-ledger-stats > span + span {
+    padding-left: 8px;
+    border-left: 1px solid var(--app-separator, var(--line));
+  }
+
+  .pwa-home-ledger-stats small {
+    font-size: 12px;
+  }
+
+  .pwa-home-ledger-stats b {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+  }
+
+  .pwa-home .pwa-home-ledger-eye {
+    width: 34px;
+    height: 48px;
+    grid-area: eye;
+    align-self: center;
+  }
+}
+
+/* 常见竖屏手机把上方说明间距收紧，换取最近账簿的真实可读高度；
+   红绸主卡尺寸保持不变。 */
+@media (min-width: 351px) and (max-width: 699px) and (min-height: 701px) {
+  .pwa-home-main {
+    padding-top: calc(3px + env(safe-area-inset-top, 0px));
+  }
+
+  .pwa-home-intro {
+    padding-bottom: 4px;
+  }
+
+  .pwa-home-title-meta {
+    min-height: 24px;
+  }
+
+  .pwa-home-categories {
+    margin-bottom: 3px;
+  }
+
+  .pwa-home-recent {
+    margin-top: 5px;
+  }
+
+  .pwa-home-recent-list {
+    gap: 2px;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .pwa-home .pwa-home-ledger {
+    min-height: 90px;
+    gap: 2px 6px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .pwa-home .pwa-home-ledger-meta {
+    display: none;
+  }
+
+  .pwa-home-ledger-stats {
+    padding-top: 3px;
+  }
+
+  .pwa-home-ledger-stats b {
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 350px) {
+  .pwa-home-main {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .pwa-home-intro {
+    padding-bottom: 0;
+  }
+
+  .pwa-home-title-meta {
+    min-height: 16px;
+  }
+
+  .pwa-home-categories {
+    margin-bottom: 0;
+  }
+
+  .pwa-home-recent {
+    margin-top: 0;
+  }
+
+  .pwa-home-recent-head {
+    padding-bottom: 0;
+  }
+
+  .pwa-home-recent-list {
+    gap: 0;
+  }
+
+  .pwa-home .pwa-home-ledger {
+    min-height: 72px;
+    grid-template-columns: minmax(0, 1fr) auto 32px;
+    gap: 4px 5px;
+    padding: 3px 4px 3px 7px;
+  }
+
+  .pwa-home .pwa-home-ledger-top strong {
+    display: block;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    -webkit-line-clamp: unset;
+  }
+
+  .pwa-home .pwa-home-ledger-note {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .pwa-home-ledger-number {
+    padding: 1px 4px;
+    font-size: 12px;
+  }
+
+  .pwa-home-ledger-stats {
+    gap: 5px;
+    padding-top: 3px;
+  }
+
+  .pwa-home-ledger-stats > span + span {
+    padding-left: 5px;
+  }
+
+  .pwa-home-ledger-stats small {
+    font-size: 12px;
+  }
+
+  .pwa-home-ledger-stats b {
+    font-size: 12.5px;
+  }
+
+  .pwa-home .pwa-home-create.choice-card {
+    min-height: 92px;
+    gap: 2px;
+  }
+
+  .pwa-home-create .choice-kicker {
+    display: none;
+  }
+
+  .pwa-home-create .choice-title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.05;
+  }
+}
+
+@media (min-width: 700px) and (min-height: 521px) {
+  .pwa-home .pwa-home-ledger {
+    min-height: 112px;
+    grid-template-areas:
+      "mark body number eye"
+      "mark stats stats eye";
+    grid-template-columns: 32px minmax(0, 1fr) auto 38px;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 5px 8px;
+    padding: 9px 6px 9px 10px;
+  }
+
+  .pwa-home .pwa-home-ledger-mark {
+    align-self: start;
+  }
+
+  .pwa-home-ledger-number {
+    position: static;
+    inset: auto;
+    width: auto;
+    grid-area: number;
+    align-self: start;
+    justify-self: end;
+    padding: 2px 6px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .pwa-home .pwa-home-ledger-body {
+    grid-area: body;
+    align-self: start;
+    gap: 2px;
+    padding: 0;
+  }
+
+  .pwa-home-ledger-stats {
+    display: grid;
+    min-width: 0;
+    grid-area: stats;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-self: end;
+    gap: 12px;
+    margin: 0;
+    padding: 5px 0 0;
+    border-top: 1px solid var(--app-separator, var(--line));
+    border-left: 0;
+  }
+
+  .pwa-home-ledger-stats > span {
+    min-width: 0;
+    gap: 1px;
+    padding-left: 0;
+    overflow: hidden;
+  }
+
+  .pwa-home-ledger-stats > span + span {
+    padding-left: 12px;
+    border-left: 1px solid var(--app-separator, var(--line));
+  }
+
+  .pwa-home-ledger-stats small {
+    font-size: 12px;
+  }
+
+  .pwa-home-ledger-stats b {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+  }
+
+  .pwa-home .pwa-home-ledger-eye {
+    grid-area: eye;
+    align-self: center;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   PWA 阅读字号下限
+   --------------------------------------------------------------------------
+   现场操作多在手持距离和强光环境下完成，正文不能继续用 10–12px 硬塞。
+   这里统一把说明提升到 14px、操作标题与导航提升到 15px，状态与编号
+   保留 12px；空间不足时压缩间距或允许列表内部滚动，不反向缩小文字。
+   -------------------------------------------------------------------------- */
+
+.pwa-home-help-inline,
+.pwa-home-intro .pwa-home-count-copy,
+.pwa-home-create .choice-kicker,
+.pwa-home-create .choice-count,
+.pwa-home-create .choice-desc,
+.pwa-home-create .choice-go,
+.pwa-home-recent-head p,
+.pwa-home-recent-head > span,
+.pwa-home-ledger-meta,
+.pwa-home-ledger-note,
+.pwa-home-ledger-stats small,
+.pwa-root-heading p,
+.pwa-root-heading > button,
+.pwa-root-section > header p,
+.pwa-root-action-list small,
+.pwa-family-page .pwa-root-heading p,
+.pwa-family-page .pwa-root-heading > button,
+.pwa-family-page .pwa-family-overview-total span,
+.pwa-family-page .pwa-family-overview-total small,
+.pwa-family-page .pwa-family-overview-grid span,
+.pwa-family-page .pwa-family-overview-grid small,
+.pwa-family-page .pwa-family-list-section > header p,
+.pwa-family-page .pwa-family-list-summary,
+.pwa-family-page .pwa-family-admin-section .pwa-root-action-list small,
+.pwa-root-settings .pwa-root-action-list small {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.pwa-home-family-inline b,
+.pwa-home .pwa-home-slogan {
+  font-size: 14px !important;
+}
+
+.pwa-home-categories .cat-btn,
+.pwa-template-screen .pwa-flow-back,
+.pwa-setup .pwa-flow-back,
+.pwa-template-screen .pwa-flow-heading small,
+.pwa-setup .pwa-flow-heading small,
+.pwa-template-screen .pwa-flow-intro p,
+.pwa-template-screen .tpl-tag,
+.pwa-template-screen .tpl-body p,
+.pwa-setup-hero-copy > span,
+.pwa-setup-hero-copy p,
+.pwa-setup-existing-toggle,
+.pwa-form-group > header span,
+.pwa-setup-field > span,
+.pwa-setup-field > legend,
+.pwa-setup-field > small {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.pwa-home .pwa-home-ledger-note {
+  font-size: 14px;
+}
+
+.pwa-home .pwa-home-ledger-meta,
+.pwa-home .pwa-home-ledger-meta > span,
+.pwa-home .pwa-home-ledger-location {
+  font-size: 14px;
+}
+
+#tpl-sub {
+  font-size: 14px !important;
+}
+
+.pwa-setup .setup-more-summary {
+  font-size: 14px !important;
+}
+
+.pwa-setup .setup-more-summary b {
+  font-size: 14px !important;
+}
+
+.pwa-setup-field > span i,
+.pwa-setup-field > legend i {
+  font-size: 12px;
+}
+
+.pwa-home-nav button,
+.pwa-root-action-list strong,
+.pwa-family-page .pwa-family-list-section > header h2,
+.pwa-family-page .pwa-family-list-title strong,
+.pwa-family-page .pwa-family-admin-section .pwa-root-action-list strong,
+.pwa-family-menu-list strong,
+.pwa-root-settings .pwa-root-section h2,
+.pwa-root-settings .pwa-root-action-list strong {
+  font-size: 15px;
+}
+
+/* 家庭与设置页采用浏览器既有字号令牌：
+   操作标题 12.5px、说明与元数据 11.5px；大字号模式由令牌统一放大。 */
+.pwa-family-page .pwa-root-heading p,
+.pwa-family-page .pwa-family-overview-total span,
+.pwa-family-page .pwa-family-overview-grid span,
+.pwa-family-page .pwa-family-list-section > header h2,
+.pwa-family-page .pwa-family-list-title strong,
+.pwa-family-page .pwa-family-admin-section .pwa-root-action-list strong,
+.pwa-family-menu-list strong,
+.pwa-root-settings .pwa-root-heading p,
+.pwa-root-settings .pwa-root-section h2,
+.pwa-root-settings .pwa-root-action-list strong {
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+
+.pwa-family-page .pwa-family-overview-total small,
+.pwa-family-page .pwa-family-overview-grid small,
+.pwa-family-page .pwa-family-list-section > header p,
+.pwa-family-page .pwa-family-list-summary,
+.pwa-family-page .pwa-family-admin-section .pwa-root-action-list small,
+.pwa-family-page .pwa-family-detail-summary small,
+.pwa-family-page .pwa-family-menu-list small,
+.pwa-root-settings .pwa-root-action-list small {
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+.pwa-home-ledger-number,
+.pwa-home .recent-pending-badge,
+.pwa-family-page .pwa-family-list-title i,
+.pwa-family-page .pwa-family-list-title em,
+.pwa-family-page .pwa-family-list-backup,
+.pwa-family-detail-summary > i {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.pwa-home .pwa-home-ledger-top strong {
+  font-size: 15.5px;
+  line-height: 1.35;
+}
+
+.pwa-home .pwa-home-ledger-stats b {
+  font-size: 14px;
+}
+
+/* 红绸主卡在常规手机上保留浏览器原有的 15px 说明字号；
+   这也会让按钮与 div 两种宿主元素的盒高保持一致。 */
+@media (min-width: 351px) {
+  .pwa-home-create .choice-desc {
+    font-size: 15px;
+  }
+}
+
+.pwa-family-page .pwa-family-overview-grid strong,
+.pwa-family-page .pwa-family-list > button > b {
+  font-size: 17px;
+}
+
+.pwa-family-page .pwa-root-heading > button,
+.pwa-family-heading-actions > button,
+.pwa-family-detail-back {
+  font-size: 14px !important;
+}
+
+.pwa-family-page .pwa-family-detail-summary small {
+  font-size: var(--fs-xs) !important;
+}
+
+.pwa-family-page .pwa-family-menu-list small {
+  font-size: var(--fs-xs) !important;
+}
+
+.pwa-family-page .pwa-family-list > button {
+  min-height: 78px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.pwa-family-admin-section .pwa-root-action-list button,
+.pwa-root-settings .pwa-root-action-list button {
+  min-height: 92px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+@media (max-width: 350px) {
+  .pwa-home .pwa-home-ledger-top strong {
+    font-size: 15px;
+  }
+
+  .pwa-home .pwa-home-ledger-stats b {
+    font-size: 14px;
+  }
+
+  .pwa-home-intro {
+    padding-bottom: 2px;
+  }
+
+  .pwa-home .pwa-home-ledger {
+    min-height: 70px;
+    height: 70px;
+    grid-template-rows: 44px 19px;
+    gap: 1px 5px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+
+  .pwa-home .pwa-home-ledger-body {
+    gap: 1px;
+  }
+
+  .pwa-home .pwa-home-ledger-top strong,
+  .pwa-home .pwa-home-ledger-note {
+    line-height: 1.2;
+  }
+
+  .pwa-home-ledger-stats {
+    height: 19px;
+    gap: 4px;
+    padding-top: 0;
+  }
+
+  .pwa-home-ledger-stats > span {
+    flex-direction: row !important;
+    align-items: baseline !important;
+    gap: 3px;
+  }
+
+  .pwa-family-page .pwa-family-list > button {
+    min-height: 68px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  /* 320px 级屏幕把底栏从 60px 收到 52px，同时保留 48px 触控高度。
+     省出的空间用于完整显示第三本最近账簿，不压缩卡片内容。 */
+  .pwa-home {
+    --pwa-entry-nav-height: 52px;
+  }
+
+  .pwa-home-nav {
+    min-height: calc(52px + env(safe-area-inset-bottom, 0px));
+    padding-top: 1px;
+    padding-bottom: max(1px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .pwa-home-nav button {
+    min-height: 48px;
+  }
+}
+
+@media (max-width: 699px),
+  (max-height: 520px) and (orientation: landscape) {
+  .pwa-home .pwa-home-ledger-meta {
+    display: none;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  /* 横屏宽度充足，把“金额、人数”的标签和值改为同一行；
+     两项仍各占独立列，三本账簿可以完整落在底栏上方。 */
+  .pwa-home-ledger-stats {
+    height: 24px;
+    min-height: 24px;
+    max-height: 24px;
+    padding-top: 2px;
+  }
+
+  .pwa-home-ledger-stats > span {
+    height: 20px;
+    min-height: 20px;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 4px;
+  }
+}
+
+/* PWA 家庭汇总与设置最终层级
+   家庭统计不再用三列小字硬塞，而是“标签在上、数值与单位在下”；
+   手机设置改为整行分组，让标题和说明获得稳定阅读宽度。 */
+.pwa-family-page .pwa-family-overview {
+  height: 128px;
+}
+
+.pwa-family-page .pwa-family-overview-total {
+  gap: 3px;
+  padding: 9px 12px;
+}
+
+.pwa-family-page .pwa-family-overview-total strong {
+  font-size: 20px;
+  letter-spacing: -.035em;
+}
+
+.pwa-family-page .pwa-family-overview-grid {
+  gap: 7px;
+}
+
+.pwa-family-page .pwa-family-overview-grid article {
+  grid-template-areas:
+    "label label"
+    "value unit";
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-content: center;
+  justify-content: start;
+  column-gap: 4px;
+  row-gap: 1px;
+  padding: 7px 9px;
+}
+
+.pwa-family-page .pwa-family-overview-grid span {
+  grid-area: label;
+}
+
+.pwa-family-page .pwa-family-overview-grid strong {
+  grid-area: value;
+  font-size: 18px;
+}
+
+.pwa-family-page .pwa-family-overview-grid small {
+  grid-area: unit;
+  align-self: end;
+  padding-bottom: 1px;
+}
+
+.pwa-root-settings .pwa-root-section h2 {
+  font-size: var(--fs-sm);
+}
+
+@media (min-width: 700px) and (min-height: 521px) {
+  .pwa-root-settings .pwa-root-action-list button {
+    min-height: 104px;
+  }
+
+  .pwa-root-settings .pwa-root-action-list strong {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 699px) and (orientation: portrait) {
+  .pwa-root-settings .pwa-root-action-list {
+    display: flex;
+    overflow: hidden;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--app-separator);
+    border-radius: 12px;
+    background: var(--app-surface);
+  }
+
+  .pwa-root-settings .pwa-root-action-list button {
+    width: 100%;
+    min-height: 72px;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--app-separator);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .pwa-root-settings .pwa-root-action-list button:last-child {
+    border-bottom: 0;
+  }
+
+  .pwa-root-settings .pwa-root-action-list strong {
+    font-size: var(--fs-sm);
+    line-height: 1.35;
+  }
+
+  .pwa-root-settings .pwa-root-action-list small {
+    font-size: var(--fs-xs);
+    line-height: 1.4;
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-width: 350px) {
+  .pwa-family-page .pwa-family-overview {
+    height: 120px;
+  }
+
+  .pwa-family-page .pwa-family-overview-total strong {
+    font-size: 20px;
+  }
+
+  .pwa-family-page .pwa-family-overview-grid article {
+    padding: 6px 8px;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .pwa-family-page .pwa-family-overview {
+    height: 108px;
+  }
+
+  .pwa-family-page .pwa-family-overview-total {
+    padding: 8px 10px;
+  }
+
+  .pwa-family-page .pwa-family-overview-total strong {
+    font-size: 20px;
+  }
+
+  .pwa-family-page .pwa-family-overview-grid article {
+    padding: 6px 8px;
   }
 }

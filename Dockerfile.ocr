@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # 带 OCR 的多架构镜像：优先体积，构建期下载模型，运行时不联网。
 # 默认 Dockerfile 仍是精简的 Alpine 版（无 OCR），这个镜像按需单独使用。
 
@@ -25,26 +24,48 @@ COPY internal/ ./internal/
 COPY embed.go ./
 RUN mkdir -p webapp/dist
 COPY --from=web /src/web/dist/ ./webapp/dist/
-RUN printf '{"build":"%s","version":"2.4.87"}\n' "$BUILD_ID" > webapp/dist/build.json \
+RUN printf '{"build":"%s","version":"2.4.88"}\n' "$BUILD_ID" > webapp/dist/build.json \
  && touch webapp/dist/.gitkeep \
  && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w" -o /out/giftbook ./cmd/giftbook
 
 # ---------- OCR 运行时：venv + 模型一次装好 ----------
 FROM python:3.12-slim-bookworm AS ocrbuild
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONDONTWRITEBYTECODE=1
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 COPY ocr/ /opt/ocr/
 RUN python -m venv /opt/ocr/venv \
- && /opt/ocr/venv/bin/pip install --no-cache-dir -r /opt/ocr/requirements.txt \
+ && /opt/ocr/venv/bin/pip install --no-cache-dir --no-compile -r /opt/ocr/requirements.txt \
  && cd /opt/ocr \
- && ./venv/bin/python engine.py
+ && ./venv/bin/python engine.py \
+ && rm -rf \
+      ./venv/lib/python3.12/site-packages/rapidocr/models \
+      ./venv/lib/python3.12/site-packages/numpy/_core/tests \
+      ./venv/lib/python3.12/site-packages/numpy/tests \
+      ./venv/lib/python3.12/site-packages/cv2/data \
+      ./venv/lib/python3.12/site-packages/pip \
+      ./venv/lib/python3.12/site-packages/pip-*.dist-info \
+      ./venv/bin/pip \
+      ./venv/bin/pip3 \
+      ./venv/bin/pip3.12 \
+ && find /opt/ocr -type d -name __pycache__ -prune -exec rm -rf '{}' + \
+ && find /opt/ocr -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete \
+ && ./venv/bin/python -c "from engine import make_engine; e = make_engine(); e._load_det_model(); e._load_cls_model(); e._load_rec_model()"
 
 # ---------- 最终镜像 ----------
 FROM python:3.12-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates tzdata libgomp1 wget \
- && rm -rf /var/lib/apt/lists/* \
+ && rm -rf \
+      /var/lib/apt/lists/* \
+      /root/.cache \
+      /usr/local/lib/python3.12/ensurepip \
+      /usr/local/lib/python3.12/site-packages/pip \
+      /usr/local/lib/python3.12/site-packages/pip-*.dist-info \
  && mkdir -p /data /config
 COPY --from=builder /out/giftbook /usr/local/bin/giftbook
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

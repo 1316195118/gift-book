@@ -6,7 +6,7 @@
 
 - 隐私政策与条款：`/privacy`、`/terms`，首页页脚可进入。
 - 敏感信息：`.env*`、私钥已忽略；`npm run security:secrets` 只输出命中位置，不打印密钥。
-- 页面图标：`favicon.ico`、SVG、Apple Touch Icon、PWA 192/512/maskable 图标。
+- 页面图标：`favicon.ico`、SVG、Apple Touch Icon、PWA 192/512 图标；512 图标同时声明 `any maskable`，避免重复打包。
 - 社交分享：1200×630 PNG/SVG，Open Graph 与 Twitter Card；服务端会按当前主机补绝对 `og:image`。
 - 搜索入口：动态 `robots.txt` 与 `sitemap.xml`，可在网页保存公开根地址，或用 `GIFTBOOK_PUBLIC_URL` 固定公网根地址。
 - 页面体验：每个核心路由独立标题与描述，未知页面返回真正的 HTTP 404。

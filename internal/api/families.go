@@ -37,6 +37,8 @@ type familyInfo struct {
 	CreatedAt        string
 	Archived         bool
 	SessionEpoch     int
+	SessionRole      string
+	SessionGrant     string
 	LastBackupAt     string
 	LastAutoBackupAt string
 }
@@ -50,6 +52,10 @@ type familyPublic struct {
 	TotalAmount      float64 `json:"totalAmount,omitempty"`
 	HasCode          bool    `json:"hasCode"`
 	Admin            bool    `json:"admin,omitempty"`
+	Role             string  `json:"role,omitempty"`
+	CanEdit          bool    `json:"canEdit"`
+	CanManage        bool    `json:"canManage"`
+	CanManageMembers bool    `json:"canManageMembers"`
 	IsDefault        bool    `json:"isDefault,omitempty"`
 	LastBackupAt     string  `json:"lastBackupAt,omitempty"`
 	LastAutoBackupAt string  `json:"lastAutoBackupAt,omitempty"`
@@ -103,6 +109,34 @@ func (f familyInfo) public() familyPublic {
 		IsDefault:        f.ID == store.DefaultFamilyID,
 		LastBackupAt:     f.LastBackupAt,
 		LastAutoBackupAt: f.LastAutoBackupAt,
+	}
+}
+
+// 为当前设备会话补齐角色能力；家庭列表等非会话场景不会暴露角色。
+func (f familyInfo) publicForSession(siteAdmin bool) familyPublic {
+	out := f.public()
+	out.Role = f.SessionRole
+	out.CanEdit = familyRoleCanEdit(f.SessionRole)
+	out.CanManage = f.SessionRole == "admin"
+	out.CanManageMembers = f.SessionRole == "admin"
+	out.Admin = siteAdmin
+	return out
+}
+
+// 判断家庭角色是否允许新增、修改或删除礼金。
+func familyRoleCanEdit(role string) bool {
+	return role == "admin" || role == "editor"
+}
+
+// 把外部输入规范成家庭内可识别的角色。
+func normalizeFamilyRole(raw string) string {
+	switch strings.ToLower(strings.TrimSpace(raw)) {
+	case "admin":
+		return "admin"
+	case "viewer", "readonly", "read-only":
+		return "viewer"
+	default:
+		return "editor"
 	}
 }
 
@@ -236,62 +270,78 @@ func (s *Server) familySecret() []byte {
 	return s.familySecretKeyBytes
 }
 
-// 生成家庭会话 Cookie 的签名值。
-func (s *Server) familyCookieValue(id string, epoch int) string {
+// 生成家庭会话 Cookie 的签名值；grant 为空表示家庭访问码产生的主人会话。
+func (s *Server) familyCookieValue(id string, epoch int, grant string) string {
 	exp := time.Now().Add(familyCookieMaxAge * time.Second).Unix()
 	payload := id + "." + strconv.Itoa(epoch) + "." + strconv.FormatInt(exp, 10)
+	if grant != "" && grant != "owner" {
+		payload += "." + grant
+	}
 	mac := hmac.New(sha256.New, s.familySecret())
 	mac.Write([]byte(payload))
 	return base64.RawURLEncoding.EncodeToString([]byte(payload)) + "." + hex.EncodeToString(mac.Sum(nil))
 }
 
 // 校验家庭会话 Cookie 的签名、家庭 ID 和会话版本。
-func (s *Server) verifyFamilyCookie(value string) (string, int, bool) {
+func (s *Server) verifyFamilyCookie(value string) (string, int, string, bool) {
 	parts := strings.Split(value, ".")
 	if len(parts) != 2 {
-		return "", 0, false
+		return "", 0, "", false
 	}
 	raw, err := base64.RawURLEncoding.DecodeString(parts[0])
 	if err != nil {
-		return "", 0, false
+		return "", 0, "", false
 	}
 	fields := strings.Split(string(raw), ".")
-	// 老 Cookie 是 id.exp；新 Cookie 是 id.epoch.exp。
-	if len(fields) != 2 && len(fields) != 3 {
-		return "", 0, false
+	// 老 Cookie 是 id.exp；现行 Cookie 是 id.epoch.exp[.grant]。
+	if len(fields) < 2 || len(fields) > 4 {
+		return "", 0, "", false
 	}
 	epoch := 0
 	expIndex := len(fields) - 1
-	if len(fields) == 3 {
+	grant := "owner"
+	if len(fields) >= 3 {
 		epoch, err = strconv.Atoi(fields[1])
 		if err != nil {
-			return "", 0, false
+			return "", 0, "", false
+		}
+		expIndex = 2
+	}
+	if len(fields) == 4 {
+		grant = strings.TrimSpace(fields[3])
+		if grant == "" || len(grant) > 64 {
+			return "", 0, "", false
 		}
 	}
 	exp, err := strconv.ParseInt(fields[expIndex], 10, 64)
 	if err != nil || time.Now().Unix() > exp {
-		return "", 0, false
+		return "", 0, "", false
 	}
 	mac := hmac.New(sha256.New, s.familySecret())
 	mac.Write(raw)
 	expected := hex.EncodeToString(mac.Sum(nil))
 	if !hmac.Equal([]byte(expected), []byte(parts[1])) {
-		return "", 0, false
+		return "", 0, "", false
 	}
-	return fields[0], epoch, true
+	return fields[0], epoch, grant, true
 }
 
 // 签发家庭会话 Cookie，并设置与 HTTPS 配置一致的安全属性。
-func (s *Server) setFamilyCookie(w http.ResponseWriter, r *http.Request, id string, epoch int) {
+func (s *Server) setFamilyCookieWithGrant(w http.ResponseWriter, r *http.Request, id string, epoch int, grant string) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     familyCookieName,
-		Value:    s.familyCookieValue(id, epoch),
+		Value:    s.familyCookieValue(id, epoch, grant),
 		Path:     "/",
 		MaxAge:   familyCookieMaxAge,
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
 		Secure:   s.isHTTPS(r),
 	})
+}
+
+// 为访问码主人签发完整家庭管理会话。
+func (s *Server) setFamilyCookie(w http.ResponseWriter, r *http.Request, id string, epoch int) {
+	s.setFamilyCookieWithGrant(w, r, id, epoch, "owner")
 }
 
 // 主动退出时留下一个无效哨兵值，而不是直接删 Cookie：
@@ -318,12 +368,17 @@ func (s *Server) resolveFamily(r *http.Request) (familyInfo, bool) {
 		return familyInfo{}, false
 	}
 	if cookie, err := r.Cookie(familyCookieName); err == nil {
-		if id, epoch, ok := s.verifyFamilyCookie(cookie.Value); ok {
+		if id, epoch, grant, ok := s.verifyFamilyCookie(cookie.Value); ok {
 			if rec, exists := families[id]; exists {
 				family := familyFromRecord(id, rec)
 				// epoch 不匹配说明访问码改过或管理员强制下线，旧 Cookie 立即失效。
 				if !family.Archived && family.SessionEpoch == epoch {
-					return family, true
+					role, roleOK := familyGrantRole(rec, grant)
+					if roleOK {
+						family.SessionRole = role
+						family.SessionGrant = grant
+						return family, true
+					}
 				}
 			}
 		}
@@ -335,6 +390,8 @@ func (s *Server) resolveFamily(r *http.Request) (familyInfo, bool) {
 		if rec, ok := families["fam_default"]; ok {
 			family := familyFromRecord("fam_default", rec)
 			if !family.Archived && family.AccessHash == "" {
+				family.SessionRole = "admin"
+				family.SessionGrant = "owner"
 				return family, true
 			}
 		}
@@ -350,6 +407,24 @@ func (s *Server) requireFamily(w http.ResponseWriter, r *http.Request) (familyIn
 		return familyInfo{}, false
 	}
 	return family, true
+}
+
+// 礼金写入需要管理员或录入员角色；只读成员由服务端直接拒绝。
+func (s *Server) requireFamilyEditor(w http.ResponseWriter, r *http.Request, family familyInfo) bool {
+	if familyRoleCanEdit(family.SessionRole) {
+		return true
+	}
+	failCode(w, http.StatusForbidden, "family_readonly", "当前家庭成员是只读角色，不能修改礼金")
+	return false
+}
+
+// 家庭设置、成员授权和账簿结构修改仅允许家庭管理员。
+func (s *Server) requireFamilyManager(w http.ResponseWriter, r *http.Request, family familyInfo) bool {
+	if family.SessionRole == "admin" {
+		return true
+	}
+	failCode(w, http.StatusForbidden, "family_admin_required", "这项操作需要家庭管理员权限")
+	return false
 }
 
 // 从请求或会话中读取唯一家庭标识。
@@ -398,9 +473,10 @@ func (s *Server) isSiteAdmin(r *http.Request) bool {
 				return false
 			}
 			if cookie, cookieErr := r.Cookie(familyCookieName); cookieErr == nil {
-				if cid, epoch, ok := s.verifyFamilyCookie(cookie.Value); ok &&
+				if cid, epoch, grant, ok := s.verifyFamilyCookie(cookie.Value); ok &&
 					cid == id && family.SessionEpoch == epoch {
-					return true
+					role, roleOK := familyGrantRole(rec, grant)
+					return roleOK && role == "admin"
 				}
 			}
 		}

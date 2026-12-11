@@ -19,7 +19,7 @@ import (
 // 家庭备份只含当前家庭的账簿与礼金密文，不含其他家庭，也不含管理员密码状态。
 func (s *Server) handleFamilyBackup(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyManager(w, r, family) {
 		return
 	}
 	filename := sanitizeFilename(family.Name) + "-backup-" + time.Now().Format("20060102-150405") + ".zip"
@@ -49,7 +49,7 @@ func (s *Server) handleFamilyBackup(w http.ResponseWriter, r *http.Request) {
 // 家庭还原只替换当前家庭的账簿，其他家庭原样保留；备份必须来自同一个家庭。
 func (s *Server) handleFamilyRestore(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyManager(w, r, family) {
 		return
 	}
 	// 先过二次验证再收文件：否则一个没通过验证的请求也能先上传几百 MB。
@@ -176,7 +176,7 @@ func (s *Server) archiveFamilyBackups(familyID, trashName string) string {
 // 列出当前家庭的自动备份，不返回其他家庭的文件名。
 func (s *Server) handleFamilyAutoBackups(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyManager(w, r, family) {
 		return
 	}
 	cfg := s.loadAutoBackup()
@@ -194,7 +194,7 @@ func (s *Server) handleFamilyAutoBackups(w http.ResponseWriter, r *http.Request)
 // 校验家庭归属和文件名后下载指定家庭自动备份。
 func (s *Server) handleFamilyAutoBackupDownload(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyManager(w, r, family) {
 		return
 	}
 	name := r.PathValue("name")
@@ -223,7 +223,7 @@ func (s *Server) handleFamilyAutoBackupDownload(w http.ResponseWriter, r *http.R
 // 重新校验家庭访问码后，从指定自动备份恢复当前家庭。
 func (s *Server) handleFamilyAutoBackupRestore(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyManager(w, r, family) {
 		return
 	}
 	if !s.requireFamilyRestore(w, r, family) {

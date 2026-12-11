@@ -456,7 +456,7 @@ func (s *Server) handleVerifyBackup(w http.ResponseWriter, r *http.Request) {
 // 只解析并校验当前家庭备份，拒绝其他家庭的数据包。
 func (s *Server) handleVerifyFamilyBackup(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyManager(w, r, family) {
 		return
 	}
 	parsed, filename, ok := s.readBackupUpload(w, r)
@@ -629,7 +629,7 @@ func (s *Server) handleEncryptedBackup(w http.ResponseWriter, r *http.Request) {
 // 使用一次性口令把当前家庭备份流式加密后下载。
 func (s *Server) handleEncryptedFamilyBackup(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyManager(w, r, family) {
 		return
 	}
 	password, ok := readBackupPassword(w, r)

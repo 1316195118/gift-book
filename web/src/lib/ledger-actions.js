@@ -10,12 +10,12 @@ import { amountToChinese, formatCurrency } from './crypto.js'
 import { sha256Hex } from './crypto.js'
 import { encryptData, decryptData, loadGiftsForCurrentEvent, syncEventTotal, setSyncStatus } from '../bootstrap.js'
 import { newRequestId } from './crypto.js'
-import { enqueueGift, removeQueued, queueFor, readQueue } from './offline.js'
+import { enqueueGift, removeQueued, queueFor, readQueue, markQueueFailure } from './offline.js'
 import { toast } from './toast.js'
 import { notify } from './notify.js'
 import { afterPaint } from './feedback.js'
 import { pageOfIndexFor } from './page-size.js'
-import { noteRecentSubmit, findRecentSubmit, findRecentName } from './recent-submits.js'
+import { noteRecentSubmit, findRecentSubmit, findRecentName, findRecentDuplicate } from './recent-submits.js'
 import { filterGifts, parseAmountQuery, normalizeName } from './search-filter.js'
 import { openThankCard } from './thank-card.js'
 // 生成家庭与账簿维度的键，隔离不同家庭的最近录入提示。
@@ -58,7 +58,12 @@ export async function submitGift(giftData, resetForm) {
   if (Math.abs(Math.round(amount * 100) - amount * 100) > 0.0001) return showAlert('金额无效', '金额最多保留两位小数。')
 
   const sameName = st.gifts.filter((g) => g.data?.name === name)
-  const exactMatch = sameName.some((g) => g.data?.amount === amount)
+  const giftDuplicate = sameName.find((g) => (
+    Math.abs(Number(g.data?.amount) - amount) < 0.005
+    || (phone && String(g.data?.phone || '').trim() === phone)
+  ))
+  const recentDuplicate = findRecentDuplicate({ name, amount, phone }, recentScope())
+  const exactMatch = Boolean(giftDuplicate || recentDuplicate)
     || Boolean(findRecentSubmit(name, amount, recentScope()))
     || Boolean(findRecentName(name, recentScope()))
   const start = new Date(st.currentEvent.startDateTime).getTime()
@@ -68,11 +73,14 @@ export async function submitGift(giftData, resetForm) {
   if (outOfTime && isSolemnEvent(st.currentEvent, st.homeCategory)) {
     return showAlert('白事已停止录入', '这本白事账簿已超出设定的起止时间，录入已关闭。\n如确需补录，请先在「设置」里调整结束时间。')
   }
-  showConfirmation(name, amount, phone, remarks, relation, sameName.length > 0, exactMatch, outOfTime, type, resetForm)
+  showConfirmation(
+    name, amount, phone, remarks, relation, sameName.length > 0, exactMatch,
+    outOfTime, type, resetForm, giftDuplicate?.data || recentDuplicate || null,
+  )
 }
 
 // 显示提交前确认信息并返回用户选择。
-function showConfirmation(name, amount, phone, remarks, relation, nameExists, exactMatch, outOfTime, type, resetForm) {
+function showConfirmation(name, amount, phone, remarks, relation, nameExists, exactMatch, outOfTime, type, resetForm, duplicate) {
   const copy = copyOf(st.currentEvent, st.homeCategory)
   let title = '请确认录入信息'
   // 这个窗口每录一笔都会看一次，所以把要核对的三项立起来：
@@ -88,9 +96,20 @@ function showConfirmation(name, amount, phone, remarks, relation, nameExists, ex
     </dl>`
   if (exactMatch) {
     title = '重复信息确认'
+    const duplicateAt = duplicate?.timestamp || duplicate?.at
+    const duplicateTime = duplicateAt
+      ? new Date(duplicateAt).toLocaleString('zh-CN', { hour12: false })
+      : ''
     body = `
       <div class="space-y-3 text-left">
         <div class="modal-notice modal-notice-warn"><strong class="font-bold">警告：</strong><p class="text-sm">这位客人近期已有记录（同名，或同名同额；也可能刚提交、还在待同步），请仔细核对后再提交。</p></div>
+        ${duplicate ? `<div class="duplicate-slip">
+          <span>最近一笔</span>
+          <b>${escapeHtml(duplicate.name || name)}</b>
+          <strong>${formatCurrency(duplicate.amount)}</strong>
+          <small>${[duplicate.phone, duplicate.type, duplicateTime].filter(Boolean).map(escapeHtml).join(' · ')}</small>
+          ${duplicate.remarks ? `<em>${escapeHtml(duplicate.remarks)}</em>` : ''}
+        </div>` : ''}
         <p><strong>${copy.confirmGuestLabel}:</strong> <span class="text-lg">${escapeHtml(name)}</span></p>
         <p><strong>金额:</strong> <span class="font-bold text-xl themed-text">${formatCurrency(amount)}</span></p>
         <div><label for="modal-remarks-input" class="block text-sm font-medium text-gray-700">如非重复，建议填写备注(选填)</label><textarea id="modal-remarks-input" placeholder="${escapeHtml(copy.remarksTip)}" class="w-full mt-1 p-2 border rounded themed-ring" rows="2">${escapeHtml(remarks)}</textarea></div>
@@ -164,7 +183,7 @@ async function saveGiftInner(giftData, resetForm, timestampOverride) {
   let record = null
   let fullGift = null
   try {
-    noteRecentSubmit(giftData.name, giftData.amount, recentScope())
+    noteRecentSubmit(giftData.name, giftData.amount, recentScope(), giftData)
     fullGift = {
       ...giftData,
       operator: currentOperator(st.family?.id),
@@ -290,26 +309,32 @@ let flushing = false
 
 // 串行补传待同步礼金，成功后清队列，失败则保留以便下次重试。
 export async function flushQueue(manual = false) {
-  if (flushing) return { sent: 0 }
+  if (flushing) return { sent: 0, failed: 0, blocked: 0 }
   const list = readQueue()
-  if (!list.length) return { sent: 0 }
+  if (!list.length) return { sent: 0, failed: 0, blocked: 0 }
   if (navigator.onLine === false) {
     if (manual) setSyncStatus('当前处于离线状态，网络恢复后自动补传。', true)
-    return { sent: 0 }
+    return { sent: 0, failed: list.length, blocked: 0 }
   }
   flushing = true
   let sent = 0
-  let rejected = 0
+  let failed = 0
+  let blockedCount = 0
   for (const item of list) {
+    // 自动补传遵守退避时间；用户在队列中心点重试时不等待。
+    const nextRetryAt = new Date(item.nextRetryAt || 0).getTime()
+    if (!manual && Number.isFinite(nextRetryAt) && nextRetryAt > Date.now()) continue
     try {
       await api.createGift({ eventId: item.eventId, encryptedContent: item.encryptedContent, requestId: item.requestId, clientAt: item.clientAt || undefined, nameHash: item.nameHash || undefined })
       removeQueued(item.qid)
       sent += 1
     } catch (error) {
-      if (error instanceof ApiError && (error.code === 'LEDGER_KEY' || error.code === 'LEDGER_LOCKED')) continue
-      if (!(error instanceof ApiError && error.code === 'REJECT')) break
-      removeQueued(item.qid)
-      rejected += 1
+      const needsAttention = error instanceof ApiError
+        && ['LEDGER_KEY', 'LEDGER_LOCKED', 'REJECT', 'ARCHIVED', 'FAMILY_READONLY', 'FAMILY_ADMIN_REQUIRED'].includes(error.code)
+      markQueueFailure(item.qid, error, needsAttention)
+      if (needsAttention) blockedCount += 1
+      else failed += 1
+      if (!needsAttention) break
     }
   }
   flushing = false
@@ -318,12 +343,45 @@ export async function flushQueue(manual = false) {
     await loadGiftsForCurrentEvent()
     setSyncStatus(`已补传 ${sent} 条暂存${copyOf(st.currentEvent, st.homeCategory).recordNoun}`, false)
     setTimeout(() => setSyncStatus(''), 4000)
-  } else if (rejected) {
-    setSyncStatus(`${rejected} 条暂存记录被服务端拒绝，已移除`, true)
+  } else if (blockedCount) {
+    setSyncStatus(`${blockedCount} 条暂存记录需要处理后才能补传，密文仍保留在本机。`, true)
+  } else if (failed) {
+    setSyncStatus(`${failed} 条暂存记录补传失败，将在网络恢复后重试。`, true)
   } else if (manual) {
     setSyncStatus('仍然连不上 NAS，记录继续留在本机。', true)
   }
-  return { sent }
+  return { sent, failed, blocked: blockedCount }
+}
+
+// 在队列中心单独重试一条记录；成功后刷新当前账簿并广播队列变化。
+export async function retryQueuedItem(qid) {
+  const item = readQueue().find((entry) => entry.qid === qid)
+  if (!item) return false
+  try {
+    await api.createGift({
+      eventId: item.eventId,
+      encryptedContent: item.encryptedContent,
+      requestId: item.requestId,
+      clientAt: item.clientAt || undefined,
+      nameHash: item.nameHash || undefined,
+    })
+    removeQueued(qid)
+    if (st.currentEvent?.id === item.eventId) await loadGiftsForCurrentEvent()
+    setSyncStatus('这条暂存记录已补传。')
+    setTimeout(() => setSyncStatus(''), 3000)
+    return true
+  } catch (error) {
+    const needsAttention = error instanceof ApiError
+      && ['LEDGER_KEY', 'LEDGER_LOCKED', 'REJECT', 'ARCHIVED', 'FAMILY_READONLY', 'FAMILY_ADMIN_REQUIRED'].includes(error.code)
+    markQueueFailure(qid, error, needsAttention)
+    setSyncStatus(`补传失败：${error.message || '请稍后重试'}`, true)
+    return false
+  }
+}
+
+// 用户明确放弃一条密文草稿；同时清掉服务端恢复副本。
+export function discardQueuedItem(qid) {
+  removeQueued(qid)
 }
 
 // 显示待补传队列详情和手动同步入口。

@@ -1,0 +1,4661 @@
+/* ==========================================================================
+   Gift Book · 随身收礼台
+   --------------------------------------------------------------------------
+   安装态 PWA 的完整视觉层。空间由暖纸、墨色横线、朱砂印记和一张深色
+   录入回执组成；页面不再沿用桌面端的卡片栅格。普通浏览器不加载本文件。
+   ========================================================================== */
+
+:root.pwa-v2 {
+  --desk-paper: color-mix(in srgb, var(--paper) 90%, var(--surface));
+  --desk-paper-deep: color-mix(in srgb, var(--paper-deep) 70%, var(--paper));
+  --desk-sheet: color-mix(in srgb, var(--surface) 97%, var(--paper));
+  --desk-ink-band: color-mix(in srgb, var(--ink) 94%, var(--accent));
+  --desk-rule: color-mix(in srgb, var(--ink) 15%, transparent);
+  --desk-rule-strong: color-mix(in srgb, var(--ink) 26%, transparent);
+  --desk-accent-wash: color-mix(in srgb, var(--accent-soft) 64%, var(--desk-paper));
+  --desk-shadow: 0 16px 32px color-mix(in srgb, var(--ink) 13%, transparent);
+  --pwa-nav-height: 66px;
+  background: var(--desk-paper);
+}
+
+.pwa-v2,
+.pwa-v2 body,
+.pwa-v2 #main-screen,
+.pwa-v2 .pwa-home,
+.pwa-v2 .pwa-app-content,
+.pwa-v2 #pwa-settings-page {
+  background: var(--desk-paper);
+}
+
+.pwa-v2 button,
+.pwa-v2 input,
+.pwa-v2 select,
+.pwa-v2 textarea {
+  font-family: var(--font-ui);
+}
+
+.pwa-v2 button:focus-visible,
+.pwa-v2 input:focus-visible,
+.pwa-v2 select:focus-visible,
+.pwa-v2 textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 家庭首页：抬头、事项台与三行连续账页。 */
+.pwa-v2 .pwa-home {
+  padding-bottom: calc(var(--pwa-nav-height) + env(safe-area-inset-bottom, 0px));
+}
+
+.pwa-v2 .pwa-home-main {
+  display: block;
+  width: min(100%, 620px);
+  min-height: calc(100dvh - var(--pwa-nav-height));
+  padding:
+    calc(8px + env(safe-area-inset-top, 0px))
+    max(12px, env(safe-area-inset-right, 0px))
+    9px
+    max(12px, env(safe-area-inset-left, 0px));
+}
+
+.pwa-v2 .pwa-home-desk {
+  display: flex;
+  min-height: calc(100dvh - var(--pwa-nav-height) - 17px - env(safe-area-inset-top, 0px));
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pwa-v2 .pwa-home-intro {
+  position: relative;
+  display: grid;
+  min-height: 72px;
+  grid-template-areas:
+    "title title"
+    "slogan meta";
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 0 1px 6px;
+  border-bottom: 1px solid var(--desk-rule);
+}
+
+.pwa-v2 .pwa-home-title-line {
+  grid-area: title;
+  min-width: 0;
+  min-height: 44px;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 44px;
+}
+
+.pwa-v2 .pwa-home-title-line h1 {
+  overflow: hidden;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 670;
+  letter-spacing: .035em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-home-family-inline {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  color: var(--ink-2);
+  border: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-home-family-inline > span {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: none;
+  place-items: center;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  border-radius: 7px;
+  background: var(--desk-accent-wash);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pwa-v2 .pwa-home-family-inline b {
+  max-width: 96px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-home-family-inline svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--muted);
+}
+
+.pwa-v2 .pwa-home-slogan {
+  grid-area: slogan;
+  align-self: center;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  letter-spacing: .02em;
+  line-height: 1.35;
+}
+
+.pwa-v2 .pwa-home-title-meta {
+  grid-area: meta;
+  min-height: 24px;
+  align-self: end;
+  gap: 1px;
+}
+
+.pwa-v2 .pwa-home-count-copy {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-home-help-inline {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+  color: var(--muted);
+  border: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-home-help-inline svg {
+  width: 19px;
+  height: 19px;
+}
+
+.pwa-v2 .pwa-home .pwa-home-categories {
+  display: grid;
+  min-height: 48px;
+  height: 48px;
+  max-height: 48px;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--desk-rule);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--desk-paper-deep) 76%, transparent);
+}
+
+.pwa-v2 .pwa-home .pwa-home-categories .cat-btn {
+  min-height: 44px;
+  height: 44px;
+  padding: 0 8px;
+  color: var(--ink-2);
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.pwa-v2 .pwa-home-categories .cat-btn::after {
+  display: none;
+}
+
+.pwa-v2 .pwa-home-categories .cat-btn.active {
+  color: var(--accent);
+  background: var(--desk-sheet);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.pwa-v2 .pwa-home-create {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 130px;
+  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  overflow: hidden;
+  padding: 13px 14px 12px;
+  color: var(--accent-ink);
+  text-align: left;
+  border: 0;
+  border-radius: 5px 16px 16px 5px;
+  background: var(--accent);
+  box-shadow: 0 11px 24px color-mix(in srgb, var(--accent) 20%, transparent);
+  isolation: isolate;
+}
+
+.pwa-v2 .pwa-home-create::before {
+  position: absolute;
+  z-index: -1;
+  top: -56px;
+  right: -48px;
+  width: 174px;
+  height: 174px;
+  content: "";
+  border: 1px solid color-mix(in srgb, var(--gold-bright) 54%, transparent);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 12px color-mix(in srgb, var(--gold-bright) 8%, transparent),
+    0 0 0 30px color-mix(in srgb, var(--gold-bright) 5%, transparent);
+}
+
+.pwa-v2 .pwa-home-create::after {
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  content: "";
+  border: 1px solid color-mix(in srgb, var(--gold-bright) 34%, transparent);
+  border-radius: 3px 11px 11px 3px;
+}
+
+.pwa-v2 .pwa-home-create .hero-book-art {
+  grid-row: 1 / 3;
+  grid-column: 1;
+  display: grid;
+  width: 72px;
+  height: 100px;
+  place-items: center;
+  align-self: center;
+}
+
+.pwa-v2 .pwa-home-create .hero-book-art .book {
+  width: 64px;
+  height: 92px;
+  margin: 0;
+  transform: rotate(-1.5deg);
+  filter: drop-shadow(0 7px 10px color-mix(in srgb, var(--ink) 20%, transparent));
+}
+
+.pwa-v2 .pwa-home-create-copy {
+  grid-row: 1;
+  grid-column: 2;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-self: start;
+  gap: 2px;
+  padding-top: 0;
+}
+
+.pwa-v2 .pwa-home-create .choice-kicker {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: color-mix(in srgb, var(--accent-ink) 78%, transparent);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: .045em;
+}
+
+.pwa-v2 .pwa-home-create .choice-kicker::before {
+  width: 15px;
+  height: 1px;
+  content: "";
+  background: var(--gold-bright);
+}
+
+.pwa-v2 .pwa-home-create .choice-title {
+  display: block;
+  overflow: hidden;
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: .055em;
+  line-height: 1.18;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-home-create .choice-desc {
+  display: block;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--accent-ink) 82%, transparent);
+  font-size: 14px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-home-create .choice-count {
+  display: none;
+}
+
+.pwa-v2 .pwa-home-create .choice-go {
+  grid-row: 2;
+  grid-column: 2;
+  display: inline-flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  align-self: end;
+  margin: 0;
+  padding: 0 12px;
+  color: var(--accent);
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 720;
+}
+
+.pwa-v2 .pwa-home-create .choice-go::after {
+  content: "›";
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.pwa-v2 .pwa-home-recent {
+  display: grid;
+  min-height: 0;
+  gap: 3px;
+}
+
+.pwa-v2 .pwa-home-recent-head {
+  display: flex;
+  min-height: 29px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 1px;
+}
+
+.pwa-v2 .pwa-home-recent-head > div {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.pwa-v2 .pwa-home-recent-head h2 {
+  flex: none;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .03em;
+}
+
+.pwa-v2 .pwa-home-recent-head p {
+  overflow: hidden;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-home-recent-head > span {
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-v2 .pwa-home-recent-list {
+  display: block;
+  overflow: hidden;
+  border-top: 1px solid var(--desk-rule-strong);
+  border-bottom: 1px solid var(--desk-rule-strong);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-home-ledger {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 84px;
+  min-height: 84px;
+  grid-template-columns: 28px minmax(0, 1fr) 92px 44px;
+  align-items: center;
+  column-gap: 6px;
+  padding: 6px 1px 6px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--desk-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-home-ledger:last-child {
+  border-bottom: 0;
+}
+
+.pwa-v2 .pwa-home-ledger:active {
+  background: color-mix(in srgb, var(--accent-soft) 44%, transparent);
+}
+
+.pwa-v2 .pwa-home-ledger-mark {
+  display: grid;
+  width: 26px;
+  height: 38px;
+  place-items: center;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: 3px 7px 7px 3px;
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-home-ledger-mark svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pwa-v2 .pwa-home-ledger-number {
+  position: absolute;
+  top: 3px;
+  right: 43px;
+  max-width: 64px;
+  overflow: hidden;
+  padding: 0 3px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--desk-paper) 94%, transparent);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-home-ledger-body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+}
+
+.pwa-v2 .pwa-home-ledger-top {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  padding-right: 0;
+}
+
+.pwa-v2 .pwa-home-ledger-top > strong {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.pwa-v2 .pwa-home-ledger-meta,
+.pwa-v2 .pwa-home-ledger-note {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  line-height: 1.22;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-home-ledger-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+}
+
+.pwa-v2 .pwa-home-ledger-meta i {
+  flex: none;
+  font-style: normal;
+}
+
+.pwa-v2 .pwa-home-ledger-note {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.pwa-v2 .pwa-home-ledger-stats {
+  display: grid;
+  align-self: stretch;
+  grid-column: 3;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  row-gap: 1px;
+  padding-top: 0;
+}
+
+.pwa-v2 .pwa-home-ledger-stats > span {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  align-self: stretch;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0;
+}
+
+.pwa-v2 .pwa-home-ledger-stats > span:first-child {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.pwa-v2 .pwa-home-ledger-stats > span:last-child {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+.pwa-v2 .pwa-home-ledger-stats small {
+  display: block;
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-home-ledger-stats b {
+  display: block;
+  max-width: 100%;
+  flex: none;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-home-ledger-stats b.is-long {
+  font-size: 11.5px;
+  letter-spacing: -.02em;
+}
+
+.pwa-v2 .pwa-home-ledger-eye {
+  display: grid;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  grid-column: 4;
+  place-items: center;
+  padding: 0;
+  color: var(--muted);
+  border: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-home-ledger-eye svg {
+  width: 19px;
+  height: 19px;
+}
+
+.pwa-v2 .pwa-home-view-all {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5px;
+  color: var(--ink-2);
+  border: 0;
+  border-top: 1px solid var(--desk-rule);
+  background: transparent;
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-home-view-all small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-home-view-all svg {
+  width: 16px;
+  height: 16px;
+  margin-left: 5px;
+}
+
+.pwa-v2 .pwa-home-empty p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.pwa-v2 .pwa-home-overview {
+  display: grid;
+  margin-top: auto;
+  border-top: 1px solid var(--desk-rule);
+  border-bottom: 1px solid var(--desk-rule);
+  background: color-mix(in srgb, var(--desk-paper-deep) 48%, transparent);
+}
+
+.pwa-v2 .pwa-home-overview > header {
+  display: none;
+}
+
+.pwa-v2 .pwa-home-overview > div {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-home-overview > div > span {
+  min-width: 0;
+  padding: 5px 9px;
+  border-right: 1px solid var(--desk-rule);
+}
+
+.pwa-v2 .pwa-home-overview > div > span:last-child {
+  border-right: 0;
+}
+
+.pwa-v2 .pwa-home-overview small,
+.pwa-v2 .pwa-home-overview b {
+  display: block;
+}
+
+.pwa-v2 .pwa-home-overview small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.pwa-v2 .pwa-home-overview b {
+  overflow: hidden;
+  margin-top: 1px;
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-home-quick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  border-top: 1px solid var(--desk-rule);
+  border-bottom: 1px solid var(--desk-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-home-quick button {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 4px;
+  color: var(--ink-2);
+  border: 0;
+  border-right: 1px solid var(--desk-rule);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 630;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-home-quick button:last-child {
+  border-right: 0;
+}
+
+.pwa-v2 .pwa-home-quick button:active {
+  color: var(--accent);
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-home-quick svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--accent);
+}
+
+/* 家庭与家庭详情。 */
+.pwa-v2 .pwa-root-page {
+  display: flex;
+  min-height: calc(100dvh - var(--pwa-nav-height) - 17px);
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pwa-v2 .pwa-root-heading {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 1px 7px;
+  border-bottom: 1px solid var(--desk-rule);
+}
+
+.pwa-v2 .pwa-root-heading h1 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 680;
+  letter-spacing: .035em;
+  line-height: 1.2;
+}
+
+.pwa-v2 .pwa-root-heading p {
+  overflow: hidden;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-family-heading-actions {
+  gap: 6px;
+}
+
+.pwa-v2 .pwa-family-heading-actions button,
+.pwa-v2 .pwa-root-heading > button {
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--ink-2);
+  border: 1px solid var(--desk-rule);
+  border-radius: 8px;
+  background: var(--desk-sheet);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.pwa-v2 .pwa-family-overview {
+  display: grid;
+  height: 128px;
+  min-height: 128px;
+  max-height: 128px;
+  grid-template-columns: minmax(88px, .68fr) minmax(0, 2.32fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--desk-rule-strong);
+  border-radius: 11px;
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-family-overview-total {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 13px;
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+.pwa-v2 .pwa-family-overview-total span,
+.pwa-v2 .pwa-family-overview-total small {
+  color: color-mix(in srgb, var(--accent-ink) 78%, transparent);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-family-overview-total strong {
+  margin: 2px 0 0;
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-size: 29px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.pwa-v2 .pwa-family-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  min-height: 0;
+  gap: 0;
+}
+
+.pwa-v2 .pwa-family-overview-grid article {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-areas:
+    "label label"
+    "value unit";
+  grid-template-columns: minmax(0, auto) auto;
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: end;
+  justify-content: start;
+  column-gap: 3px;
+  row-gap: 1px;
+  padding: 4px 10px;
+  border-left: 1px solid var(--desk-rule);
+  border-bottom: 1px solid var(--desk-rule);
+}
+
+.pwa-v2 .pwa-family-overview-grid article:nth-child(2n + 1) {
+  border-left: 0;
+}
+
+.pwa-v2 .pwa-family-overview-grid article:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.pwa-v2 .pwa-family-overview-grid span {
+  grid-area: label;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.pwa-v2 .pwa-family-overview-grid strong {
+  grid-area: value;
+  min-width: 0;
+  overflow: hidden;
+  margin-top: 0;
+  color: var(--ink);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-family-overview-grid small {
+  grid-area: unit;
+  align-self: end;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-family-overview-grid article.is-warning strong {
+  color: var(--accent);
+}
+
+.pwa-v2 .pwa-family-list-section,
+.pwa-v2 .pwa-family-activity,
+.pwa-v2 .pwa-family-assurance,
+.pwa-v2 .pwa-family-admin-section {
+  display: grid;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-family-list-section {
+  flex: 0 0 auto;
+  align-content: start;
+  margin-top: 0;
+}
+
+.pwa-v2 .pwa-family-list-section > header,
+.pwa-v2 .pwa-family-activity > header,
+.pwa-v2 .pwa-family-assurance > header {
+  display: flex;
+  min-height: 30px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 1px 4px;
+  border-bottom: 1px solid var(--desk-rule-strong);
+}
+
+.pwa-v2 .pwa-family-list-section > header h2 {
+  flex: none;
+}
+
+.pwa-v2 .pwa-family-list-section > header p {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-family-list-section > header h2,
+.pwa-v2 .pwa-family-activity > header strong,
+.pwa-v2 .pwa-family-assurance > header strong {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 690;
+}
+
+.pwa-v2 .pwa-family-list-section > header p,
+.pwa-v2 .pwa-family-activity > header small,
+.pwa-v2 .pwa-family-assurance > header small {
+  overflow: visible;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.pwa-v2 .pwa-family-assurance em {
+  overflow: visible;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.pwa-v2 .hero-book-art .book-seal {
+  width: max(17px, 34%);
+  min-width: 17px;
+  min-height: 17px;
+  font-size: clamp(10px, 3.6vw, 15px);
+}
+
+.pwa-v2 .pwa-family-list {
+  display: grid;
+  align-content: start;
+  gap: 0;
+}
+
+.pwa-v2 .pwa-family-list > button {
+  display: grid;
+  width: 100%;
+  min-height: 64px;
+  height: auto;
+  grid-template-columns: 34px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 7px 3px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--desk-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-family-list > button:active {
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-family-list-seal {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: 7px;
+  background: var(--desk-accent-wash);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pwa-v2 .pwa-family-list-copy {
+  display: block;
+  min-width: 0;
+}
+
+.pwa-v2 .pwa-family-list-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+}
+
+.pwa-v2 .pwa-family-list-title strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-family-list-title i,
+.pwa-v2 .pwa-family-list-title em,
+.pwa-v2 .pwa-family-list-backup {
+  flex: none;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1.3;
+}
+
+.pwa-v2 .pwa-family-list-title i,
+.pwa-v2 .pwa-family-list-title em {
+  color: var(--accent);
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-family-list-title em {
+  color: var(--ink-2);
+  background: var(--desk-paper-deep);
+}
+
+.pwa-v2 .pwa-family-list-backup {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.pwa-v2 .pwa-family-list-backup.is-warning {
+  color: var(--accent);
+}
+
+.pwa-v2 .pwa-family-list-summary {
+  display: block;
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-family-list > button > b {
+  color: var(--muted);
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.pwa-v2 .pwa-family-activity-list {
+  display: grid;
+}
+
+.pwa-v2 .pwa-family-activity-list article {
+  display: grid;
+  min-height: 58px;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 1px solid var(--desk-rule);
+}
+
+.pwa-v2 .pwa-family-activity-mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  color: var(--accent);
+  border-radius: 6px;
+  background: var(--desk-accent-wash);
+  font-family: var(--font-serif);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-family-activity-list strong,
+.pwa-v2 .pwa-family-activity-list small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-family-activity-list strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-family-activity-list small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-family-activity-list article > b {
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.pwa-v2 .pwa-root-action-list {
+  overflow: hidden;
+  border-top: 1px solid var(--desk-rule-strong);
+  border-bottom: 1px solid var(--desk-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-root-action-list > button {
+  display: grid;
+  width: 100%;
+  min-height: 54px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 3px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--desk-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-root-action-list > button:last-child {
+  border-bottom: 0;
+}
+
+.pwa-v2 .pwa-root-action-list strong,
+.pwa-v2 .pwa-root-action-list small {
+  display: block;
+}
+
+.pwa-v2 .pwa-root-action-list strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 680;
+}
+
+.pwa-v2 .pwa-root-action-list small {
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-root-action-list > button > b {
+  color: var(--muted);
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.pwa-v2 .pwa-family-detail-heading {
+  align-items: flex-start;
+}
+
+.pwa-v2 .pwa-family-detail-back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 3px;
+  padding: 0 5px 0 0;
+  color: var(--ink-2);
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-family-detail-back svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pwa-v2 .pwa-family-detail-summary {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.pwa-v2 .pwa-family-menu-list {
+  border-top: 1px solid var(--desk-rule-strong);
+  border-bottom: 1px solid var(--desk-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-family-menu-list > button {
+  min-height: 58px;
+  border-bottom: 1px solid var(--desk-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-family-menu-list strong {
+  font-size: 15px;
+}
+
+.pwa-v2 .pwa-family-menu-list small {
+  font-size: 13px;
+}
+
+/* 根导航。 */
+.pwa-v2 .pwa-home-nav {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  height: calc(var(--pwa-nav-height) + env(safe-area-inset-bottom, 0px));
+  max-width: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  padding:
+    3px max(8px, env(safe-area-inset-right, 0px))
+    max(3px, env(safe-area-inset-bottom, 0px))
+    max(8px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--desk-rule-strong);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--desk-sheet) 97%, transparent);
+  box-shadow: 0 -8px 22px color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.pwa-v2 .pwa-home-nav button {
+  position: relative;
+  display: flex;
+  min-height: 57px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--muted);
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 640;
+}
+
+.pwa-v2 .pwa-home-nav button svg {
+  width: 21px;
+  height: 21px;
+}
+
+.pwa-v2 .pwa-home-nav button.is-active {
+  color: var(--accent);
+  background: transparent;
+}
+
+.pwa-v2 .pwa-home-nav button.is-active::before {
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  width: 18px;
+  height: 2px;
+  border-radius: 999px;
+  content: "";
+  background: var(--accent);
+  transform: translateX(-50%);
+}
+
+/* 账簿外壳与底部五目的地。 */
+.pwa-v2 .pwa-app-bar {
+  min-height: calc(56px + env(safe-area-inset-top, 0px));
+  gap: 8px;
+  padding:
+    calc(6px + env(safe-area-inset-top, 0px))
+    max(12px, env(safe-area-inset-right, 0px))
+    6px
+    max(12px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--desk-rule-strong);
+  background: color-mix(in srgb, var(--desk-paper) 96%, transparent);
+}
+
+.pwa-v2 .pwa-app-home {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  color: var(--accent);
+}
+
+.pwa-v2 .pwa-app-home svg {
+  width: 21px;
+  height: 21px;
+}
+
+.pwa-v2 .pwa-app-ledger-switch {
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 720;
+  letter-spacing: -.015em;
+}
+
+.pwa-v2 .pwa-app-context p {
+  margin-top: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.pwa-v2 .pwa-app-more {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+}
+
+.pwa-v2 .pwa-app-more svg {
+  width: 21px;
+  height: 21px;
+}
+
+.pwa-v2 .pwa-app-menu {
+  overflow: hidden;
+  border: 1px solid var(--desk-rule-strong);
+  border-radius: 10px;
+  background: var(--desk-sheet);
+  box-shadow: var(--desk-shadow);
+}
+
+.pwa-v2 .pwa-app-menu button {
+  min-height: 48px;
+  border-radius: 0;
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-app-content {
+  width: min(100%, 620px);
+  background: var(--desk-paper);
+}
+
+.pwa-v2 .pwa-screen,
+.pwa-v2 #pwa-settings-page {
+  padding: 0 12px 84px;
+}
+
+.pwa-v2 .pwa-screen-title,
+.pwa-v2 .pwa-management-heading {
+  display: flex;
+  min-height: 51px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 1px;
+  border-bottom: 1px solid var(--desk-rule-strong);
+}
+
+.pwa-v2 .pwa-screen-title h1,
+.pwa-v2 .pwa-management-heading h1 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 680;
+  letter-spacing: .04em;
+  line-height: 1.2;
+}
+
+.pwa-v2 .pwa-screen-title p,
+.pwa-v2 .pwa-management-heading p {
+  margin: 1px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.pwa-v2 .pwa-page-menu,
+.pwa-v2 .pwa-batch-note,
+.pwa-v2 .pwa-management-heading > button {
+  min-height: 44px;
+  padding: 0 9px;
+  color: var(--ink-2);
+  border: 1px solid var(--desk-rule);
+  border-radius: 8px;
+  background: var(--desk-sheet);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.pwa-v2 .pwa-operator-button {
+  min-height: 44px;
+  color: var(--ink-2);
+  border: 1px solid var(--desk-rule);
+  border-radius: 9px;
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-operator-button > span {
+  color: var(--accent);
+  font-family: var(--font-serif);
+}
+
+.pwa-v2 .pwa-operator-button small {
+  font-size: 14px;
+}
+
+.pwa-v2 .mobile-app-nav {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  height: calc(var(--pwa-nav-height) + env(safe-area-inset-bottom, 0px));
+  min-height: 0;
+  max-width: none;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding:
+    3px max(7px, env(safe-area-inset-right, 0px))
+    max(3px, env(safe-area-inset-bottom, 0px))
+    max(7px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--desk-rule-strong);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--desk-sheet) 98%, transparent);
+  box-shadow: 0 -8px 22px color-mix(in srgb, var(--ink) 5%, transparent);
+  transform: none;
+}
+
+.pwa-v2 .mobile-app-tab {
+  position: relative;
+  display: flex;
+  min-height: 56px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: var(--muted);
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.pwa-v2 .mobile-app-icon {
+  display: grid;
+  width: 27px;
+  height: 25px;
+  place-items: center;
+  color: currentColor;
+  border-radius: 7px;
+  background: transparent;
+}
+
+.pwa-v2 .mobile-app-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pwa-v2 .mobile-app-tab.is-active {
+  color: var(--accent);
+  background: transparent;
+}
+
+.pwa-v2 .mobile-app-tab.is-active .mobile-app-icon {
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .mobile-app-tab::after {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: 2px;
+  border-radius: 999px;
+  content: "";
+  background: transparent;
+  transform: translateX(-50%);
+}
+
+.pwa-v2 .mobile-app-tab.is-active::after {
+  background: var(--accent);
+}
+
+.pwa-v2 #mobile-tab-query { order: 1; }
+.pwa-v2 #mobile-tab-ledger { order: 2; }
+.pwa-v2 #mobile-tab-entry { order: 3; }
+.pwa-v2 #mobile-tab-stats { order: 4; }
+.pwa-v2 #mobile-tab-settings { order: 5; }
+
+.pwa-v2 #mobile-tab-entry .mobile-app-icon {
+  width: 40px;
+  height: 27px;
+  margin-top: -7px;
+  color: var(--accent-ink);
+  border: 1px solid color-mix(in srgb, var(--accent) 78%, var(--ink));
+  border-radius: 10px;
+  background: var(--accent);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.pwa-v2 #mobile-tab-entry .mobile-app-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.pwa-v2 #mobile-tab-entry > span:last-child {
+  margin-top: 1px;
+}
+
+.pwa-v2 #mobile-tab-entry::after {
+  display: none;
+}
+
+/* 录入：深色回执和连续纸面表单。 */
+.pwa-v2 .pwa-entry-workspace {
+  display: grid;
+  gap: 7px;
+  padding-top: 7px;
+}
+
+.pwa-v2 .pwa-last-entry {
+  min-height: 84px;
+  margin: 0;
+  padding: 9px 12px;
+  color: color-mix(in srgb, var(--accent-ink) 96%, transparent);
+  border: 0;
+  border-radius: 9px;
+  background: var(--desk-ink-band);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--ink) 13%, transparent);
+}
+
+.pwa-v2 .pwa-last-entry > header {
+  display: flex;
+  min-height: 19px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-last-entry > header > .pwa-last-entry-label {
+  color: color-mix(in srgb, var(--accent-ink) 76%, transparent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.pwa-v2 .pwa-last-entry-total {
+  overflow: hidden;
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-last-entry-total small {
+  margin-left: 4px;
+  color: color-mix(in srgb, var(--accent-ink) 70%, transparent);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-last-entry .last-entry-main {
+  display: flex;
+  min-height: 27px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.pwa-v2 .pwa-last-entry .last-entry-main > div {
+  min-width: 0;
+}
+
+.pwa-v2 .pwa-last-entry .last-entry-main strong {
+  display: block;
+  overflow: hidden;
+  color: var(--accent-ink);
+  font-size: 17px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-last-entry .last-entry-main > b {
+  flex: none;
+  color: var(--gold-bright);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-last-entry .last-entry-main p,
+.pwa-v2 .pwa-last-entry .last-entry-note {
+  overflow: hidden;
+  margin: 1px 0 0;
+  color: color-mix(in srgb, var(--accent-ink) 70%, transparent);
+  font-size: 14px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-last-entry .last-entry-note {
+  display: flex;
+  gap: 8px;
+}
+
+.pwa-v2 .pwa-last-entry .last-entry-note time {
+  flex: none;
+  color: color-mix(in srgb, var(--gold-bright) 82%, var(--accent-ink));
+}
+
+.pwa-v2 .pwa-last-entry .last-entry-placeholder {
+  margin: 7px 0 0;
+  color: color-mix(in srgb, var(--accent-ink) 74%, transparent);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.pwa-v2 .pwa-entry-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--desk-rule-strong);
+  border-radius: 10px;
+  background: var(--desk-sheet);
+  box-shadow: none;
+}
+
+.pwa-v2 .pwa-form-section {
+  min-height: 0;
+  padding: 9px 11px;
+  border: 0;
+  border-bottom: 1px solid var(--desk-rule);
+  background: transparent;
+}
+
+.pwa-v2 .pwa-entry-form > .pwa-form-section:nth-of-type(3),
+.pwa-v2 .pwa-entry-form > .pwa-form-section:nth-of-type(4) {
+  grid-column: 1 / -1;
+}
+
+.pwa-v2 .pwa-form-section:last-of-type {
+  border-bottom: 0;
+}
+
+.pwa-v2 .pwa-form-section > label {
+  display: block;
+  margin: 0 0 4px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 680;
+  line-height: 1.25;
+}
+
+.pwa-v2 .pwa-name-field,
+.pwa-v2 .pwa-amount-field {
+  min-height: 48px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-name-field > span {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: 6px;
+  background: var(--desk-accent-wash);
+  font-family: var(--font-serif);
+}
+
+.pwa-v2 .pwa-name-field input {
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 620;
+}
+
+.pwa-v2 .pwa-name-field small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pwa-v2 .pwa-amount-field {
+  align-items: baseline;
+}
+
+.pwa-v2 .pwa-amount-field > span {
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 22px;
+}
+
+.pwa-v2 .pwa-amount-field input {
+  min-height: 46px;
+  color: var(--ink);
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+}
+
+.pwa-v2 .pwa-amount-field small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-amount-preview {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.pwa-v2 .pwa-quick-amounts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.pwa-v2 .pwa-quick-amounts button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 2px;
+  color: var(--ink-2);
+  border: 1px solid var(--desk-rule);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--desk-paper-deep) 55%, transparent);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-v2 .pwa-quick-amounts button:active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-segmented {
+  min-height: 40px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--desk-paper-deep);
+}
+
+.pwa-v2 .pwa-segmented label span {
+  min-height: 36px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-disclosure-row {
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-disclosure-row strong {
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-disclosure-row small {
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-entry-meta-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.pwa-v2 .pwa-entry-meta-actions .pwa-text-action {
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-entry-form > .pwa-entry-dock {
+  position: fixed;
+  z-index: 55;
+  right: 0;
+  bottom: calc(var(--pwa-nav-height) + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  display: grid;
+  width: min(100%, 620px);
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: 7px;
+  margin: 0 auto;
+  padding: 7px 12px;
+  border: 0;
+  border-top: 1px solid var(--desk-rule-strong);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--desk-sheet) 97%, transparent);
+  box-shadow: 0 -8px 20px color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.pwa-v2 .pwa-entry-dock button {
+  min-height: 46px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.pwa-v2 .pwa-entry-dock .pwa-skip-entry {
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-entry-dock button[type="submit"] {
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.pwa-v2 .pwa-entry-screen,
+.pwa-v2 .pwa-query-screen,
+.pwa-v2 .pwa-ledger-screen,
+.pwa-v2 .pwa-stats-screen,
+.pwa-v2 #pwa-settings-page {
+  animation: none;
+  transform: none;
+}
+
+.pwa-v2 .pwa-entry-screen {
+  padding-bottom: calc(146px + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: calc(146px + env(safe-area-inset-bottom, 0px));
+}
+
+/* 查询。 */
+.pwa-v2 .pwa-query-workspace {
+  display: grid;
+  gap: 6px;
+  padding-top: 7px;
+}
+
+.pwa-v2 .pwa-search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-search-field {
+  display: flex;
+  min-height: 48px;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border: 1px solid var(--desk-rule-strong);
+  border-radius: 9px;
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-search-field svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  color: var(--accent);
+}
+
+.pwa-v2 .pwa-search-field input {
+  min-width: 0;
+  min-height: 46px;
+  flex: 1;
+  color: var(--ink);
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+}
+
+.pwa-v2 .pwa-search-amount {
+  min-height: 44px;
+  grid-column: 1;
+  border: 1px solid var(--desk-rule);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--desk-paper-deep) 54%, transparent);
+}
+
+.pwa-v2 .pwa-search-amount input {
+  min-height: 42px;
+  font-size: 16px;
+}
+
+.pwa-v2 .pwa-filter-button {
+  min-height: 44px;
+  grid-column: 2;
+  border: 1px solid var(--desk-rule);
+  border-radius: 8px;
+  background: var(--desk-sheet);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-filter-sheet {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--desk-rule);
+  border-radius: 8px;
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-result-heading {
+  display: flex;
+  min-height: 37px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--desk-rule-strong);
+}
+
+.pwa-v2 .pwa-result-heading strong {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.pwa-v2 .pwa-result-heading span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-record-list {
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-record-row {
+  display: grid;
+  width: 100%;
+  min-height: 62px;
+  grid-template-columns: 30px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 3px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--desk-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-record-avatar {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  color: var(--accent);
+  border-radius: 7px 7px 7px 2px;
+  background: var(--desk-accent-wash);
+  font-family: var(--font-serif);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-record-copy {
+  display: block;
+  min-width: 0;
+}
+
+.pwa-v2 .pwa-record-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pwa-v2 .pwa-record-main strong,
+.pwa-v2 .pwa-record-main b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-record-main b {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-v2 .pwa-record-meta {
+  display: block;
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-row-chevron {
+  color: var(--muted);
+}
+
+/* 账页。 */
+.pwa-v2 .pwa-ledger-workspace {
+  display: grid;
+  gap: 6px;
+  padding-top: 7px;
+}
+
+.pwa-v2 .pwa-ledger-summary {
+  position: relative;
+  display: grid;
+  min-height: 70px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label number"
+    "amount amount"
+    "meta meta";
+  align-content: center;
+  gap: 0;
+  margin: 0;
+  padding: 8px 11px;
+  overflow: hidden;
+  border: 1px solid var(--desk-rule-strong);
+  border-radius: 9px;
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-ledger-summary > span {
+  grid-area: label;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 640;
+}
+
+.pwa-v2 .pwa-ledger-summary strong {
+  grid-area: amount;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 25px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.pwa-v2 .pwa-ledger-summary small {
+  grid-area: meta;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.pwa-v2 .pwa-ledger-summary::after {
+  grid-area: number;
+  color: var(--accent);
+  content: "账页";
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.pwa-v2 .pwa-page-toolbar {
+  display: grid;
+  min-height: 46px;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  border: 1px solid var(--desk-rule);
+  border-radius: 8px;
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-page-toolbar > button:not(.pwa-page-number) {
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 7px;
+}
+
+.pwa-v2 .pwa-page-number {
+  min-height: 40px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 680;
+}
+
+.pwa-v2 .pwa-page-number small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pwa-v2 .pwa-page-status {
+  margin: 0 2px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-ledger-list {
+  overflow: hidden;
+  border: 0;
+  border-top: 1px solid var(--desk-rule-strong);
+  border-bottom: 1px solid var(--desk-rule-strong);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-ledger-row {
+  display: grid;
+  width: 100%;
+  min-height: 60px;
+  grid-template-columns: 28px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 3px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--desk-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-ledger-index {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  color: var(--accent);
+  border-radius: 5px;
+  background: var(--desk-accent-wash);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-v2 .pwa-ledger-copy {
+  display: block;
+  min-width: 0;
+}
+
+.pwa-v2 .pwa-ledger-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pwa-v2 .pwa-ledger-main strong,
+.pwa-v2 .pwa-ledger-main b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-ledger-main b {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-v2 .pwa-ledger-meta {
+  display: block;
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-ledger-flags {
+  display: flex;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.pwa-v2 .pwa-ledger-flags i {
+  padding: 1px 4px;
+  color: var(--accent);
+  border-radius: 3px;
+  background: var(--desk-accent-wash);
+  font-size: 11px;
+  font-style: normal;
+}
+
+/* 统计。 */
+.pwa-v2 .pwa-stats-folio {
+  display: grid;
+  gap: 7px;
+  padding-top: 7px;
+}
+
+.pwa-v2 .pwa-stats-hero {
+  display: grid;
+  min-height: 100px;
+  gap: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--desk-rule-strong);
+  border-radius: 9px;
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-stats-hero > span {
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 640;
+}
+
+.pwa-v2 .pwa-stats-hero > strong {
+  margin: 1px 0 5px;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.12;
+}
+
+.pwa-v2 .pwa-stats-hero > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--desk-rule);
+}
+
+.pwa-v2 .pwa-stats-hero > div > span {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-stats-hero > div b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-v2 .pwa-stats-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--desk-rule);
+  border-radius: 8px;
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-stats-kpis article {
+  display: grid;
+  min-height: 61px;
+  gap: 1px;
+  padding: 7px 11px;
+  border-right: 1px solid var(--desk-rule);
+}
+
+.pwa-v2 .pwa-stats-kpis article:last-child {
+  border-right: 0;
+}
+
+.pwa-v2 .pwa-stats-kpis span,
+.pwa-v2 .pwa-stats-kpis small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-stats-kpis strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-stats-panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--desk-rule-strong);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-stats-panel > header {
+  display: flex;
+  min-height: 43px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 1px 5px;
+}
+
+.pwa-v2 .pwa-stats-panel > header h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 690;
+}
+
+.pwa-v2 .pwa-stats-panel > header p,
+.pwa-v2 .pwa-stats-panel > header > span {
+  margin: 1px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-stats-bar-row {
+  padding: 6px 1px;
+  border-bottom: 1px solid var(--desk-rule);
+}
+
+.pwa-v2 .pwa-stats-bar-row > div:first-child {
+  margin-bottom: 4px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-stats-bar-row b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-v2 .pwa-stats-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--desk-paper-deep);
+}
+
+.pwa-v2 .pwa-stats-track i {
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.pwa-v2 .pwa-stats-top-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pwa-v2 .pwa-stats-top-list li {
+  display: grid;
+  min-height: 44px;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  border-bottom: 1px solid var(--desk-rule);
+}
+
+.pwa-v2 .pwa-stats-top-list li > span {
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-stats-top-list li > strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-stats-top-list li > b {
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-v2 .pwa-stats-ledger-summary {
+  margin: 0;
+  padding: 8px 1px 4px;
+  border: 0;
+  border-top: 1px solid var(--desk-rule-strong);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-stats-ledger-summary > header {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-stats-ledger-summary > header b {
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-stats-ledger-summary h2 {
+  margin: 3px 0 2px;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 17px;
+}
+
+.pwa-v2 .pwa-stats-ledger-summary p {
+  margin: 1px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* 账簿设置与根设置。 */
+.pwa-v2 .pwa-settings-page.pwa-management-page {
+  min-height: calc(100dvh - var(--pwa-nav-height));
+  padding-bottom: 78px;
+}
+
+.pwa-v2 .pwa-management-heading {
+  margin-bottom: 7px;
+}
+
+.pwa-v2 .pwa-management-summary {
+  display: grid;
+  gap: 2px;
+  padding: 9px 11px;
+  border: 1px solid var(--desk-rule-strong);
+  border-radius: 9px;
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-management-id-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pwa-v2 .pwa-management-seal {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  border-radius: 6px;
+  background: var(--desk-sheet);
+  font-family: var(--font-serif);
+}
+
+.pwa-v2 .pwa-management-id {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pwa-v2 .pwa-management-state {
+  margin-left: auto;
+  padding: 2px 6px;
+  color: var(--accent);
+  border-radius: 4px;
+  background: var(--desk-sheet);
+  font-size: 12px;
+}
+
+.pwa-v2 .pwa-management-summary h2 {
+  overflow: hidden;
+  margin: 3px 0 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-management-summary > p {
+  overflow: hidden;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-management-figures {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 4px;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--desk-rule);
+}
+
+.pwa-v2 .pwa-management-figures span {
+  min-width: 0;
+}
+
+.pwa-v2 .pwa-management-figures b,
+.pwa-v2 .pwa-management-figures small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-management-figures b {
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-v2 .pwa-management-figures small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pwa-v2 .pwa-management-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 7px;
+  overflow: hidden;
+  border: 1px solid var(--desk-rule);
+  border-radius: 9px;
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-management-card-grid > button {
+  display: grid;
+  min-height: 68px;
+  grid-template-columns: 28px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  text-align: left;
+  border: 0;
+  border-right: 1px solid var(--desk-rule);
+  border-bottom: 1px solid var(--desk-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-management-card-grid > button:nth-child(2n) {
+  border-right: 0;
+}
+
+.pwa-v2 .pwa-management-card-grid > button:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.pwa-v2 .pwa-management-card-icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  color: var(--accent);
+  border-radius: 7px;
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-management-card-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pwa-v2 .pwa-management-card-grid strong,
+.pwa-v2 .pwa-management-card-grid small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-management-card-grid strong {
+  color: var(--ink);
+  font-size: 15.5px;
+}
+
+.pwa-v2 .pwa-management-card-grid small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pwa-v2 .pwa-management-card-grid > button > b {
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.pwa-v2 .pwa-management-detail {
+  display: grid;
+  gap: 9px;
+  padding-top: 1px;
+}
+
+.pwa-v2 .pwa-management-detail input:not([type="checkbox"]):not([type="range"]),
+.pwa-v2 .pwa-management-detail select,
+.pwa-v2 .pwa-management-detail textarea {
+  border-color: var(--desk-rule);
+  border-radius: 8px;
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-management-action-page {
+  overflow: hidden;
+  border: 1px solid var(--desk-rule);
+  border-radius: 9px;
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-management-action-page > button {
+  min-height: 56px;
+  border-bottom-color: var(--desk-rule);
+}
+
+.pwa-v2 .pwa-root-settings {
+  gap: 9px;
+}
+
+.pwa-v2 .pwa-root-settings .pwa-root-section {
+  display: grid;
+  gap: 4px;
+}
+
+.pwa-v2 .pwa-root-settings .pwa-root-section > header {
+  padding: 0 1px;
+}
+
+.pwa-v2 .pwa-root-settings .pwa-root-section > header h2 {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.pwa-v2 .pwa-root-settings .pwa-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--desk-rule);
+  border-radius: 9px;
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-root-settings .pwa-settings-tile {
+  min-height: 76px;
+  grid-template-columns: 27px minmax(0, 1fr) auto;
+  gap: 7px;
+  padding: 7px 9px;
+  border: 0;
+  border-right: 1px solid var(--desk-rule);
+  border-bottom: 1px solid var(--desk-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-root-settings .pwa-settings-tile:nth-child(2n),
+.pwa-v2 .pwa-root-settings .pwa-settings-tile.is-wide {
+  border-right: 0;
+}
+
+.pwa-v2 .pwa-root-settings .pwa-settings-tile.is-wide {
+  min-height: 66px;
+  grid-column: 1 / -1;
+}
+
+.pwa-v2 .pwa-root-settings .pwa-settings-tile:last-child {
+  border-bottom: 0;
+}
+
+.pwa-v2 .pwa-settings-icon {
+  width: 27px;
+  height: 27px;
+  border-radius: 7px;
+}
+
+.pwa-v2 .pwa-settings-copy strong {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.pwa-v2 .pwa-settings-copy small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.pwa-v2 .pwa-settings-context {
+  min-height: 50px;
+  border-top: 1px solid var(--desk-rule);
+  background: transparent;
+}
+
+.pwa-v2 .pwa-settings-admin-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.pwa-v2 .pwa-settings-admin-heading > button {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 7px;
+  color: var(--accent);
+  border: 1px solid var(--desk-rule);
+  border-radius: 8px;
+  background: var(--desk-sheet);
+  font-size: 13px;
+}
+
+.pwa-v2 .pwa-settings-admin-heading > button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pwa-v2 .pwa-settings-admin-heading > div {
+  min-width: 0;
+}
+
+.pwa-v2 .pwa-settings-admin-heading h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-settings-admin {
+  display: grid;
+  gap: 5px;
+}
+
+.pwa-v2 .pwa-settings-admin-list {
+  overflow: hidden;
+  border: 1px solid var(--desk-rule);
+  border-radius: 9px;
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-settings-admin-list > button {
+  min-height: 54px;
+  border-bottom-color: var(--desk-rule);
+}
+
+.pwa-v2 .pwa-settings-admin-list > button strong {
+  font-size: 15px;
+}
+
+.pwa-v2 .pwa-settings-admin-list > button small {
+  font-size: 12.5px;
+}
+
+/* 控件与表面精修
+   主操作保持朱砂实色，普通按钮统一为纸面次级控件；列表、分段控件和
+   底部导航补齐一致的按压反馈。这里只调整视觉层级，不改变短屏布局。 */
+:root.pwa-v2 {
+  --desk-control-radius: 10px;
+  --desk-primary-radius: 12px;
+  --desk-surface-radius: 12px;
+}
+
+.pwa-v2 button {
+  cursor: pointer;
+  transition:
+    color 140ms ease-out,
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    box-shadow 140ms ease-out,
+    transform 140ms ease-out;
+}
+
+.pwa-v2 button:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+
+.pwa-v2 .pwa-home-help-inline,
+.pwa-v2 .pwa-app-home,
+.pwa-v2 .pwa-app-more {
+  border-radius: var(--desk-control-radius);
+}
+
+.pwa-v2 .pwa-home-family-inline,
+.pwa-v2 .pwa-family-detail-back {
+  border-radius: var(--desk-control-radius);
+}
+
+.pwa-v2 .pwa-home-help-inline:active,
+.pwa-v2 .pwa-app-home:active,
+.pwa-v2 .pwa-app-more:active,
+.pwa-v2 .pwa-home-family-inline:active,
+.pwa-v2 .pwa-family-detail-back:active {
+  color: var(--accent);
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-home .pwa-home-categories {
+  border-color: var(--desk-rule-strong);
+  border-radius: var(--desk-surface-radius);
+  background: color-mix(in srgb, var(--desk-paper-deep) 72%, var(--desk-sheet));
+}
+
+.pwa-v2 .pwa-home .pwa-home-categories .cat-btn {
+  border-radius: 9px;
+}
+
+.pwa-v2 .pwa-home-categories .cat-btn.active {
+  color: var(--accent);
+  background: var(--desk-sheet);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.pwa-v2 .pwa-home-quick {
+  border: 1px solid var(--desk-rule);
+  border-radius: var(--desk-surface-radius);
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-home-quick button {
+  border-color: var(--desk-rule);
+}
+
+.pwa-v2 .pwa-home-quick button:active {
+  color: var(--accent);
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-home-create {
+  transition:
+    box-shadow 160ms ease-out,
+    filter 160ms ease-out,
+    transform 160ms ease-out;
+}
+
+.pwa-v2 .pwa-home-create:active {
+  filter: saturate(1.04);
+  transform: translateY(1px) scale(.997);
+}
+
+.pwa-v2 .pwa-home-create .choice-go {
+  border-radius: var(--desk-control-radius);
+}
+
+.pwa-v2 .pwa-home-ledger {
+  transition:
+    background-color 140ms ease-out,
+    box-shadow 140ms ease-out,
+    transform 140ms ease-out;
+}
+
+.pwa-v2 .pwa-home-ledger:active {
+  transform: translateY(1px);
+}
+
+.pwa-v2 .pwa-family-heading-actions button,
+.pwa-v2 .pwa-root-heading > button,
+.pwa-v2 .pwa-page-menu,
+.pwa-v2 .pwa-batch-note,
+.pwa-v2 .pwa-management-heading > button,
+.pwa-v2 .pwa-operator-button,
+.pwa-v2 .pwa-cross-search,
+.pwa-v2 .pwa-filter-button,
+.pwa-v2 .pwa-settings-admin-heading > button {
+  color: var(--ink-2);
+  border: 1px solid var(--desk-rule);
+  border-radius: var(--desk-control-radius);
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-family-heading-actions button:active,
+.pwa-v2 .pwa-root-heading > button:active,
+.pwa-v2 .pwa-page-menu:active,
+.pwa-v2 .pwa-batch-note:active,
+.pwa-v2 .pwa-management-heading > button:active,
+.pwa-v2 .pwa-operator-button:active,
+.pwa-v2 .pwa-cross-search:active,
+.pwa-v2 .pwa-filter-button:active,
+.pwa-v2 .pwa-settings-admin-heading > button:active {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--desk-rule));
+  background: var(--desk-accent-wash);
+  transform: translateY(1px);
+}
+
+.pwa-v2 .pwa-filter-button.is-active {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--desk-rule));
+  background: var(--desk-accent-wash);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .pwa-v2 .pwa-family-heading-actions button:hover,
+  .pwa-v2 .pwa-root-heading > button:hover,
+  .pwa-v2 .pwa-page-menu:hover,
+  .pwa-v2 .pwa-batch-note:hover,
+  .pwa-v2 .pwa-management-heading > button:hover,
+  .pwa-v2 .pwa-operator-button:hover,
+  .pwa-v2 .pwa-cross-search:hover,
+  .pwa-v2 .pwa-filter-button:hover,
+  .pwa-v2 .pwa-settings-admin-heading > button:hover {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--desk-sheet) 72%, var(--desk-accent-wash));
+  }
+
+  .pwa-v2 .pwa-home-quick button:hover,
+  .pwa-v2 .pwa-quick-amounts button:hover {
+    color: var(--accent);
+    background: var(--desk-accent-wash);
+  }
+}
+
+.pwa-v2 .pwa-home-view-all {
+  min-height: 44px;
+  margin-top: 3px;
+  padding: 0 11px;
+  border: 1px solid var(--desk-rule);
+  border-radius: var(--desk-control-radius);
+  background: color-mix(in srgb, var(--desk-paper-deep) 48%, transparent);
+}
+
+.pwa-v2 .pwa-home-view-all:active {
+  color: var(--accent);
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-last-entry,
+.pwa-v2 .pwa-entry-form {
+  border-radius: var(--desk-surface-radius);
+}
+
+.pwa-v2 .pwa-quick-amounts {
+  gap: 5px;
+}
+
+.pwa-v2 .pwa-quick-amounts button {
+  border-color: var(--desk-rule);
+  border-radius: var(--desk-control-radius);
+  background: color-mix(in srgb, var(--desk-paper-deep) 48%, var(--desk-sheet));
+  font-weight: 620;
+}
+
+.pwa-v2 .pwa-quick-amounts button:active {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--desk-rule));
+  background: var(--desk-accent-wash);
+  transform: translateY(1px);
+}
+
+.pwa-v2 .pwa-segmented {
+  border: 1px solid var(--desk-rule);
+  border-radius: var(--desk-control-radius);
+}
+
+.pwa-v2 .pwa-segmented label span {
+  border-radius: 8px;
+}
+
+.pwa-v2 .pwa-entry-dock button {
+  color: var(--ink-2);
+  border: 1px solid var(--desk-rule);
+  border-radius: var(--desk-control-radius);
+  background: var(--desk-sheet);
+  font-weight: 680;
+}
+
+.pwa-v2 .pwa-entry-dock button:active:not(:disabled) {
+  background: var(--desk-accent-wash);
+  transform: translateY(1px);
+}
+
+.pwa-v2 .pwa-entry-dock button[type="submit"] {
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  border-radius: var(--desk-primary-radius);
+  background: var(--accent);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 20%, transparent);
+  font-size: 16px;
+  font-weight: 740;
+}
+
+.pwa-v2 .pwa-entry-dock button[type="submit"]:active:not(:disabled) {
+  border-color: var(--accent-press);
+  background: var(--accent-press);
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+@media (hover: hover) {
+  .pwa-v2 .pwa-entry-dock button[type="submit"]:hover:not(:disabled) {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+  }
+}
+
+.pwa-v2 .pwa-search-field,
+.pwa-v2 .pwa-search-amount,
+.pwa-v2 .pwa-filter-button,
+.pwa-v2 .pwa-filter-sheet {
+  border-radius: var(--desk-control-radius);
+}
+
+.pwa-v2 .pwa-search-field,
+.pwa-v2 .pwa-filter-sheet {
+  border-color: var(--desk-rule-strong);
+  background: var(--desk-sheet);
+}
+
+.pwa-v2 .pwa-search-amount {
+  border-color: var(--desk-rule);
+  background: color-mix(in srgb, var(--desk-paper-deep) 42%, var(--desk-sheet));
+}
+
+.pwa-v2 .pwa-filter-sheet {
+  padding: 10px;
+}
+
+.pwa-v2 .pwa-page-toolbar {
+  min-height: 50px;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 2px;
+  padding: 3px;
+  border-color: var(--desk-rule-strong);
+  border-radius: var(--desk-surface-radius);
+}
+
+.pwa-v2 .pwa-page-toolbar > button:not(.pwa-page-number) {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 9px;
+}
+
+.pwa-v2 .pwa-page-toolbar > button:not(.pwa-page-number):active:not(:disabled) {
+  color: var(--accent);
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-page-number {
+  min-height: 42px;
+  border-radius: 9px;
+}
+
+.pwa-v2 .pwa-page-number:active {
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-page-toolbar > button:disabled {
+  color: var(--muted);
+  background: transparent;
+  opacity: .42;
+}
+
+.pwa-v2 .pwa-page-jump {
+  border-radius: var(--desk-control-radius);
+}
+
+.pwa-v2 .pwa-ledger-summary,
+.pwa-v2 .pwa-stats-hero,
+.pwa-v2 .pwa-stats-kpis {
+  border-radius: var(--desk-surface-radius);
+}
+
+.pwa-v2 .pwa-stats-hero {
+  border-color: var(--desk-rule-strong);
+  background: color-mix(in srgb, var(--desk-accent-wash) 82%, var(--desk-sheet));
+}
+
+.pwa-v2 .pwa-stats-kpis {
+  border-color: var(--desk-rule-strong);
+}
+
+.pwa-v2 .pwa-management-summary {
+  border-radius: var(--desk-surface-radius);
+}
+
+.pwa-v2 .pwa-management-card-grid,
+.pwa-v2 .pwa-management-action-page,
+.pwa-v2 .pwa-settings-admin-list,
+.pwa-v2 .pwa-app-menu {
+  border-color: var(--desk-rule);
+  border-radius: var(--desk-surface-radius);
+}
+
+.pwa-v2 .pwa-root-settings .pwa-settings-grid {
+  border-color: var(--desk-rule);
+  border-radius: var(--desk-surface-radius);
+}
+
+.pwa-v2 .pwa-family-detail-summary {
+  border-radius: var(--desk-surface-radius);
+}
+
+.pwa-v2 .pwa-family-list > button,
+.pwa-v2 .pwa-family-menu-list > button,
+.pwa-v2 .pwa-root-action-list > button,
+.pwa-v2 .pwa-management-card-grid > button,
+.pwa-v2 .pwa-management-action-page > button,
+.pwa-v2 .pwa-settings-admin-list > button,
+.pwa-v2 .pwa-app-menu button,
+.pwa-v2 .pwa-record-row,
+.pwa-v2 .pwa-ledger-row {
+  transition:
+    color 140ms ease-out,
+    background-color 140ms ease-out;
+}
+
+.pwa-v2 .pwa-family-list > button:active,
+.pwa-v2 .pwa-family-menu-list > button:active,
+.pwa-v2 .pwa-root-action-list > button:active,
+.pwa-v2 .pwa-management-card-grid > button:active,
+.pwa-v2 .pwa-management-action-page > button:active,
+.pwa-v2 .pwa-settings-admin-list > button:active,
+.pwa-v2 .pwa-app-menu button:active,
+.pwa-v2 .pwa-root-settings .pwa-settings-tile:active,
+.pwa-v2 .pwa-record-row:active,
+.pwa-v2 .pwa-ledger-row:active {
+  background: var(--desk-accent-wash);
+}
+
+@media (hover: hover) {
+  .pwa-v2 .pwa-family-list > button:hover,
+  .pwa-v2 .pwa-family-menu-list > button:hover,
+  .pwa-v2 .pwa-root-action-list > button:hover,
+  .pwa-v2 .pwa-management-card-grid > button:hover,
+  .pwa-v2 .pwa-management-action-page > button:hover,
+  .pwa-v2 .pwa-settings-admin-list > button:hover,
+  .pwa-v2 .pwa-app-menu button:hover,
+  .pwa-v2 .pwa-root-settings .pwa-settings-tile:hover,
+  .pwa-v2 .pwa-record-row:hover,
+  .pwa-v2 .pwa-ledger-row:hover {
+    background: color-mix(in srgb, var(--desk-accent-wash) 48%, transparent);
+  }
+}
+
+.pwa-v2 .pwa-home-nav button svg {
+  width: 29px;
+  height: 25px;
+  padding: 3px;
+  border-radius: 8px;
+  transition:
+    color 140ms ease-out,
+    background-color 140ms ease-out;
+}
+
+.pwa-v2 .pwa-home-nav button.is-active svg {
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-home-nav button:active svg,
+.pwa-v2 .mobile-app-tab:active .mobile-app-icon {
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .mobile-app-tab.is-active:not(#mobile-tab-entry) .mobile-app-icon {
+  background: var(--desk-accent-wash);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.pwa-v2 .mobile-app-tab:active:not(#mobile-tab-entry) .mobile-app-icon {
+  background: color-mix(in srgb, var(--desk-accent-wash) 76%, var(--desk-paper-deep));
+}
+
+/* 响应式尺寸。 */
+@media (min-width: 600px) {
+  .pwa-v2 .pwa-home-main,
+  .pwa-v2 .pwa-app-content,
+  .pwa-v2 #pwa-settings-page {
+    width: min(100%, 640px);
+  }
+
+  .pwa-v2 .pwa-home-main {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .pwa-v2 .pwa-home-create {
+    min-height: 138px;
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .pwa-v2 .pwa-home-create .hero-book-art {
+    width: 84px;
+    height: 108px;
+  }
+
+  .pwa-v2 .pwa-home-create .hero-book-art .book {
+    width: 74px;
+    height: 100px;
+  }
+
+  .pwa-v2 .pwa-home-ledger {
+    height: 88px;
+    min-height: 88px;
+    grid-template-columns: 31px minmax(0, 1fr) 150px 44px;
+    column-gap: 7px;
+  }
+
+  .pwa-v2 .pwa-home-ledger-top > strong {
+    font-size: 15.5px;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    row-gap: 1px;
+    padding-top: 18px;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats > span:first-child {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats > span:last-child {
+    grid-row: 2;
+    grid-column: 1;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats > span {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats b.is-long {
+    font-size: 14px;
+  }
+
+  .pwa-v2 .pwa-family-overview {
+    height: 128px;
+    min-height: 128px;
+    max-height: 128px;
+  }
+
+  .pwa-v2 .pwa-family-overview-total {
+    min-height: 0;
+  }
+
+  .pwa-v2 .pwa-family-overview-grid article {
+    min-height: 0;
+  }
+
+  .pwa-v2 .pwa-entry-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  }
+
+  .pwa-v2 .pwa-quick-amounts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 699px), (max-height: 520px) and (orientation: landscape) {
+  /* 编号独占右上角；金额与人数在下方各占一行，避免和编号共用顶部基线。 */
+  .pwa-v2 .pwa-home-ledger-stats {
+    padding-top: 20px;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats small {
+    display: none;
+  }
+}
+
+@media (max-width: 699px) and (orientation: portrait) {
+  /* 手机竖屏按姓名、金额、确认的自然顺序单列排布，避免两栏输入框过窄。 */
+  .pwa-v2 .pwa-entry-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pwa-v2 .pwa-entry-form > .pwa-form-section:nth-of-type(1),
+  .pwa-v2 .pwa-entry-form > .pwa-form-section:nth-of-type(2),
+  .pwa-v2 .pwa-entry-form > .pwa-form-section:nth-of-type(3),
+  .pwa-v2 .pwa-entry-form > .pwa-form-section:nth-of-type(4) {
+    grid-row: auto;
+    grid-column: 1;
+  }
+
+  .pwa-v2 .pwa-quick-amounts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 360px) {
+  .pwa-v2 .pwa-home-main {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .pwa-v2 .pwa-home-desk {
+    gap: 4px;
+  }
+
+  .pwa-v2 .pwa-home-intro {
+    min-height: 72px;
+    padding-bottom: 4px;
+  }
+
+  .pwa-v2 .pwa-home-title-line h1 {
+    font-size: 22px;
+  }
+
+  .pwa-v2 .pwa-home-family-inline b {
+    max-width: 72px;
+  }
+
+  .pwa-v2 .pwa-home-count-copy {
+    font-size: 12px;
+  }
+
+  .pwa-v2 .pwa-home .pwa-home-categories {
+    min-height: 48px;
+    height: 48px;
+    max-height: 48px;
+  }
+
+  .pwa-v2 .pwa-home .pwa-home-categories .cat-btn {
+    min-height: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .pwa-v2 .pwa-home .pwa-home-create.choice-card {
+    height: 112px;
+    min-height: 112px;
+    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1px 8px;
+    padding: 10px 9px;
+  }
+
+  .pwa-v2 .pwa-home-create .hero-book-art {
+    width: 56px;
+    height: 82px;
+  }
+
+  .pwa-v2 .pwa-home-create .hero-book-art .book {
+    width: 50px;
+    height: 74px;
+  }
+
+  .pwa-v2 .pwa-home-create-copy {
+    align-self: start;
+    padding-top: 0;
+  }
+
+  .pwa-v2 .pwa-home-create .choice-kicker {
+    font-size: 12px;
+  }
+
+  .pwa-v2 .pwa-home-create .choice-title {
+    font-size: 20px;
+  }
+
+  .pwa-v2 .pwa-home-create .choice-desc {
+    font-size: 14px;
+  }
+
+  .pwa-v2 .pwa-home-create .choice-go {
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .pwa-v2 .pwa-home-recent-head p {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-home-ledger {
+    height: 70px;
+    min-height: 70px;
+    grid-template-columns: 0 minmax(0, 1fr) 86px 44px;
+    column-gap: 4px;
+    padding: 4px 0 4px 3px;
+  }
+
+  /* 320px 首页优先保住完整账簿名；册页图标是有装饰性的次要信息，可在这里隐藏。 */
+  .pwa-v2 .pwa-home-ledger-mark {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-home-ledger-number {
+    top: 2px;
+    right: 44px;
+    max-width: 52px;
+  }
+
+  .pwa-v2 .pwa-home-ledger-top {
+    padding-right: 0;
+  }
+
+  .pwa-v2 .pwa-home-ledger-top > strong {
+    font-size: 14px;
+    text-wrap: wrap;
+    white-space: normal;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    row-gap: 1px;
+    padding-top: 19px;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats > span {
+    align-items: flex-end;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats > span:first-child,
+  .pwa-v2 .pwa-home-ledger-stats > span:last-child {
+    grid-column: 1;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats > span:first-child {
+    grid-row: 1;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats > span:last-child {
+    grid-row: 2;
+  }
+
+  .pwa-v2 .pwa-home-ledger-meta {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats small {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats b {
+    font-size: 14px;
+  }
+
+  .pwa-v2 .pwa-home-ledger-eye {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pwa-v2 .pwa-home-overview,
+  .pwa-v2 .pwa-home-quick {
+    display: none !important;
+  }
+
+  .pwa-v2 .pwa-screen,
+  .pwa-v2 #pwa-settings-page {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .pwa-v2 .pwa-home-view-all {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-entry-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pwa-v2 .pwa-family-page,
+  .pwa-v2 .pwa-root-settings {
+    gap: 5px;
+  }
+
+  .pwa-v2 .pwa-root-settings .pwa-root-heading {
+    min-height: 46px;
+    padding-bottom: 5px;
+  }
+
+  .pwa-v2 .pwa-root-settings .pwa-root-section {
+    gap: 2px;
+  }
+
+  .pwa-v2 .pwa-root-settings .pwa-settings-tile {
+    min-height: 64px;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    padding: 5px 7px;
+  }
+
+  .pwa-v2 .pwa-root-settings .pwa-settings-tile.is-wide {
+    min-height: 56px;
+  }
+
+  .pwa-v2 .pwa-root-settings .pwa-settings-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .pwa-v2 .pwa-root-settings .pwa-settings-context {
+    display: none;
+  }
+
+  .pwa-v2 #pwa-settings-page {
+    padding-bottom: 0;
+  }
+
+  .pwa-v2 #pwa-settings-page .pwa-management-summary {
+    margin-bottom: 4px;
+    padding: 6px 10px;
+  }
+
+  .pwa-v2 .pwa-home-nav button,
+  .pwa-v2 .mobile-app-tab {
+    font-size: 12px;
+  }
+
+  .pwa-v2 .pwa-management-card-grid > button {
+    /* 320×568 下五项入口占三行；56px 仍高于触控下限，并给底栏留出安全间距。 */
+    min-height: 56px;
+    padding-right: 7px;
+    padding-left: 7px;
+  }
+
+  .pwa-v2 .pwa-management-card-grid small {
+    font-size: 14px;
+  }
+
+  .pwa-v2 .pwa-management-footnote {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-family-overview {
+    height: 120px;
+    min-height: 120px;
+    max-height: 120px;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .pwa-v2 {
+    --pwa-nav-height: 54px;
+  }
+
+  .pwa-v2 .pwa-app-content {
+    width: min(100%, 800px);
+  }
+
+  .pwa-v2 .pwa-home-main {
+    width: min(100%, 860px);
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .pwa-v2 .pwa-home-desk {
+    display: grid;
+    min-height: calc(100dvh - 54px - 20px);
+    grid-template-columns: minmax(280px, .92fr) minmax(0, 1.08fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "intro recent"
+      "categories recent"
+      "create recent";
+    gap: 4px 10px;
+    align-content: start;
+  }
+
+  .pwa-v2 .pwa-home-intro { grid-area: intro; }
+  .pwa-v2 .pwa-home-categories { grid-area: categories; }
+  .pwa-v2 .pwa-home-create { grid-area: create; min-height: 104px; }
+  .pwa-v2 .pwa-home-recent { grid-area: recent; align-self: start; }
+
+  .pwa-v2 .pwa-home-ledger {
+    height: 88px;
+    min-height: 88px;
+    grid-template-columns: 28px minmax(0, 1fr) 92px 44px;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    row-gap: 1px;
+    padding-top: 20px;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats small {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats > span:first-child,
+  .pwa-v2 .pwa-home-ledger-stats > span:last-child {
+    grid-column: 1;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats > span:first-child {
+    grid-row: 1;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats > span:last-child {
+    grid-row: 2;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats b.is-long {
+    font-size: 11.5px;
+  }
+
+  .pwa-v2 .pwa-home .pwa-home-create.choice-card {
+    min-height: 112px;
+    padding: 12px;
+  }
+
+  .pwa-v2 .pwa-home-create-copy {
+    align-self: start;
+    padding-top: 0;
+  }
+
+  .pwa-v2 .pwa-home-overview,
+  .pwa-v2 .pwa-home-quick {
+    display: none !important;
+  }
+
+  .pwa-v2 .pwa-home-view-all {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-entry-form {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  }
+
+  .pwa-v2 .pwa-entry-form > .pwa-form-section {
+    grid-row: auto;
+    grid-column: auto;
+  }
+
+  .pwa-v2 .pwa-entry-form > .pwa-form-section:nth-of-type(1) {
+    grid-row: 1;
+    grid-column: 1;
+    border-right: 1px solid var(--desk-rule);
+  }
+
+  .pwa-v2 .pwa-entry-form > .pwa-form-section:nth-of-type(2) {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .pwa-v2 .pwa-entry-form > .pwa-form-section:nth-of-type(3) {
+    grid-row: 2;
+    grid-column: 1;
+    border-right: 1px solid var(--desk-rule);
+  }
+
+  .pwa-v2 .pwa-entry-form > .pwa-form-section:nth-of-type(4) {
+    grid-row: 2;
+    grid-column: 2;
+  }
+
+  .pwa-v2 .pwa-entry-form > .pwa-entry-dock {
+    position: static;
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+
+  .pwa-v2 .pwa-entry-screen {
+    padding-bottom: 14px;
+    scroll-padding-bottom: 14px;
+  }
+
+  .pwa-v2 .pwa-search-form {
+    grid-template-columns: minmax(0, 1fr) 126px 72px;
+  }
+
+  .pwa-v2 .pwa-search-field {
+    grid-column: 1;
+  }
+
+  .pwa-v2 .pwa-search-amount {
+    grid-column: 2;
+  }
+
+  .pwa-v2 .pwa-filter-button {
+    grid-column: 3;
+  }
+
+  .pwa-v2 .pwa-ledger-workspace {
+    gap: 3px;
+    padding-top: 3px;
+  }
+
+  .pwa-v2 .pwa-ledger-summary {
+    min-height: 50px;
+    padding: 4px 9px;
+  }
+
+  .pwa-v2 .pwa-ledger-summary strong {
+    font-size: 20px;
+  }
+
+  .pwa-v2 .pwa-page-toolbar {
+    min-height: 38px;
+  }
+
+  .pwa-v2 .pwa-page-toolbar > button:not(.pwa-page-number),
+  .pwa-v2 .pwa-page-number {
+    min-height: 36px;
+  }
+
+  .pwa-v2 .pwa-page-status {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-ledger-row {
+    min-height: 48px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+
+  .pwa-v2 .pwa-ledger-screen .pwa-screen-title {
+    min-height: 44px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+
+  .pwa-v2 .pwa-settings-page.pwa-management-page.is-overview {
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    grid-template-areas:
+      "heading heading"
+      "summary cards"
+      "footnote footnote";
+    align-content: start;
+    gap: 6px 10px;
+    padding-bottom: 10px;
+  }
+
+  .pwa-v2 .pwa-management-page.is-overview .pwa-management-heading {
+    grid-area: heading;
+    min-height: 44px;
+    margin: 0;
+    padding: 3px 1px;
+  }
+
+  .pwa-v2 .pwa-management-page.is-overview .pwa-management-summary {
+    align-self: stretch;
+    grid-area: summary;
+    margin: 0;
+    padding: 8px 10px;
+  }
+
+  .pwa-v2 .pwa-management-page.is-overview .pwa-management-card-grid {
+    align-self: start;
+    grid-area: cards;
+    margin: 0;
+  }
+
+  .pwa-v2 .pwa-management-page.is-overview .pwa-management-card-grid > button {
+    min-height: 54px;
+  }
+
+  .pwa-v2 .pwa-management-page.is-overview .pwa-management-footnote {
+    grid-area: footnote;
+    margin: 0;
+    overflow: hidden;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pwa-v2 .pwa-root-settings {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "heading heading heading"
+      "app public data"
+      "context context context";
+    align-content: start;
+    gap: 4px 8px;
+  }
+
+  .pwa-v2 .pwa-root-settings > .pwa-root-heading {
+    grid-area: heading;
+    min-height: 42px;
+    padding-bottom: 4px;
+  }
+
+  .pwa-v2 .pwa-root-settings > .pwa-root-section:nth-of-type(1) {
+    grid-area: app;
+  }
+
+  .pwa-v2 .pwa-root-settings > .pwa-root-section:nth-of-type(2) {
+    grid-area: public;
+  }
+
+  .pwa-v2 .pwa-root-settings > .pwa-root-section:nth-of-type(3) {
+    grid-area: data;
+  }
+
+  .pwa-v2 .pwa-root-settings.is-admin-detail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "heading"
+      "admin";
+  }
+
+  .pwa-v2 .pwa-root-settings.is-admin-detail > .pwa-root-heading {
+    grid-area: heading;
+  }
+
+  .pwa-v2 .pwa-root-settings.is-admin-detail > .pwa-settings-admin {
+    grid-area: admin;
+  }
+
+  .pwa-v2 .pwa-root-settings.is-admin-detail .pwa-settings-admin-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pwa-v2 .pwa-root-settings.is-admin-detail .pwa-settings-admin-list > button:nth-child(odd) {
+    border-right: 1px solid var(--desk-rule);
+  }
+
+  .pwa-v2 .pwa-root-settings.is-admin-detail .pwa-settings-admin-list > button:nth-child(2n) {
+    border-left: 0;
+  }
+
+  .pwa-v2 .pwa-root-settings .pwa-settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pwa-v2 .pwa-root-settings .pwa-settings-tile,
+  .pwa-v2 .pwa-root-settings .pwa-settings-tile.is-wide {
+    min-height: 48px;
+    grid-column: auto;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    padding: 4px 7px;
+    border-right: 0;
+  }
+
+  .pwa-v2 .pwa-root-settings .pwa-settings-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .pwa-v2 .pwa-root-settings .pwa-settings-context {
+    grid-area: context;
+    display: none;
+  }
+
+  .pwa-v2 .mobile-app-tab {
+    min-height: 48px;
+    flex-direction: row;
+    gap: 4px;
+  }
+
+  .pwa-v2 .pwa-family-page .pwa-family-activity {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-family-overview {
+    height: 110px;
+    min-height: 110px;
+    max-height: 110px;
+  }
+
+  .pwa-v2 .pwa-family-overview-grid article {
+    min-height: 0;
+  }
+
+  .pwa-v2 .pwa-family-page .pwa-root-heading {
+    min-height: 44px;
+  }
+
+  .pwa-v2 .pwa-family-page:not(.is-detail) {
+    display: grid;
+    grid-template-columns: minmax(280px, .92fr) minmax(0, 1.08fr);
+    grid-template-areas:
+      "heading heading"
+      "overview tools"
+      "assurance assurance";
+    align-content: start;
+    gap: 6px 10px;
+  }
+
+  .pwa-v2 .pwa-family-page:not(.is-detail) > .pwa-root-heading {
+    grid-area: heading;
+  }
+
+  .pwa-v2 .pwa-family-page:not(.is-detail) .pwa-family-overview {
+    grid-area: overview;
+  }
+
+  .pwa-v2 .pwa-family-page:not(.is-detail) .pwa-family-list-section,
+  .pwa-v2 .pwa-family-page:not(.is-detail) .pwa-family-admin-section {
+    grid-area: tools;
+    align-self: start;
+  }
+
+  .pwa-v2 .pwa-family-page:not(.is-detail) .pwa-family-activity,
+  .pwa-v2 .pwa-family-page:not(.is-detail) .pwa-family-assurance {
+    grid-area: assurance;
+  }
+
+  .pwa-v2 .pwa-family-admin-section .pwa-root-action-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+    border: 1px solid var(--desk-rule);
+    border-radius: 9px;
+    background: var(--desk-sheet);
+  }
+
+  .pwa-v2 .pwa-family-admin-section .pwa-root-action-list > button {
+    min-height: 48px;
+    border-right: 1px solid var(--desk-rule);
+    border-bottom: 1px solid var(--desk-rule);
+  }
+
+  .pwa-v2 .pwa-family-admin-section .pwa-root-action-list > button:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .pwa-v2 .pwa-family-admin-section .pwa-root-action-list > button:last-child {
+    border-bottom: 0;
+  }
+
+  .pwa-v2 .pwa-family-page.is-detail {
+    display: grid;
+    grid-template-columns: minmax(260px, .86fr) minmax(0, 1.14fr);
+    grid-template-areas:
+      "heading heading"
+      "summary menu";
+    align-content: start;
+    gap: 6px 10px;
+  }
+
+  .pwa-v2 .pwa-family-page.is-detail > .pwa-family-detail-heading {
+    grid-area: heading;
+  }
+
+  .pwa-v2 .pwa-family-page.is-detail > .pwa-family-detail-summary {
+    grid-area: summary;
+    align-self: start;
+  }
+
+  .pwa-v2 .pwa-family-page.is-detail > .pwa-family-menu-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-area: menu;
+    overflow: hidden;
+    border: 1px solid var(--desk-rule);
+    border-radius: 9px;
+    background: var(--desk-sheet);
+  }
+
+  .pwa-v2 .pwa-family-page.is-detail .pwa-family-menu-list > button {
+    min-height: 64px;
+    border-right: 1px solid var(--desk-rule);
+    border-bottom: 1px solid var(--desk-rule);
+  }
+
+  .pwa-v2 .pwa-family-page.is-detail .pwa-family-menu-list > button:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .pwa-v2 .pwa-family-page.is-detail .pwa-family-menu-list > button:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 521px) {
+  .pwa-v2 .pwa-home-main,
+  .pwa-v2 .pwa-app-content,
+  .pwa-v2 #pwa-settings-page {
+    width: min(100%, 700px);
+  }
+
+  .pwa-v2 .pwa-home-ledger {
+    grid-template-columns: 36px minmax(0, 1fr) 154px 44px;
+  }
+
+  .pwa-v2 .pwa-home-ledger-stats {
+    gap: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-v2 button,
+  .pwa-v2 .pwa-home-create,
+  .pwa-v2 .pwa-home-ledger,
+  .pwa-v2 .pwa-home-nav button svg {
+    transition: none;
+  }
+
+  .pwa-v2 .pwa-home-create:active {
+    transform: none;
+  }
+}
+
+/* 首页最终装配层
+   固定首页只占可视区，账簿库、家庭和设置仍保留正常滚动。最近账簿是
+   独立卡片而非连体账页，圆角与间距也帮助用户快速分清每一笔入口。 */
+.pwa-v2 .pwa-home-main:not(.is-scroll-view) {
+  height: calc(100dvh - var(--pwa-nav-height) - env(safe-area-inset-bottom, 0px));
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pwa-v2 .pwa-home-desk:not(.is-library-view) {
+  height: 100%;
+  min-height: 0;
+}
+
+.pwa-v2 .pwa-home .pwa-home-create.choice-card {
+  border-radius: 18px;
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--accent) 17%, transparent);
+}
+
+.pwa-v2 .pwa-home-create::after {
+  border-radius: 12px;
+}
+
+.pwa-v2 .pwa-home-create .choice-title,
+.pwa-v2 .pwa-home-create .choice-desc,
+.pwa-v2 .pwa-home-create .choice-go {
+  margin: 0;
+}
+
+.pwa-v2 .pwa-home-create .hero-book-art {
+  min-height: 0;
+  max-height: calc(100% - 10px);
+}
+
+.pwa-v2 .pwa-home-create .hero-book-art .book {
+  max-height: 100%;
+  filter: none;
+}
+
+.pwa-v2 .pwa-home-recent-list {
+  display: grid;
+  gap: 5px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.pwa-v2 .pwa-home-ledger {
+  overflow: hidden;
+  border: 1px solid var(--desk-rule);
+  border-radius: 16px;
+  background: var(--desk-sheet);
+  box-shadow: 0 2px 7px color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.pwa-v2 .pwa-home-ledger:last-child {
+  border: 1px solid var(--desk-rule);
+}
+
+.pwa-v2 .pwa-home-ledger:active {
+  background: var(--desk-accent-wash);
+}
+
+/* 底栏使用实色纸面，进入账簿时不必为整屏重新计算背景模糊。 */
+.pwa-v2 .pwa-home-nav {
+  background: var(--desk-sheet);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 -4px 12px color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+@media (max-width: 699px) and (max-height: 740px) and (orientation: portrait) {
+  .pwa-v2 .pwa-home-main {
+    padding:
+      calc(6px + env(safe-area-inset-top, 0px))
+      max(10px, env(safe-area-inset-right, 0px))
+      6px
+      max(10px, env(safe-area-inset-left, 0px));
+  }
+
+  .pwa-v2 .pwa-home-desk {
+    gap: 4px;
+  }
+
+  .pwa-v2 .pwa-home-intro {
+    min-height: 56px;
+    padding-bottom: 4px;
+  }
+
+  .pwa-v2 .pwa-home-categories {
+    min-height: 48px;
+    height: 48px;
+  }
+
+  .pwa-v2 .pwa-home .pwa-home-create.choice-card {
+    height: 112px;
+    min-height: 112px;
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 44px;
+    gap: 2px 10px;
+    padding: 10px 12px;
+    border-radius: 18px;
+  }
+
+  .pwa-v2 .pwa-home-create::before {
+    top: -40px;
+    right: -36px;
+    width: 156px;
+    height: 148px;
+  }
+
+  .pwa-v2 .pwa-home-create .hero-book-art {
+    width: 64px;
+    height: 88px;
+    max-height: calc(100% - 4px);
+  }
+
+  .pwa-v2 .pwa-home-create .hero-book-art .book {
+    width: 58px;
+    height: 82px;
+    transform: rotate(-1deg);
+  }
+
+  .pwa-v2 .pwa-home-create-copy {
+    align-self: center;
+    padding-top: 0;
+  }
+
+  .pwa-v2 .pwa-home-create .choice-title {
+    font-size: 21px;
+  }
+
+  .pwa-v2 .pwa-home-create .choice-desc {
+    line-height: 1.3;
+  }
+
+  .pwa-v2 .pwa-home-recent {
+    gap: 4px;
+  }
+
+  .pwa-v2 .pwa-home-recent-list {
+    gap: 4px;
+  }
+
+  .pwa-v2 .pwa-home-recent-head {
+    min-height: 26px;
+  }
+
+  .pwa-v2 .pwa-home-ledger-meta {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-home-recent-head p,
+  .pwa-v2 .pwa-home-view-all {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-home-quick {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-home-ledger {
+    height: 76px;
+    min-height: 76px;
+  }
+
+  .pwa-v2 .pwa-family-activity-list article:nth-child(n + 4) {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-root-settings .pwa-settings-tile {
+    min-height: 56px;
+    padding: 4px 7px;
+  }
+
+  .pwa-v2 .pwa-root-settings .pwa-settings-tile.is-wide {
+    min-height: 56px;
+  }
+
+  .pwa-v2 .pwa-root-settings .pwa-settings-context {
+    display: none;
+  }
+
+  .pwa-v2 #pwa-settings-page .pwa-management-summary {
+    margin-bottom: 4px;
+    padding: 6px 10px;
+  }
+
+  .pwa-v2 #pwa-settings-page {
+    padding-bottom: 0;
+  }
+
+  .pwa-v2 .pwa-management-footnote {
+    display: none;
+  }
+}
+
+@media (max-width: 699px) and (max-height: 660px) and (orientation: portrait) {
+  .pwa-v2 .pwa-home-overview {
+    display: none;
+  }
+}
+
+@media (min-width: 321px) and (max-width: 360px) and (max-height: 740px) and (orientation: portrait) {
+  .pwa-v2 .pwa-home-ledger {
+    height: 76px;
+    min-height: 76px;
+  }
+
+  .pwa-v2 .pwa-home-ledger-top > strong {
+    font-size: 15px;
+  }
+
+  .pwa-v2 .pwa-home-recent-list {
+    gap: 4px;
+  }
+}
+
+/* 320px 窄屏把高度留给第三张账簿卡，16px 圆角与完整标题保持不变。 */
+@media (max-width: 320px) and (max-height: 740px) and (orientation: portrait) {
+  .pwa-v2 .pwa-home-ledger {
+    height: 70px;
+    min-height: 70px;
+  }
+}
+
+/* PWA 操作层精修
+   这一层只增强安装态的触感、焦点和数据层级，不增加页面骨架或卡片高度。
+   输入区用完整的轻表面表达焦点，列表与统计依靠边界、字重和留白分层，
+   避免装饰色条抢过朱砂主操作。 */
+.pwa-v2 .pwa-last-entry,
+.pwa-v2 .pwa-entry-form {
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--ink) 3%, transparent),
+    0 8px 20px color-mix(in srgb, var(--ink) 3.5%, transparent);
+}
+
+.pwa-v2 .pwa-entry-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.pwa-v2 .pwa-name-field,
+.pwa-v2 .pwa-amount-field {
+  border-radius: var(--desk-control-radius);
+  background: color-mix(in srgb, var(--desk-paper-deep) 26%, transparent);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--desk-rule) 76%, transparent);
+  transition:
+    background-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+
+.pwa-v2 .pwa-name-field,
+.pwa-v2 .pwa-amount-field {
+  padding: 0 10px;
+}
+
+.pwa-v2 .pwa-entry-form > .pwa-form-section:first-of-type,
+.pwa-v2 .pwa-entry-form > .pwa-form-section:nth-of-type(2) {
+  min-width: 0;
+}
+
+.pwa-v2 .pwa-entry-form > .pwa-form-section > label {
+  min-height: 20px;
+  color: var(--ink-2);
+  font-weight: 700;
+  letter-spacing: .015em;
+}
+
+.pwa-v2 .pwa-name-field:focus-within,
+.pwa-v2 .pwa-amount-field:focus-within {
+  background: var(--desk-sheet);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 72%, var(--desk-rule)),
+    0 2px 7px color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.pwa-v2 .pwa-name-field input,
+.pwa-v2 .pwa-amount-field input {
+  caret-color: var(--accent);
+}
+
+.pwa-v2 .pwa-name-field input::placeholder,
+.pwa-v2 .pwa-amount-field input::placeholder,
+.pwa-v2 .pwa-search-field input::placeholder,
+.pwa-v2 .pwa-search-amount input::placeholder {
+  color: color-mix(in srgb, var(--muted) 76%, transparent);
+}
+
+.pwa-v2 .pwa-name-field > span {
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.pwa-v2 .pwa-name-field > small,
+.pwa-v2 .pwa-amount-field > small {
+  color: color-mix(in srgb, var(--muted) 88%, var(--ink-2));
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-v2 .pwa-amount-preview {
+  min-height: 20px;
+  color: color-mix(in srgb, var(--muted) 92%, var(--ink-2));
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-v2 .pwa-segmented {
+  box-shadow:
+    inset 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent),
+    0 1px 0 color-mix(in srgb, var(--desk-sheet) 82%, transparent);
+}
+
+.pwa-v2 .pwa-segmented label {
+  border-radius: 8px;
+}
+
+.pwa-v2 .pwa-segmented label span {
+  border: 1px solid transparent;
+  transition:
+    color 140ms ease-out,
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    box-shadow 140ms ease-out,
+    transform 140ms ease-out;
+}
+
+.pwa-v2 .pwa-segmented input:checked + span {
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--desk-rule));
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 3px 8px color-mix(in srgb, var(--accent) 7%, transparent);
+  font-weight: 720;
+}
+
+.pwa-v2 .pwa-segmented label:active span {
+  transform: scale(.975);
+}
+
+.pwa-v2 .pwa-disclosure-row {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--desk-sheet) 76%, transparent);
+  transition:
+    color 140ms ease-out,
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    box-shadow 140ms ease-out;
+}
+
+.pwa-v2 .pwa-disclosure-row:active,
+.pwa-v2 .pwa-disclosure-row[aria-expanded="true"] {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--desk-rule));
+  background: color-mix(in srgb, var(--desk-accent-wash) 72%, var(--desk-sheet));
+}
+
+.pwa-v2 .pwa-search-field,
+.pwa-v2 .pwa-search-amount {
+  background: color-mix(in srgb, var(--desk-paper-deep) 22%, var(--desk-sheet));
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ink) 3%, transparent);
+  transition:
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    box-shadow 140ms ease-out;
+}
+
+.pwa-v2 .pwa-search-field:focus-within,
+.pwa-v2 .pwa-search-amount:focus-within {
+  background: var(--desk-sheet);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, var(--desk-rule)),
+    0 2px 7px color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.pwa-v2 .pwa-search-field svg {
+  color: color-mix(in srgb, var(--muted) 82%, var(--accent));
+  transition: color 140ms ease-out;
+}
+
+.pwa-v2 .pwa-search-field:focus-within svg {
+  color: var(--accent);
+}
+
+.pwa-v2 .pwa-filter-sheet {
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--ink) 3%, transparent),
+    0 7px 18px color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.pwa-v2 .pwa-filter-sheet select:focus {
+  border-color: color-mix(in srgb, var(--accent) 72%, var(--desk-rule));
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.pwa-v2 .pwa-search-error {
+  border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--danger) 68%, transparent);
+}
+
+.pwa-v2 .pwa-result-heading {
+  margin-top: 3px;
+  padding: 0 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--desk-rule) 76%, transparent);
+}
+
+.pwa-v2 .pwa-record-list,
+.pwa-v2 .pwa-ledger-list {
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--ink) 3%, transparent),
+    0 7px 18px color-mix(in srgb, var(--ink) 3.5%, transparent);
+}
+
+.pwa-v2 .pwa-record-row,
+.pwa-v2 .pwa-ledger-row {
+  position: relative;
+  padding: 9px 12px;
+}
+
+.pwa-v2 .pwa-record-avatar,
+.pwa-v2 .pwa-ledger-index {
+  border: 1px solid color-mix(in srgb, var(--desk-rule-strong) 78%, transparent);
+  background: color-mix(in srgb, var(--desk-sheet) 76%, var(--desk-paper-deep));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--desk-sheet) 82%, transparent);
+}
+
+.pwa-v2 .pwa-record-avatar {
+  color: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  background: color-mix(in srgb, var(--desk-accent-wash) 68%, var(--desk-sheet));
+}
+
+.pwa-v2 .pwa-record-main b,
+.pwa-v2 .pwa-ledger-main b {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em;
+}
+
+.pwa-v2 .pwa-ledger-row.is-recent .pwa-ledger-index {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--desk-rule));
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-ledger-flags i {
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--warn) 18%, transparent);
+  border-radius: 999px;
+}
+
+.pwa-v2 .pwa-row-chevron {
+  color: color-mix(in srgb, var(--muted) 68%, transparent);
+  transition: border-color 140ms ease-out;
+}
+
+.pwa-v2 .pwa-record-row:active .pwa-row-chevron,
+.pwa-v2 .pwa-ledger-row:active .pwa-row-chevron {
+  border-color: var(--accent);
+}
+
+.pwa-v2 .pwa-empty-state {
+  min-height: 164px;
+  border-style: solid;
+  border-color: var(--desk-rule);
+  background:
+    radial-gradient(circle at 50% 0, color-mix(in srgb, var(--desk-accent-wash) 56%, transparent), transparent 62%),
+    var(--desk-sheet);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--desk-sheet) 84%, transparent);
+}
+
+.pwa-v2 .pwa-empty-state strong {
+  font-weight: 720;
+}
+
+.pwa-v2 .pwa-empty-state button {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--desk-rule));
+  background: color-mix(in srgb, var(--desk-accent-wash) 76%, var(--desk-sheet));
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.pwa-v2 .pwa-stats-hero {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--desk-sheet) 15%, transparent),
+    0 7px 18px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.pwa-v2 .pwa-stats-kpis {
+  gap: 8px;
+}
+
+.pwa-v2 .pwa-stats-kpis article,
+.pwa-v2 .pwa-stats-panel {
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--ink) 3%, transparent),
+    0 6px 16px color-mix(in srgb, var(--ink) 3%, transparent);
+}
+
+.pwa-v2 .pwa-stats-kpis article {
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--desk-sheet) 96%, var(--desk-paper-deep)), var(--desk-sheet));
+}
+
+.pwa-v2 .pwa-stats-panel > header {
+  background: color-mix(in srgb, var(--desk-paper-deep) 28%, var(--desk-sheet));
+}
+
+.pwa-v2 .pwa-stats-panel > header h2 {
+  font-weight: 730;
+}
+
+.pwa-v2 .pwa-stats-bars {
+  gap: 11px;
+}
+
+.pwa-v2 .pwa-stats-bar-row {
+  gap: 5px;
+}
+
+.pwa-v2 .pwa-stats-bar-row b {
+  font-weight: 720;
+}
+
+.pwa-v2 .pwa-stats-track {
+  height: 6px;
+  background: color-mix(in srgb, var(--desk-paper-deep) 72%, var(--desk-sheet));
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.pwa-v2 .pwa-stats-track i {
+  min-width: 0;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--desk-sheet) 18%, transparent);
+  transition: width 260ms ease-out;
+}
+
+.pwa-v2 .pwa-stats-top-list li {
+  gap: 9px;
+}
+
+.pwa-v2 .pwa-stats-top-list span {
+  border: 1px solid var(--desk-rule);
+  background: var(--desk-sheet);
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-v2 .pwa-stats-top-list li:nth-child(1) span {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--desk-rule));
+  background: var(--desk-accent-wash);
+}
+
+.pwa-v2 .pwa-stats-top-list b {
+  font-weight: 720;
+}
+
+.pwa-v2 .pwa-stats-empty {
+  background: color-mix(in srgb, var(--desk-paper-deep) 20%, transparent);
+}
+
+.pwa-v2 .pwa-stats-ledger-summary {
+  border-color: var(--desk-rule);
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--desk-paper-deep) 38%, var(--desk-sheet)), var(--desk-sheet));
+}
+
+.pwa-v2 .pwa-root-settings .pwa-root-section > header {
+  padding-top: 1px;
+  border-bottom: 1px solid color-mix(in srgb, var(--desk-rule) 68%, transparent);
+}
+
+.pwa-v2 .pwa-root-settings .pwa-root-section > header h2 {
+  padding-bottom: 5px;
+}
+
+.pwa-v2 .pwa-settings-icon,
+.pwa-v2 .pwa-management-card-icon,
+.pwa-v2 .pwa-family-list-seal {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 13%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ink) 3%, transparent);
+}
+
+.pwa-v2 .pwa-family-list > button,
+.pwa-v2 .pwa-settings-admin-list > button,
+.pwa-v2 .pwa-app-menu button {
+  position: relative;
+}
+
+.pwa-v2 .pwa-family-list > button:focus-visible,
+.pwa-v2 .pwa-family-menu-list > button:focus-visible,
+.pwa-v2 .pwa-settings-admin-list > button:focus-visible,
+.pwa-v2 .pwa-root-settings .pwa-settings-tile:focus-visible,
+.pwa-v2 .pwa-record-row:focus-visible,
+.pwa-v2 .pwa-ledger-row:focus-visible,
+.pwa-v2 .pwa-segmented input:focus-visible + span {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid color-mix(in srgb, var(--accent) 76%, transparent);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .pwa-v2 .pwa-name-field:hover,
+  .pwa-v2 .pwa-amount-field:hover,
+  .pwa-v2 .pwa-search-field:hover,
+  .pwa-v2 .pwa-search-amount:hover {
+    background: color-mix(in srgb, var(--desk-paper-deep) 16%, var(--desk-sheet));
+  }
+
+  .pwa-v2 .pwa-stats-panel:hover,
+  .pwa-v2 .pwa-stats-kpis article:hover {
+    border-color: color-mix(in srgb, var(--desk-rule-strong) 84%, var(--desk-rule));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-v2 .pwa-name-field,
+  .pwa-v2 .pwa-amount-field,
+  .pwa-v2 .pwa-search-field,
+  .pwa-v2 .pwa-search-amount,
+  .pwa-v2 .pwa-segmented label span,
+  .pwa-v2 .pwa-disclosure-row,
+  .pwa-v2 .pwa-stats-track i {
+    transition: none;
+  }
+}
+
+/* 竖屏保留单列全宽，横屏和平板才使用严格等宽双栏。 */
+@media (max-width: 699px) and (orientation: portrait) {
+  .pwa-v2 .pwa-entry-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/* 设置是独立 App 目的地；动态视图类由页面模板生成，普通静态扫描不会出现。 */
+.pwa-v2 .mobile-view-settings .pwa-app-content {
+  display: none;
+}

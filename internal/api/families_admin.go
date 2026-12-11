@@ -22,7 +22,7 @@ func (s *Server) handleFamilyMe(w http.ResponseWriter, r *http.Request) {
 		failCode(w, http.StatusUnauthorized, "family_required", "请选择家庭并输入访问码")
 		return
 	}
-	data := family.public()
+	data := family.publicForSession(s.isSiteAdmin(r))
 	// 当前家庭的账簿数，供首页设置卡展示。
 	events, _ := s.store.ReadEvents()
 	for _, event := range events {
@@ -37,7 +37,6 @@ func (s *Server) handleFamilyMe(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	// 只有站点管理员能看到「家庭管理」入口。
-	data.Admin = s.isSiteAdmin(r)
 	if data.Admin {
 		data.BackupAlert = s.backupAlert()
 	}
@@ -162,7 +161,12 @@ func (s *Server) handleFamilyLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	s.auth.ThrottleClear(ip)
 	s.setFamilyCookie(w, r, target.ID, target.SessionEpoch)
-	writeJSON(w, http.StatusOK, response{Success: true, Data: target.public()})
+	out := target.public()
+	out.Role = "admin"
+	out.CanEdit = true
+	out.CanManage = true
+	out.CanManageMembers = true
+	writeJSON(w, http.StatusOK, response{Success: true, Data: out})
 }
 
 // ---- POST /api/family/logout ----
@@ -657,7 +661,7 @@ func (s *Server) handleDeleteFamily(w http.ResponseWriter, r *http.Request, id s
 // 让当前家庭成员修改本家庭名称、访问码或开放状态。
 func (s *Server) handleFamilySelfUpdate(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyManager(w, r, family) {
 		return
 	}
 	var body struct {
@@ -739,7 +743,7 @@ func (s *Server) handleFamilySelfUpdate(w http.ResponseWriter, r *http.Request) 
 	}
 	result := familyFromRecord(family.ID, updated)
 	// 换码后当前设备继续可用：换发带新 epoch 的 Cookie。
-	s.setFamilyCookie(w, r, family.ID, result.SessionEpoch)
+	s.setFamilyCookieWithGrant(w, r, family.ID, result.SessionEpoch, family.SessionGrant)
 	detail := "家庭自助改名"
 	if body.NewCode != nil {
 		detail = "家庭自助修改访问码，旧设备已失效"

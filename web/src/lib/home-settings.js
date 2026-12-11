@@ -5,7 +5,7 @@ import { showAutoBackupModal, showAccessModal, logout } from './actions.js'
 import { showTrashModal } from './trash.js'
 import { showFamilyAdmin } from './family-admin.js'
 import { showFamilyBackup } from './family-backup.js'
-import { showFamilySettings, showFamilyArchives, showFamilyOverview, showAuditLog, showAboutPanel, showBackupHealth, showCategorySettings } from './home-panels.js'
+import { showFamilySettings, showFamilyMembers, showFamilyArchives, showFamilyOverview, showAuditLog, showAboutPanel, showBackupHealth, showCategorySettings } from './home-panels.js'
 import { openPublicURLSettings } from './public-url-settings.js'
 import { escapeHtml } from './crypto.js'
 
@@ -66,6 +66,7 @@ export function runHomeSettingAction(act) {
     if (act === 'archives') showFamilyArchives()
     if (act === 'access') showAccessModal()
     if (act === 'familysettings') showFamilySettings()
+    if (act === 'members') showFamilyMembers()
     if (act === 'family') showFamilyAdmin()
     if (act === 'overview') showFamilyOverview()
     if (act === 'audit') showAuditLog()
@@ -79,6 +80,7 @@ export function runHomeSettingAction(act) {
 export function showHomeSettings() {
   const family = st.family || {}
   const isAdmin = Boolean(family.admin)
+  const isManager = Boolean(family.canManage) || family.role === 'admin'
   const groups = []
 
   const categoryNames = st.enabledCategories
@@ -93,16 +95,18 @@ export function showHomeSettings() {
   })
 
   const dataItems = []
-  dataItems.push(item('backuphealth', '备份健康中心', '检查最近备份、任务错误、备份数量与磁盘余量', 'shield'))
+  if (isManager) dataItems.push(item('backuphealth', '备份健康中心', '检查最近备份、任务错误、备份数量与磁盘余量', 'shield'))
   if (isAdmin) {
     dataItems.push(item('backup', '备份与恢复', '整站备份、自动备份、换机器还原（仅管理员）', 'backup'))
   }
-  dataItems.push(item('familybackup', '家庭备份', `只备份「${family.name || '本家庭'}」的账簿，不含其他家庭`, 'home'))
-  dataItems.push(item('trash', '回收站', '找回本家庭误删的账簿，恢复不覆盖现有账簿', 'trash'))
+  if (isManager) {
+    dataItems.push(item('familybackup', '家庭备份', `只备份「${family.name || '本家庭'}」的账簿，不含其他家庭`, 'home'))
+    dataItems.push(item('trash', '回收站', '找回本家庭误删的账簿，恢复不覆盖现有账簿', 'trash'))
+  }
   if (isAdmin) {
     dataItems.push(item('archives', '家庭归档', '查看并恢复已删除的家庭', 'archive'))
   }
-  groups.push({ title: '数据', items: dataItems })
+  if (dataItems.length) groups.push({ title: '数据', items: dataItems })
 
   const securityItems = []
   if (isAdmin || !st.authEnabled) {
@@ -111,11 +115,14 @@ export function showHomeSettings() {
   const familySettingsDesc = family.hasCode
     ? (isAdmin ? '改家庭名、换访问码、退出所有设备' : '改家庭名、换访问码')
     : (isAdmin ? '改家庭名、设置访问码、退出所有设备' : '改家庭名、设置访问码')
-  securityItems.push(item('familysettings', '家庭设置', familySettingsDesc, 'shield'))
+  if (isManager) securityItems.push(item('familysettings', '家庭设置', familySettingsDesc, 'shield'))
+  if (isManager) {
+    securityItems.push(item('members', '家庭成员权限', '签发录入员或只读设备，随时撤销成员授权', 'family'))
+  }
   if (isAdmin && st.authEnabled) {
     securityItems.push(item('logout', '退出管理员', '回到选择家庭，普通家庭成员不受影响', 'exit', true))
   }
-  groups.push({ title: '安全', items: securityItems })
+  if (securityItems.length) groups.push({ title: '安全', items: securityItems })
 
   if (isAdmin) {
     groups.push({
@@ -143,7 +150,7 @@ export function showHomeSettings() {
       <div class="gb-settings-family">
         <div class="gb-settings-family-top">
           <b>${escapeHtml(family.name || '我的家庭')}</b>
-          <span class="gb-settings-role">${isAdmin ? '管理员' : '家庭成员'}</span>
+          <span class="gb-settings-role">${isManager ? '家庭管理员' : family.role === 'viewer' ? '只读成员' : '录入员'}</span>
         </div>
         <div class="gb-settings-family-meta">
           <span>${family.eventCount || 0} 本账簿</span><i aria-hidden="true">·</i>

@@ -36,7 +36,6 @@
 | flatbuffers | 25.12.19 | Apache-2.0 | ONNX Runtime 运行时格式 |
 | humanfriendly | 10.0 | MIT | coloredlogs 终端能力检测 |
 | idna | 3.20 | BSD-3-Clause | requests 国际化域名处理 |
-| mpmath | 1.3.0 | BSD-3-Clause | sympy 数值计算 |
 | omegaconf | 2.4.0 | BSD-3-Clause | RapidOCR 配置 |
 | packaging | 26.4 | Apache-2.0 OR BSD-2-Clause | 依赖版本处理 |
 | protobuf | 7.36.2 | BSD-3-Clause | ONNX Runtime 协议数据 |
@@ -45,7 +44,6 @@
 | PyYAML | 6.0.4 | MIT | RapidOCR 配置读取 |
 | Shapely | 2.2.0 | BSD-3-Clause | OCR 几何计算 |
 | six | 1.17.0 | MIT | RapidOCR Python 兼容工具 |
-| sympy | 1.14.0 | BSD-3-Clause | ONNX Runtime 依赖 |
 | urllib3 | 2.8.0 | MIT | requests HTTP 传输；运行时被本项目禁用 |
 
 ## 分发与获取方式
@@ -63,6 +61,6 @@
 
 - RapidOCR 的完整依赖树包含 `certifi` 的 **MPL-2.0** 和 `tqdm` 的 **MPL-2.0 AND MIT**。MPL-2.0 是文件级弱 Copyleft：以独立 Python 包形式安装、未修改其源文件时，不要求本项目整体改用 MPL；若修改这些包的文件，应按 MPL-2.0 公开相应修改。其余组件使用 MIT、Apache-2.0、BSD 等许可证，未发现 GPL、LGPL 或 AGPL。
 - 主要合规义务：Apache-2.0 需保留 NOTICE 与版权声明；MIT 需保留版权与许可文本。构建镜像时应确保各 Python 包的许可证文本与 NOTICE 文件保留在 `site-packages` 的 `dist-info` 目录中（RapidOCR / PaddleOCR / ONNX Runtime 等均有此要求）。
-- `ocr/requirements.txt` 已固定全部 26 个包，避免解析器重新落回存在已知漏洞的旧传递版本。扫描日期为 2026-12-03；依赖变化后必须重新执行 OSV 漏洞扫描和许可证检查。
+- `ocr/requirements.txt` 已固定全部 24 个包，避免解析器重新落回存在已知漏洞的旧传递版本。未使用的 SymPy / mpmath 已移除，减少发布镜像体积。扫描日期为 2026-12-03；依赖变化后必须重新执行 OSV 漏洞扫描和许可证检查。
 - 根目录的许可证报告会同时核对每个 Python 包的精确版本和许可证登记；升级版本时若未重新核验，前端生产构建会直接失败。
 - 本项目（Gift Book）本身以 MIT 许可证发布，见仓库根 `LICENSE`。

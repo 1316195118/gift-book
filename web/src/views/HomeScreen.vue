@@ -1,6 +1,17 @@
 <template>
   <div v-if="pwaAppMode" id="home-screen" class="pwa-home" :class="{ 'is-family-screen': homeView === 'family' }">
-    <main class="pwa-home-main" :class="{ 'is-family-screen': homeView === 'family' }">
+    <main
+      class="pwa-home-main"
+      :class="{
+        'is-family-screen': homeView === 'family',
+        'is-scroll-view': homeView !== 'home',
+      }"
+    >
+      <div
+        v-show="homeView === 'home' || homeView === 'ledgers'"
+        class="pwa-home-desk"
+        :class="{ 'is-library-view': homeView === 'ledgers' }"
+      >
       <section v-show="homeView === 'home' || homeView === 'ledgers'" class="pwa-home-intro" aria-labelledby="pwa-home-title">
         <div class="pwa-home-title-line">
           <h1 id="pwa-home-title">{{ homeView === 'ledgers' ? '全部账簿' : `${categoryLabel}账簿` }}</h1>
@@ -20,7 +31,13 @@
         <p v-if="homeView === 'home'" class="pwa-home-slogan">{{ catText.title }}</p>
         <div class="pwa-home-title-meta">
           <p class="pwa-home-count-copy">{{ homeView === 'ledgers' ? '按最近使用顺序排列' : `${homeCount} 本已建立` }}</p>
-          <button type="button" class="pwa-home-help-inline" @click="showHelpDialog">使用说明</button>
+          <button type="button" class="pwa-home-help-inline" aria-label="使用说明" @click="showHelpDialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M9.8 9.3a2.5 2.5 0 1 1 3.8 2.1c-.9.5-1.6 1-1.6 2" />
+              <path d="M12 16.6h.01" />
+            </svg>
+          </button>
         </div>
       </section>
 
@@ -53,24 +70,39 @@
         v-if="homeView === 'home'"
         id="home-main-card"
         type="button"
-        class="pwa-home-create"
+        class="pwa-home-create choice-card"
         :aria-label="`选择${categoryLabel}场景并创建账簿`"
         @click="showTemplates(st.homeCategory)"
       >
-        <span class="pwa-home-create-seal" aria-hidden="true">{{ categorySeal }}</span>
-        <span class="pwa-home-create-copy">
-          <small class="pwa-home-create-kicker">{{ catText.kicker }}</small>
-          <strong>{{ catText.cardTitle }}</strong>
-          <small>{{ categoryLabel }}账簿 · 选择场景后开始</small>
+        <span class="hero-book-art" aria-hidden="true">
+          <span class="book">
+            <span class="book-pages"></span>
+            <span class="book-cover">
+              <span class="book-stitch"></span>
+              <span class="book-frame">
+                <span class="book-edition">{{ isSolemn ? '肃 穆 礼 记' : isCustom ? '通 用 记 录' : '喜 事 礼 记' }}</span>
+                <span class="book-seal">{{ categorySeal }}</span>
+                <span class="book-title">{{ isCustom ? '账簿' : '礼簿' }}</span>
+                <span class="book-rule"></span>
+                <span class="book-sub">{{ isSolemn ? '肃 · 穆 · 记' : isCustom ? '事 · 有 · 据' : '壹 · 叁' }}</span>
+              </span>
+            </span>
+          </span>
         </span>
-        <span class="pwa-home-chevron" aria-hidden="true"></span>
+        <span class="pwa-home-create-copy">
+          <span class="choice-kicker">{{ catText.kicker }}</span>
+          <strong class="choice-title">{{ catText.cardTitle }}</strong>
+          <span class="choice-desc">{{ catText.cardDesc }}</span>
+          <span class="choice-count">{{ st.eventsLoading && !st.eventsLoaded ? '正在读取' : `${homeCount} 本账簿` }}</span>
+        </span>
+        <span class="choice-go">{{ catText.go }}</span>
       </button>
 
       <section v-show="homeView === 'home' || homeView === 'ledgers'" class="pwa-home-recent" aria-labelledby="pwa-home-recent-title">
         <header class="pwa-home-recent-head">
           <div>
             <h2 id="pwa-home-recent-title">{{ homeView === 'ledgers' ? '全部账簿' : '最近账簿' }}</h2>
-            <p>{{ homeView === 'ledgers' ? '所有账簿都在这里，打开后继续办理' : '只显示最近打开或创建的一本' }}</p>
+            <p>{{ homeView === 'ledgers' ? '所有账簿都在这里，打开后继续办理' : '最近使用的三本，点开即可继续' }}</p>
           </div>
           <span>{{ homeCount }} 本</span>
         </header>
@@ -92,6 +124,7 @@
             :key="ev.id"
             class="pwa-home-ledger recent-item"
             :class="categoryForEvent(ev)"
+            @pointerdown="preloadMainView"
             @pointerenter="preloadMainView"
           >
             <button
@@ -109,12 +142,12 @@
             <span class="pwa-home-ledger-number" :aria-label="`账簿编号 ${displayIdOf(ev)}`">No.{{ displayIdOf(ev) }}</span>
             <span class="recent-body pwa-home-ledger-body">
               <span class="pwa-home-ledger-top">
-                <strong>{{ ev.name || '未命名账簿' }}</strong>
+                <strong :title="ev.name || '未命名账簿'">{{ ev.name || '未命名账簿' }}</strong>
                 <span v-if="pendingFor(ev.id)" class="recent-pending-badge">待同步 {{ pendingFor(ev.id) }}</span>
               </span>
               <span class="pwa-home-ledger-meta">
-                <span>{{ templateLabel(ev) }}</span>
-                <i aria-hidden="true">·</i>
+                <span v-if="homeView === 'ledgers'">{{ templateLabel(ev) }}</span>
+                <i v-if="homeView === 'ledgers'" aria-hidden="true">·</i>
                 <span :title="ceremonyTitle(ev)">{{ cardDateText(ev) }}</span>
                 <template v-if="ev.location">
                   <i aria-hidden="true">·</i>
@@ -126,7 +159,7 @@
             <span class="pwa-home-ledger-stats">
               <span>
                 <small>金额</small>
-                <b>{{ masked.has(ev.id) ? '¥••••' : amountText(ev) }}</b>
+                <b :class="{ 'is-long': !masked.has(ev.id) && amountText(ev).length > 11 }">{{ masked.has(ev.id) ? '¥••••' : amountText(ev) }}</b>
               </span>
               <span>
                 <small>人数</small>
@@ -150,6 +183,18 @@
               </svg>
             </button>
           </article>
+          <button
+            v-if="homeView === 'home' && homeCount > visibleEvents.length"
+            type="button"
+            class="pwa-home-view-all"
+            @click="homeView = 'ledgers'"
+          >
+            <span>查看全部账簿</span>
+            <small>{{ homeCount }} 本</small>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7 5 5 5-5 5" />
+            </svg>
+          </button>
         </div>
 
         <div v-else class="pwa-home-empty">
@@ -163,6 +208,34 @@
         </div>
       </section>
 
+      <section v-show="homeView === 'home' || homeView === 'ledgers'" class="pwa-home-overview" aria-label="当前分类累计">
+        <header>
+          <strong>本类累计</strong>
+          <span>{{ homeCount }} 本账簿</span>
+        </header>
+        <div>
+          <span><small>登记礼金</small><b>{{ formatCurrency(homeDeskTotals.amount) }}</b></span>
+          <span><small>来宾人次</small><b>{{ homeDeskTotals.gifts.toLocaleString('zh-CN') }}</b></span>
+          <span><small>最近编号</small><b>No.{{ homeDeskTotals.latestId || '—' }}</b></span>
+        </div>
+      </section>
+
+      <nav v-show="homeView === 'home' || homeView === 'ledgers'" class="pwa-home-quick" aria-label="首页快捷操作">
+        <button type="button" @click="showTemplates(st.homeCategory)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          新建账簿
+        </button>
+        <button type="button" @click="homeView = 'ledgers'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v12.5H7.5A2.5 2.5 0 0 1 5 17z" /><path d="M9 8h6M9 11h4" /></svg>
+          全部账簿
+        </button>
+        <button type="button" @click="showHelpDialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M9.8 9.3a2.5 2.5 0 1 1 3.8 2.1c-.9.5-1.6 1-1.6 2M12 16.6h.01" /></svg>
+          使用说明
+        </button>
+      </nav>
+      </div>
+
       <section v-if="homeView === 'family'" class="pwa-root-page pwa-family-page" :class="{ 'is-detail': Boolean(selectedFamily) }" aria-labelledby="pwa-family-title">
         <template v-if="!selectedFamily">
           <header class="pwa-root-heading">
@@ -171,7 +244,7 @@
               <p>{{ familyAdminOpen ? '管理员权限、家庭维护与操作留痕' : '选择一个家庭后进入管理' }}</p>
             </div>
             <div class="pwa-family-heading-actions">
-              <button v-if="st.family?.admin && !familyAdminOpen" id="pwa-family-manage" type="button" @click="familyAdminOpen = true">管理</button>
+              <button v-if="isSiteAdmin && !familyAdminOpen" id="pwa-family-manage" type="button" @click="familyAdminOpen = true">管理</button>
               <button v-if="familyAdminOpen" id="pwa-family-manage-back" type="button" @click="familyAdminOpen = false">返回</button>
               <button v-if="!familyAdminOpen" type="button" @click="switchFamily">切换家庭</button>
             </div>
@@ -201,21 +274,48 @@
           </section>
           <template v-else>
             <section class="pwa-root-section pwa-family-list-section" aria-labelledby="pwa-family-list-title">
-              <header><h2 id="pwa-family-list-title">家庭</h2><p>点卡片进入密码、回收站、访问码和资料设置</p></header>
+              <header><h2 id="pwa-family-list-title">家庭</h2><p>点卡片进入管理</p></header>
               <div v-if="familyOverviewLoading" class="pwa-root-inline-state">正在读取家庭统计…</div>
-              <div v-else-if="familyOverviewItems.length" class="pwa-family-list" :class="familyListSizeClass">
+              <div v-else-if="familyOverviewItems.length" class="pwa-family-list">
                 <button v-for="item in familyOverviewItems" :key="item.id" type="button" :aria-label="`进入${item.name || '未命名家庭'}设置`" @click="openFamilyCard(item)">
                   <span class="pwa-family-list-seal" aria-hidden="true">{{ String(item.name || '家').slice(0, 1) }}</span>
                   <span class="pwa-family-list-copy">
-                    <span class="pwa-family-list-title"><strong>{{ item.name || '未命名家庭' }}</strong><i v-if="item.id === st.family?.id">当前</i><em v-if="item.isDefault">默认</em></span>
-                    <small>{{ item.eventCount || 0 }} 本账簿 · {{ item.hasCode ? '需访问码' : '免访问码' }}</small>
-                    <small class="pwa-family-list-stats"><span>{{ familyStats(item).giftCount }} 笔</span><span>{{ formatCurrency(familyStats(item).totalAmount) }}</span></small>
-                    <small :class="{ 'is-warning': !lastBackupText(item) }">{{ lastBackupText(item) ? `备份：${lastBackupText(item)}` : '尚未备份' }}</small>
+                    <span class="pwa-family-list-title">
+                      <strong>{{ item.name || '未命名家庭' }}</strong>
+                      <i v-if="item.id === st.family?.id">当前</i>
+                      <em v-if="item.isDefault">默认</em>
+                      <small class="pwa-family-list-backup" :class="{ 'is-warning': !lastBackupText(item) }">{{ lastBackupText(item) ? `${lastBackupText(item)}备份` : '待备份' }}</small>
+                    </span>
+                    <small class="pwa-family-list-summary">{{ item.eventCount || 0 }} 本 · {{ item.hasCode ? '需码' : '免码' }} · {{ familyStats(item).giftCount }} 笔 · {{ formatCurrency(familyStats(item).totalAmount) }}</small>
                   </span>
                   <b aria-hidden="true">›</b>
                 </button>
               </div>
               <div v-else class="pwa-root-inline-state" :class="{ 'is-error': familyOverviewError }">{{ familyOverviewError || '没有可显示的家庭。' }}</div>
+            </section>
+            <section v-if="familyActivityItems.length" class="pwa-family-activity" aria-label="最近家庭活动">
+              <header>
+                <strong>最近活动</strong>
+                <small>最近办理的账簿</small>
+              </header>
+              <div class="pwa-family-activity-list">
+                <article v-for="item in familyActivityItems" :key="item.id">
+                  <span class="pwa-family-activity-mark" aria-hidden="true">{{ String(item.name || '簿').slice(0, 1) }}</span>
+                  <span>
+                    <strong>{{ item.name || '未命名账簿' }}</strong>
+                    <small>{{ item.familyName || '我的家庭' }} · {{ item.createdAt ? item.createdAt.slice(0, 10) : '日期未记录' }}</small>
+                  </span>
+                  <b>{{ item.giftCount || 0 }} 笔</b>
+                </article>
+              </div>
+            </section>
+            <section v-else class="pwa-family-assurance" aria-label="家庭数据状态">
+              <header><strong>家庭数据</strong><small>点家庭卡片进入对应管理</small></header>
+              <div>
+                <span><small>访问码</small><b>{{ familyProtectionStats.coded }}<i>/{{ familyProtectionStats.total }}</i></b><em>已设置</em></span>
+                <span><small>数据备份</small><b>{{ familyOverviewStats.backedUp }}<i>/{{ familyOverviewStats.families }}</i></b><em>已备份</em></span>
+                <span><small>当前家庭</small><b class="is-name">{{ st.family?.name || '未选择' }}</b><em>{{ st.authEnabled ? '管理员保护已开启' : '可设置管理员密码' }}</em></span>
+              </div>
             </section>
           </template>
         </template>
@@ -234,52 +334,124 @@
             <i v-if="selectedFamily.id === st.family?.id">当前家庭</i>
           </article>
           <div class="pwa-family-menu-list">
-            <button v-if="selectedFamily.id === st.family?.id && (st.family?.admin || !st.authEnabled)" type="button" @click="runHomeSettingAction('access')">
+            <button v-if="selectedFamily.id === st.family?.id && isSiteAdmin" type="button" @click="runHomeSettingAction('access')">
               <span class="pwa-family-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9M16 4l4 4" /></svg></span>
               <span><strong>管理员密码</strong><small>{{ st.authEnabled ? '已设置，可跨家庭管理和备份' : '尚未设置' }}</small></span><b>›</b>
             </button>
-            <button v-if="selectedFamily.id === st.family?.id" type="button" @click="runHomeSettingAction('trash')">
+            <button v-if="selectedFamily.id === st.family?.id && isFamilyManager" type="button" @click="runHomeSettingAction('trash')">
               <span class="pwa-family-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" /></svg></span>
               <span><strong>回收站</strong><small>找回误删账簿，不覆盖现有数据</small></span><b>›</b>
             </button>
-            <button type="button" @click="runHomeSettingAction(selectedFamily.id === st.family?.id ? 'familysettings' : 'family')">
+            <button v-if="selectedFamily.id === st.family?.id && isFamilyManager" type="button" @click="runHomeSettingAction('familysettings')">
               <span class="pwa-family-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg></span>
               <span><strong>访问码</strong><small>{{ selectedFamily.hasCode ? '修改或取消家庭访问码' : '设置访问码' }}</small></span><b>›</b>
             </button>
-            <button type="button" @click="runHomeSettingAction(selectedFamily.id === st.family?.id ? 'familysettings' : 'family')">
+            <button v-if="selectedFamily.id === st.family?.id && isFamilyManager" type="button" @click="runHomeSettingAction('familysettings')">
               <span class="pwa-family-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4.5h14v15H5zM9 8h6M9 12h6M9 16h3" /></svg></span>
               <span><strong>资料设置</strong><small>家庭名称、设备会话与其他参数</small></span><b>›</b>
+            </button>
+            <button v-if="selectedFamily.id === st.family?.id && isFamilyManager" type="button" @click="runHomeSettingAction('members')">
+              <span class="pwa-family-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3" /><path d="M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6M16 8h5M18.5 5.5v5" /></svg></span>
+              <span><strong>家庭成员权限</strong><small>签发录入员、只读成员并撤销设备</small></span><b>›</b>
             </button>
           </div>
         </template>
       </section>
 
-      <section v-if="homeView === 'settings'" class="pwa-root-page pwa-root-settings" aria-labelledby="pwa-root-settings-title">
-        <header class="pwa-root-heading">
-          <div><h1 id="pwa-root-settings-title">设置</h1><p>应用偏好、公开入口与本机信息</p></div>
-        </header>
-        <section class="pwa-root-section">
-          <header><h2>应用</h2></header>
-          <div class="pwa-root-action-list">
-            <button type="button" @click="runHomeSettingAction('categories')"><span><strong>首页分类</strong><small>{{ enabledCategoryText }}</small></span><b aria-hidden="true">›</b></button>
-            <button type="button" @click="runHomeSettingAction('about')"><span><strong>本机与程序</strong><small>版本、网络、安装、更新与许可</small></span><b aria-hidden="true">›</b></button>
-          </div>
-        </section>
-        <section class="pwa-root-section">
-          <header><h2>公开入口</h2></header>
-          <div class="pwa-root-action-list">
-            <button v-if="st.family?.admin" type="button" @click="runHomeSettingAction('publicurl')"><span><strong>公开访问域名</strong><small>宾客扫码与来访登记使用的外部地址</small></span><b aria-hidden="true">›</b></button>
-          </div>
-        </section>
-        <section class="pwa-root-section">
-          <header><h2>数据与备份</h2><p>先确认备份健康，再按需要导出或恢复</p></header>
-          <div class="pwa-root-action-list">
-            <button type="button" @click="runHomeSettingAction('backuphealth')"><span><strong>备份健康</strong><small>最近备份、任务错误、文件数量与磁盘余量</small></span><b aria-hidden="true">›</b></button>
-            <button type="button" @click="runHomeSettingAction('familybackup')"><span><strong>家庭备份</strong><small>只导出或恢复当前家庭的账簿与礼金密文</small></span><b aria-hidden="true">›</b></button>
-            <button v-if="st.family?.admin" type="button" @click="runHomeSettingAction('backup')"><span><strong>整站备份与恢复</strong><small>全部家庭、自动备份计划、加密备份与换机恢复</small></span><b aria-hidden="true">›</b></button>
-          </div>
-        </section>
-        <p class="pwa-root-footnote">家庭管理已移至底部「家庭」页 · v{{ st.version || '—' }}</p>
+      <section
+        v-if="homeView === 'settings'"
+        class="pwa-root-page pwa-root-settings"
+        :class="{ 'is-admin-detail': settingsAdminOpen }"
+        :aria-labelledby="settingsAdminOpen ? 'pwa-settings-admin-title' : 'pwa-root-settings-title'"
+      >
+        <template v-if="!settingsAdminOpen">
+          <header class="pwa-root-heading">
+            <div><h1 id="pwa-root-settings-title">设置</h1><p>应用偏好、访问控制与数据安全</p></div>
+          </header>
+          <section class="pwa-root-section">
+            <header><h2>应用</h2></header>
+            <div class="pwa-root-action-list pwa-settings-grid">
+              <button type="button" class="pwa-settings-tile" @click="runHomeSettingAction('categories')">
+                <span class="pwa-settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h3M11 17h9M8 4v6M15 14v6" /></svg></span>
+                <span class="pwa-settings-copy"><strong>首页分类</strong><small>{{ enabledCategoryText }}</small></span>
+                <b aria-hidden="true">›</b>
+              </button>
+              <button type="button" class="pwa-settings-tile" @click="runHomeSettingAction('about')">
+                <span class="pwa-settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 10.5v5M12 7.7h.01" /></svg></span>
+                <span class="pwa-settings-copy"><strong>本机与程序</strong><small>版本与更新</small></span>
+                <b aria-hidden="true">›</b>
+              </button>
+            </div>
+          </section>
+          <section v-if="isFamilyManager" class="pwa-root-section">
+            <header><h2>访问与管理</h2></header>
+            <div class="pwa-root-action-list pwa-settings-grid">
+              <button v-if="isSiteAdmin" type="button" class="pwa-settings-tile" @click="runHomeSettingAction('publicurl')">
+                <span class="pwa-settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M3.8 12h16.4M12 3.5c2.2 2.4 3.2 5.2 3.2 8.5s-1 6.1-3.2 8.5c-2.2-2.4-3.2-5.2-3.2-8.5s1-6.1 3.2-8.5Z" /></svg></span>
+                <span class="pwa-settings-copy"><strong>公开访问域名</strong><small>宾客码与来访码</small></span>
+                <b aria-hidden="true">›</b>
+              </button>
+              <button v-if="isSiteAdmin" id="pwa-settings-admin-entry" type="button" class="pwa-settings-tile" @click="openSettingsAdmin">
+                <span class="pwa-settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 19 6v5.2c0 4.2-2.7 7.6-7 9.3-4.3-1.7-7-5.1-7-9.3V6l7-2.5Z" /><circle cx="12" cy="10.2" r="2" /><path d="M8.8 16c.6-1.7 1.8-2.5 3.2-2.5s2.6.8 3.2 2.5" /></svg></span>
+                <span class="pwa-settings-copy"><strong>管理员与家庭</strong><small>密码、家庭与审计</small></span>
+                <b aria-hidden="true">›</b>
+              </button>
+              <button v-if="isFamilyManager" type="button" class="pwa-settings-tile" @click="runHomeSettingAction('members')">
+                <span class="pwa-settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3" /><path d="M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6M16 8h5M18.5 5.5v5" /></svg></span>
+                <span class="pwa-settings-copy"><strong>家庭成员权限</strong><small>签发或撤销录入设备</small></span>
+                <b aria-hidden="true">›</b>
+              </button>
+            </div>
+          </section>
+          <section v-if="isFamilyManager" class="pwa-root-section">
+            <header><h2>数据与备份</h2><p>先确认备份健康，再按需要导出或恢复</p></header>
+            <div class="pwa-root-action-list pwa-settings-grid">
+              <button type="button" class="pwa-settings-tile" @click="runHomeSettingAction('backuphealth')">
+                <span class="pwa-settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 19 6v5.2c0 4.2-2.7 7.6-7 9.3-4.3-1.7-7-5.1-7-9.3V6l7-2.5Z" /><path d="m8.8 12 2 2 4.5-4.5" /></svg></span>
+                <span class="pwa-settings-copy"><strong>备份健康</strong><small>任务与磁盘状态</small></span>
+                <b aria-hidden="true">›</b>
+              </button>
+              <button type="button" class="pwa-settings-tile" @click="runHomeSettingAction('familybackup')">
+                <span class="pwa-settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5h14v11H5zM8 7.5V5h8v2.5M9 12h6M9 15h4" /></svg></span>
+                <span class="pwa-settings-copy"><strong>家庭备份</strong><small>当前家庭数据</small></span>
+                <b aria-hidden="true">›</b>
+              </button>
+              <button v-if="isSiteAdmin" type="button" class="pwa-settings-tile is-wide" @click="runHomeSettingAction('backup')">
+                <span class="pwa-settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" /></svg></span>
+                <span class="pwa-settings-copy"><strong>整站备份与恢复</strong><small>全部家庭与换机恢复</small></span>
+                <b aria-hidden="true">›</b>
+              </button>
+            </div>
+          </section>
+          <aside class="pwa-settings-context" aria-label="当前应用状态">
+            <span><small>运行版本</small><strong>v{{ st.version || '—' }}</strong></span>
+            <span><small>当前家庭</small><strong>{{ st.family?.name || '未选择' }}</strong></span>
+            <span><small>安装形态</small><strong>PWA App</strong></span>
+          </aside>
+        </template>
+
+        <template v-else>
+          <header class="pwa-root-heading pwa-settings-admin-heading">
+            <button id="pwa-settings-admin-back" type="button" @click="closeSettingsAdmin">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5-5 5 5 5" /></svg>
+              设置
+            </button>
+            <div><h1 id="pwa-settings-admin-title">管理员与家庭</h1><p>{{ st.authEnabled ? '管理员保护已开启' : '尚未设置管理员密码' }} · {{ st.family?.name || '当前家庭' }}</p></div>
+          </header>
+          <section id="pwa-settings-admin" class="pwa-root-section pwa-settings-admin" aria-label="管理员与家庭工具">
+            <div class="pwa-root-action-list pwa-settings-admin-list">
+              <button type="button" @click="runHomeSettingAction('access')"><span><strong>管理员密码</strong><small>{{ st.authEnabled ? '修改密码，跨家庭管理' : '设置密码后才能保护多家庭数据' }}</small></span><b aria-hidden="true">›</b></button>
+              <button type="button" @click="runHomeSettingAction('family')"><span><strong>多家庭管理</strong><small>新建、改码、开放与删除家庭</small></span><b aria-hidden="true">›</b></button>
+              <button type="button" @click="runHomeSettingAction('overview')"><span><strong>家庭总览</strong><small>账簿数量、登记金额与最近活动</small></span><b aria-hidden="true">›</b></button>
+              <button type="button" @click="runHomeSettingAction('archives')"><span><strong>家庭归档</strong><small>查看并恢复已删除的家庭</small></span><b aria-hidden="true">›</b></button>
+              <button type="button" @click="runHomeSettingAction('trash')"><span><strong>家庭回收站</strong><small>找回当前家庭误删的账簿</small></span><b aria-hidden="true">›</b></button>
+              <button type="button" @click="runHomeSettingAction('familysettings')"><span><strong>当前家庭设置</strong><small>家庭名称、访问码与设备会话</small></span><b aria-hidden="true">›</b></button>
+              <button type="button" @click="runHomeSettingAction('members')"><span><strong>家庭成员权限</strong><small>签发录入员、只读成员并撤销设备</small></span><b aria-hidden="true">›</b></button>
+              <button type="button" @click="runHomeSettingAction('audit')"><span><strong>操作记录</strong><small>家庭管理、登录与恢复操作留痕</small></span><b aria-hidden="true">›</b></button>
+              <button v-if="st.authEnabled" type="button" class="is-danger" @click="runHomeSettingAction('logout')"><span><strong>退出管理员</strong><small>普通家庭成员会话不受影响</small></span><b aria-hidden="true">›</b></button>
+            </div>
+          </section>
+        </template>
       </section>
     </main>
 
@@ -319,7 +491,13 @@
   <div v-else id="home-screen" class="home-screen-wrap">
     <div class="home-inner">
       <header class="home-topbar">
-        <div class="home-brand" aria-hidden="true"><span class="seal">{{ isCustom ? '记' : '礼' }}</span></div>
+        <div class="home-brand">
+          <span class="seal" aria-hidden="true">{{ isCustom ? '记' : '礼' }}</span>
+          <span class="home-brand-copy">
+            <strong>随身账房</strong>
+            <small>本地礼金账簿</small>
+          </span>
+        </div>
         <div v-if="categoryOptions.length > 1" class="cat-switch" id="cat-switch" role="tablist" aria-label="事项分类">
           <button
             v-for="option in categoryOptions"
@@ -347,6 +525,7 @@
 
       <section class="home-hero">
         <div class="hero-copy">
+          <span class="home-eyebrow"><i aria-hidden="true"></i>家庭礼簿 · 数据留在自己的设备</span>
           <h1 id="home-title">{{ catText.title }}</h1>
         </div>
         <div class="hero-support">
@@ -357,6 +536,22 @@
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke-linecap="round" stroke-linejoin="round" /></svg>便捷导出</span>
           </div>
         </div>
+      </section>
+
+      <section v-if="homeCount" class="home-overview" aria-label="当前分类账簿概览">
+        <div class="home-overview-lead">
+          <span>本类累计</span>
+          <strong>{{ formatCurrency(homeDeskTotals.amount) }}</strong>
+          <small>{{ homeCount }} 本账簿 · {{ homeDeskTotals.gifts.toLocaleString('zh-CN') }} 位来宾</small>
+        </div>
+        <div class="home-overview-metric">
+          <span>最近编号</span>
+          <b>No.{{ homeDeskTotals.latestId || '—' }}</b>
+        </div>
+        <button type="button" class="home-overview-link" @click="recentEl?.scrollIntoView({ behavior: 'smooth', block: 'start' })">
+          继续最近账簿
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 5 5 5-5 5" /></svg>
+        </button>
       </section>
 
       <div class="choice-grid">
@@ -492,10 +687,13 @@ import { isPwaAppMode } from '../lib/install.js'
 import { formatCurrency } from '../lib/format.js'
 
 const pwaAppMode = isPwaAppMode()
+const isSiteAdmin = computed(() => Boolean(st.family?.admin))
+const isFamilyManager = computed(() => Boolean(st.family?.canManage) || st.family?.role === 'admin')
 const recentEl = ref(null)
 const homeView = ref('home')
 const selectedFamily = ref(null)
 const familyAdminOpen = ref(false)
+const settingsAdminOpen = ref(false)
 // 切换红事、白事或自定义分类，并在未保存时先确认。
 function onSwitchCategory(cat) {
   if (cat === st.homeCategory) return
@@ -561,9 +759,11 @@ const familyOverviewStats = computed(() => ({
   recent: familyActivityItems.value.length,
   backedUp: familyOverviewItems.value.filter((item) => Boolean([item.lastBackupAt, item.lastAutoBackupAt].filter(Boolean).sort().pop())).length,
 }))
-
-// 1–4 个家庭直接铺成一屏；更多家庭改为单排横向浏览，避免家庭页纵向滚动。
-const familyListSizeClass = computed(() => `family-count-${Math.min(5, familyOverviewItems.value.length)}`)
+// 汇总家庭访问码覆盖情况，供家庭页底部的数据状态区使用。
+const familyProtectionStats = computed(() => ({
+  total: familyOverviewItems.value.length,
+  coded: familyOverviewItems.value.filter((item) => Boolean(item.hasCode)).length,
+}))
 
 // 返回家庭最近备份的短文本，读取失败时不会阻断家庭列表。
 const lastBackupText = (item) => {
@@ -606,6 +806,18 @@ async function openFamilyCard(item) {
   window.scrollTo({ top: 0, behavior: 'auto' })
 }
 
+// 在设置内进入独立的管理员工具页，避免把低频管理项全部堆在设置首屏。
+const openSettingsAdmin = () => {
+  settingsAdminOpen.value = true
+  window.scrollTo({ top: 0, behavior: 'auto' })
+}
+
+// 返回设置总览，并保留底部导航当前选中的「设置」目的地。
+const closeSettingsAdmin = () => {
+  settingsAdminOpen.value = false
+  window.scrollTo({ top: 0, behavior: 'auto' })
+}
+
 const homeCount = computed(() => {
   return Object.values(st.cachedEvents || {}).filter((ev) => categoryForEvent(ev, st.homeCategory) === st.homeCategory).length
 })
@@ -618,8 +830,8 @@ const allEvents = computed(() => {
 
 // 普通浏览器继续显示原有的最近账簿书架。
 const recentEvents = computed(() => allEvents.value.slice(0, 12))
-// PWA 首页只保留一本最近账簿，全量列表放到独立的“账簿”页。
-const pwaRecentEvents = computed(() => allEvents.value.slice(0, 1))
+// PWA 首页只保留最近三本，既方便继续办理，也不会让首页变成纵向账簿库。
+const pwaRecentEvents = computed(() => allEvents.value.slice(0, 3))
 const visibleEvents = computed(() => homeView.value === 'ledgers' ? allEvents.value : pwaRecentEvents.value)
 const showRecentSection = computed(() => (st.eventsLoading && !st.eventsLoaded) || recentEvents.value.length > 0)
 
@@ -640,6 +852,14 @@ const pendingFor = (eventId) => pendingCounts.value.get(String(eventId)) || 0
 
 // 把账簿展示编号补齐为三位。
 const displayIdOf = (ev) => String(ev.displayId || '').padStart(3, '0').slice(-3)
+
+// 汇总当前分类已缓存的账簿，给首页提供一眼可读的现场总览。
+const homeDeskTotals = computed(() => allEvents.value.reduce((result, event) => {
+  result.amount += Number(event?.totalAmount) || 0
+  result.gifts += Number(event?.giftCount ?? event?.totalGivers) || 0
+  if (!result.latestId && event.displayId) result.latestId = displayIdOf(event)
+  return result
+}, { amount: 0, gifts: 0, latestId: '' }))
 
 // 把账簿创建日期格式化为卡片使用的年/月/日。
 const createdText = (ev) => (ev.createdAt ? String(ev.createdAt).slice(0, 10).replace(/-/g, '/') : '')
@@ -726,6 +946,7 @@ watch(
       selectedFamily.value = null
       familyAdminOpen.value = false
     }
+    if (view !== 'settings') settingsAdminOpen.value = false
     window.scrollTo({ top: 0, behavior: 'auto' })
     if (view === 'family') void loadFamilyOverview()
   },

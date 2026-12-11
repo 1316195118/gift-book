@@ -339,8 +339,24 @@ export async function loadGiftsForCurrentEvent() {
       let fromCache = false
       let encryptedGifts
       try {
-        const result = await api.listGifts(eventId)
-        encryptedGifts = Object.values(result.data || {})
+        const expectedCount = Number(st.currentEvent?.giftCount) || 0
+        if (expectedCount > 800) {
+          encryptedGifts = []
+          const pageSize = 500
+          for (let page = 1; page <= Math.ceil(expectedCount / pageSize) + 2; page += 1) {
+            if (generation === loadGeneration && st.currentEvent?.id === eventId) {
+              st.ledgerLoadStage = `正在分页读取礼簿（第 ${page} 批）`
+              st.ledgerLoadProgress = Math.min(18, 4 + page * 2)
+            }
+            const result = await api.listGiftPage(eventId, page, pageSize)
+            const data = result?.data || {}
+            encryptedGifts.push(...Object.values(data.items || {}))
+            if (!data.hasMore) break
+          }
+        } else {
+          const result = await api.listGifts(eventId)
+          encryptedGifts = Object.values(result.data || {})
+        }
       } catch (error) {
         const entry = readCache().ledgers?.[eventId]
         if (!(error instanceof ApiError && error.code === 'NETWORK' && entry && Array.isArray(entry.gifts))) throw error

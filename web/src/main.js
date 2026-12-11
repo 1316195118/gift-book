@@ -12,6 +12,8 @@ import './styles/motion.css'
 import './styles/features.css'
 // 先抬高窄屏输入控件的字号下限，避免 iOS 聚焦输入框时自动放大页面。
 import './styles/mobile-inputs.css'
+// 普通浏览器与 PWA 共用业务模板，但视觉修正只命中非安装态。
+import './styles/browser-ui.css'
 
 import { createApp } from 'vue'
 import { fold } from './lib/fold.js'
@@ -49,16 +51,15 @@ app.config.errorHandler = (err, _instance, info) => reportClientError(`渲染错
 // App 壳只供从主屏幕打开的 PWA 使用。先确认样式加载成功再挂载，
 // 普通手机浏览器不下载这份样式，也不会看到未着色的 App 控件。
 const pwaAppModeDetected = isStandalone()
-if (pwaAppModeDetected) document.documentElement.classList.add('pwa-app-mode')
+if (pwaAppModeDetected) document.documentElement.classList.add('pwa-app-mode', 'pwa-v2')
 const mobileAppStyleReady = pwaAppModeDetected
-  ? Promise.all([
-    import('./styles/mobile-app.css'),
-    import('./styles/pwa-entry.css'),
-  ])
-    .then(() => document.documentElement.classList.add('pwa-app-mode'))
+  // 总入口通过 CSS @import 保持兼容基线、入口、v2 与最终视觉层的固定顺序，
+  // 构建后只产生一个动态样式请求，避免多请求的头部与 gzip 字典重复开销。
+  ? import('./styles/pwa-shell.css')
+    .then(() => document.documentElement.classList.add('pwa-app-mode', 'pwa-v2'))
     .catch(() => {
       // 样式加载失败时恢复普通浏览器布局，避免没有样式的 App 壳被显示出来。
-      document.documentElement.classList.remove('pwa-app-mode')
+      document.documentElement.classList.remove('pwa-app-mode', 'pwa-v2')
     })
   : Promise.resolve()
 

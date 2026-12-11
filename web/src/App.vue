@@ -156,11 +156,18 @@ function scheduleViewPrefetch() {
     if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 2600 })
     else window.setTimeout(run, 700)
   }
-  // 先让首页数据和首屏绘制稳定，再分两批预取。主账簿代码较大，最后加载。
+  const pwaAppMode = document.documentElement.classList.contains('pwa-app-mode')
+  // 安装态用户通常从首页直接点进账簿，优先预取这条主路径；普通浏览器仍
+  // 等首页稳定后分批加载，避免与营销内容和首屏数据争抢带宽。
   window.setTimeout(() => {
+    if (pwaAppMode) {
+      prefetch([viewLoaders.main])
+      window.setTimeout(() => prefetch([viewLoaders.template, viewLoaders.setup, viewLoaders.guest]), 260)
+      return
+    }
     prefetch([viewLoaders.template, viewLoaders.setup, viewLoaders.guest])
     window.setTimeout(() => prefetch([viewLoaders.main]), 900)
-  }, 900)
+  }, pwaAppMode ? 450 : 900)
 }
 
 // 管理员登录成功后关闭登录门并刷新家庭会话。

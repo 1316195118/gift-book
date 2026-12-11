@@ -17,12 +17,20 @@ export function readRecentSubmits(scope = '') {
   }
 }
 
-// 记录一笔最近成功提交的礼金摘要。
-export function noteRecentSubmit(name, amount, scope = '') {
+// 记录一笔最近成功提交的礼金摘要；电话只用于本机短时防重复。
+export function noteRecentSubmit(name, amount, scope = '', details = {}) {
   try {
     const now = Date.now()
     const list = readRecentSubmits(scope).filter((item) => now - Number(item.at) < RECENT_WINDOW)
-    list.push({ name: String(name || '').trim(), amount: Number(amount) || 0, at: now })
+    list.push({
+      name: String(name || '').trim(),
+      amount: Number(amount) || 0,
+      phone: String(details.phone || '').trim(),
+      relation: String(details.relation || '').trim(),
+      type: String(details.type || '').trim(),
+      remarks: String(details.remarks || '').trim(),
+      at: now,
+    })
     sessionStorage.setItem(keyOf(scope), JSON.stringify(list.slice(-200)))
   } catch {
     /* 隐私模式禁用存储时忽略，仍靠礼簿内查重 */
@@ -41,4 +49,22 @@ export function findRecentSubmit(name, amount, scope = '') {
 export function findRecentName(name, scope = '') {
   const now = Date.now()
   return readRecentSubmits(scope).find((item) => item.name === name && now - Number(item.at) <= RECENT_NAME_WINDOW)
+}
+
+// 在最近提交中查找更具体的疑似重复：同名同电话，或同名同额。
+// 只返回本机已有摘要供人工确认，不自动拦截同名同额的真实来宾。
+export function findRecentDuplicate(candidate, scope = '') {
+  const name = String(candidate?.name || '').trim()
+  const phone = String(candidate?.phone || '').trim()
+  const amount = Number(candidate?.amount) || 0
+  if (!name) return null
+  const now = Date.now()
+  return readRecentSubmits(scope).find((item) => (
+    now - Number(item.at) <= RECENT_WINDOW
+    && String(item.name || '').trim() === name
+    && (
+      (phone && String(item.phone || '').trim() === phone)
+      || Math.abs(Number(item.amount) - amount) < 0.005
+    )
+  )) || null
 }

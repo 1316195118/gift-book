@@ -44,7 +44,7 @@ func (s *Server) findVisitEvent(token string) (string, store.Record, bool) {
 // POST /api/events/{id}/visit（家庭成员：开启/关闭/重新生成来访登记）
 func (s *Server) handleVisitToggle(w http.ResponseWriter, r *http.Request, id string) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyManager(w, r, family) {
 		return
 	}
 	var body struct {
@@ -205,6 +205,10 @@ func (s *Server) handleVisitList(w http.ResponseWriter, r *http.Request, id stri
 
 // DELETE /api/events/{id}/visit/{visitID}（家庭成员：删除一条来访记录）
 func (s *Server) handleVisitDelete(w http.ResponseWriter, r *http.Request, id string) {
+	family, ok := s.requireFamily(w, r)
+	if !ok || !s.requireFamilyEditor(w, r, family) {
+		return
+	}
 	if !s.listVisit(w, r, id) {
 		return
 	}

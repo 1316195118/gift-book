@@ -77,7 +77,7 @@ func (s *Server) handlePendingDrafts(w http.ResponseWriter, r *http.Request) {
 // POST /api/pending-drafts：批量 upsert 草稿（幂等键是 qid）。
 func (s *Server) handlePendingDraftsSave(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyEditor(w, r, family) {
 		return
 	}
 	var body struct {
@@ -125,7 +125,7 @@ func (s *Server) handlePendingDraftsSave(w http.ResponseWriter, r *http.Request)
 // DELETE /api/pending-drafts：补传成功后删除服务端副本。
 func (s *Server) handlePendingDraftsDelete(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyEditor(w, r, family) {
 		return
 	}
 	var body struct {

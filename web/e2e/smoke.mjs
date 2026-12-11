@@ -97,19 +97,25 @@ try {
   const add = async (name, amount) => {
     await page.locator('#guest-name').fill(name)
     await page.locator('#gift-amount').fill(String(amount))
-    await page.locator('#submit-gift-btn').click(); await page.waitForTimeout(300)
-    const ok = page.getByText('确定', { exact: true }).first()
-    if (await ok.count()) await ok.click()
+    // 首屏下方按钮可能只露出边缘；先像真实用户一样滚到操作区再点击。
+    await page.locator('#submit-gift-btn').scrollIntoViewIfNeeded()
+    await page.locator('#submit-gift-btn').click()
+    // 确认框会受首屏预取和动画帧影响，固定等待 300ms 在慢机器上会错过按钮。
+    await page.locator('#modal-container').waitFor({ state: 'visible', timeout: 5000 })
+    await page.getByRole('button', { name: '确定', exact: true }).last().click()
+    await page.locator('#modal-container').waitFor({ state: 'hidden', timeout: 5000 })
     await page.waitForTimeout(900)
   }
   await step('第一笔录入', async () => { await add('测试客', 300) })
   await step('同名同额触发重复确认', async () => {
     await page.locator('#guest-name').fill('测试客')
     await page.locator('#gift-amount').fill('300')
-    await page.locator('#submit-gift-btn').click(); await page.waitForTimeout(300)
+    await page.locator('#submit-gift-btn').scrollIntoViewIfNeeded()
+    await page.locator('#submit-gift-btn').click()
+    await page.locator('#modal-container').waitFor({ state: 'visible', timeout: 5000 })
     if (!(await page.getByText('重复信息确认').count())) throw new Error('未出现重复确认')
-    const ok = page.getByText('确定', { exact: true }).first()
-    if (await ok.count()) await ok.click()
+    await page.getByRole('button', { name: '确定', exact: true }).last().click()
+    await page.locator('#modal-container').waitFor({ state: 'hidden', timeout: 5000 })
     await page.waitForTimeout(900)
   })
   await step('服务端近邻提醒', async () => {

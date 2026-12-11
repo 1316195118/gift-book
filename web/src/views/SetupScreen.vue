@@ -18,7 +18,7 @@
 
       <main class="pwa-setup-main">
         <section class="pwa-setup-hero pwa-flow-intro" aria-labelledby="setup-sub">
-          <div class="pwa-setup-preview" id="preview-cover" v-html="previewCover"></div>
+          <div class="pwa-setup-preview" id="preview-cover" v-html="previewCover" aria-hidden="true"></div>
           <div class="pwa-setup-hero-copy">
             <span>{{ isSolemn ? '白事账簿' : isCustom ? '自定义账簿' : '红事账簿' }}</span>
             <h1 class="setup-title">建立这本账簿</h1>
@@ -205,10 +205,18 @@
     <div id="setup-screen" :class="{ 'pwa-setup': pwaAppMode }">
       <div class="setup-head">
         <button type="button" class="back-link" @click="showHome">← 返回首页</button>
+        <div class="browser-flow-progress" aria-label="新建账簿第 2 步，共 2 步">
+          <span class="is-done"><b>01</b>选择场景</span>
+          <i aria-hidden="true"></i>
+          <span class="is-active"><b>02</b>填写资料</span>
+        </div>
         <div class="setup-badge">{{ isSolemn ? '白 事' : isCustom ? '自 定 义' : '红 事' }}</div>
       </div>
-      <h1 class="setup-title">创建新账簿</h1>
-      <p class="setup-sub" id="setup-sub">{{ copy.setupSub }}</p>
+      <div class="setup-heading-copy">
+        <span class="home-eyebrow"><i aria-hidden="true"></i>最后确认，创建后即可开始录入</span>
+        <h1 class="setup-title">创建新账簿</h1>
+        <p class="setup-sub" id="setup-sub">{{ copy.setupSub }}</p>
+      </div>
       <div class="setup-divider"></div>
 
       <div v-if="existingOptions.length" id="select-event-section" class="setup-section">
@@ -348,6 +356,11 @@
           <div class="preview-heading"><span>封面预览</span><small><i aria-hidden="true"></i>实时同步</small></div>
           <div class="preview-cover" id="preview-cover" v-html="previewCover"></div>
           <p class="preview-hint">封面实时渲染，打印时自动排版<br />无需图片，文字与主题同步更新</p>
+          <ul class="preview-checklist" aria-label="创建后可用功能">
+            <li><span aria-hidden="true">✓</span><div><b>多人同时登记</b><small>自动同步到同一本账簿</small></div></li>
+            <li><span aria-hidden="true">✓</span><div><b>统计、打印与导出</b><small>明细与汇总使用同一口径</small></div></li>
+            <li><span aria-hidden="true">✓</span><div><b>本地加密保存</b><small>数据留在自己的部署环境</small></div></li>
+          </ul>
         </aside>
       </div>
     </div>

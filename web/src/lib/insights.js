@@ -19,6 +19,11 @@ export function openGuestProfiles() {
   return openComponent(() => import('../components/GuestProfilePanel.vue'), '来宾档案', '跨账簿来宾档案', 'large')
 }
 
+// 打开家庭内跨账簿查询；只在浏览器内解密和筛选。
+export function openCrossLedgerSearch() {
+  return openComponent(() => import('../components/CrossLedgerSearchPanel.vue'), '跨账簿查询', '家庭内跨账簿查询', 'large')
+}
+
 // 打开年度人情报告。
 export function openAnnualReport() {
   return openComponent(() => import('../components/AnnualReportPanel.vue'), '年度人情报告', '年度人情报告', 'large')

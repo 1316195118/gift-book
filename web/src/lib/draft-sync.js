@@ -65,6 +65,11 @@ export function restoreDraftsFromServer() {
           clientAt: draft.clientAt || '',
           nameHash: draft.nameHash || '',
           queuedAt: byQid.get(qid)?.queuedAt || new Date().toISOString(),
+          status: byQid.get(qid)?.status || 'pending',
+          retryCount: byQid.get(qid)?.retryCount || 0,
+          lastError: byQid.get(qid)?.lastError || '',
+          lastAttemptAt: byQid.get(qid)?.lastAttemptAt || '',
+          nextRetryAt: byQid.get(qid)?.nextRetryAt || '',
         })
       })
       if (restored > 0) {

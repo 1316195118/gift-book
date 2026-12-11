@@ -245,7 +245,7 @@ func (s *Server) handleGetEvent(w http.ResponseWriter, r *http.Request, id strin
 // 为当前家庭创建账簿，并校验名称、日期和分页规则。
 func (s *Server) handleCreateEvent(w http.ResponseWriter, r *http.Request) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyManager(w, r, family) {
 		return
 	}
 	var body map[string]any
@@ -334,7 +334,7 @@ func (s *Server) handleCreateEvent(w http.ResponseWriter, r *http.Request) {
 // 保存账簿设置，并确保家庭归属与访问保护状态不被越权修改。
 func (s *Server) handleUpdateEvent(w http.ResponseWriter, r *http.Request, id string) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyManager(w, r, family) {
 		return
 	}
 	var body map[string]any
@@ -477,7 +477,7 @@ func (s *Server) handleMoveEvent(w http.ResponseWriter, r *http.Request, id stri
 // 将账簿及其礼金移入回收站，而不是直接物理删除。
 func (s *Server) handleDeleteEvent(w http.ResponseWriter, r *http.Request, id string) {
 	family, ok := s.requireFamily(w, r)
-	if !ok {
+	if !ok || !s.requireFamilyManager(w, r, family) {
 		return
 	}
 	if _, ok := s.preflightLedgerAccess(w, r, id, family.ID); !ok {
