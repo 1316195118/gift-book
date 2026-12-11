@@ -13,7 +13,7 @@ COPY ocr/THIRD_PARTY.md ocr/requirements.txt /src/ocr/
 RUN npm run build
 
 # ---------- Go 二进制（按目标架构交叉编译） ----------
-FROM --platform=$BUILDPLATFORM golang:1.27-bookworm AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm AS builder
 ARG TARGETOS
 ARG TARGETARCH
 ARG BUILD_ID=multiarch
@@ -24,7 +24,7 @@ COPY internal/ ./internal/
 COPY embed.go ./
 RUN mkdir -p webapp/dist
 COPY --from=web /src/web/dist/ ./webapp/dist/
-RUN printf '{"build":"%s","version":"2.4.89"}\n' "$BUILD_ID" > webapp/dist/build.json \
+RUN printf '{"build":"%s","version":"2.4.90"}\n' "$BUILD_ID" > webapp/dist/build.json \
  && touch webapp/dist/.gitkeep \
  && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w" -o /out/giftbook ./cmd/giftbook
 

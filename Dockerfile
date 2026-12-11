@@ -12,7 +12,7 @@ COPY ocr/THIRD_PARTY.md ocr/requirements.txt /src/ocr/
 RUN npm run build
 
 # ---------- 2. 编译 Go 二进制 ----------
-FROM golang:1.27-alpine AS builder
+FROM golang:1.27.5-alpine AS builder
 ARG BUILD_ID=docker
 WORKDIR /src
 COPY go.mod ./
@@ -21,7 +21,7 @@ COPY internal/ ./internal/
 COPY embed.go ./
 RUN mkdir -p webapp/dist
 COPY --from=web /src/web/dist/ ./webapp/dist/
-RUN printf '{"build":"%s","version":"2.4.89"}\n' "$BUILD_ID" > webapp/dist/build.json \
+RUN printf '{"build":"%s","version":"2.4.90"}\n' "$BUILD_ID" > webapp/dist/build.json \
  && touch webapp/dist/.gitkeep \
  && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /out/giftbook ./cmd/giftbook
 
