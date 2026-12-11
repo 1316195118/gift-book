@@ -7,7 +7,7 @@ WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web/ ./
-COPY scripts/check-fonts.mjs scripts/license-report.mjs scripts/collect-licenses.mjs /src/scripts/
+COPY scripts/check-fonts.mjs scripts/check-design-tokens.mjs scripts/license-report.mjs scripts/collect-licenses.mjs /src/scripts/
 COPY LICENSE THIRD_PARTY.md /src/
 COPY ocr/THIRD_PARTY.md ocr/requirements.txt /src/ocr/
 RUN npm run build
@@ -24,7 +24,7 @@ COPY internal/ ./internal/
 COPY embed.go ./
 RUN mkdir -p webapp/dist
 COPY --from=web /src/web/dist/ ./webapp/dist/
-RUN printf '{"build":"%s","version":"2.4.88"}\n' "$BUILD_ID" > webapp/dist/build.json \
+RUN printf '{"build":"%s","version":"2.4.89"}\n' "$BUILD_ID" > webapp/dist/build.json \
  && touch webapp/dist/.gitkeep \
  && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w" -o /out/giftbook ./cmd/giftbook
 
