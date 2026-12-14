@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http/httptest"
 	"testing"
 	"time"
@@ -118,6 +119,65 @@ func TestStreamBroadcastReachesAllFamilyClients(t *testing.T) {
 		case <-time.After(500 * time.Millisecond):
 			t.Fatalf("客户端 %d 没收到广播", i)
 		}
+	}
+}
+
+// 验证慢客户端缓冲满时不会丢掉最新事件：前端收到任意一条都会整表重拉，
+// 丢掉最后一条会让页面长期停留在旧账，直到重连或手动刷新。
+func TestStreamBufferFullKeepsLatestEvent(t *testing.T) {
+	cases := []struct {
+		name string
+		send func(h *streamHub, familyID string)
+	}{
+		{
+			name: "family broadcast",
+			send: func(h *streamHub, familyID string) {
+				h.broadcast(familyID, map[string]any{"type": "gift", "eventId": "ev-latest"})
+			},
+		},
+		{
+			name: "broadcast all",
+			send: func(h *streamHub, _ string) {
+				h.broadcastAll(map[string]any{"type": "restore", "eventId": "ev-latest"})
+			},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newStreamHub()
+			ch := h.add("fam_busy")
+			defer h.remove(ch)
+			// 填满缓冲，模拟一直没消费的慢连接。
+			for i := 0; i < cap(ch); i++ {
+				ch <- []byte(`{"eventId":"stale"}`)
+			}
+
+			tc.send(h, "fam_busy")
+
+			ids := make([]string, 0, cap(ch)+1)
+		drain:
+			for {
+				select {
+				case raw := <-ch:
+					var payload map[string]any
+					if err := json.Unmarshal(raw, &payload); err != nil {
+						t.Fatalf("收到非法事件: %v", err)
+					}
+					ids = append(ids, fmt.Sprint(payload["eventId"]))
+				default:
+					break drain
+				}
+			}
+			if len(ids) != cap(ch) {
+				t.Fatalf("队列长度应保持缓冲上限 %d，得到 %d", cap(ch), len(ids))
+			}
+			if ids[len(ids)-1] != "ev-latest" {
+				t.Fatalf("最新事件应在队尾，实际序列尾部为 %q", ids[len(ids)-1])
+			}
+			if ids[0] != "stale" {
+				t.Fatalf("应只挤掉最旧的一条，队首实际为 %q", ids[0])
+			}
+		})
 	}
 }
 

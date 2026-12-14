@@ -280,7 +280,7 @@
           <div class="pwa-management-card-grid" aria-label="设置分类">
             <button v-if="canManageFamily" id="pwa-settings-ledger" type="button" @click="openManagementView('ledger')">
               <span class="pwa-management-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v12.5H7.5A2.5 2.5 0 0 1 5 17z" /><path d="M5 17.2A2.3 2.3 0 0 1 7.3 15H19M9 8h6M9 11h4" /></svg></span>
-              <span><strong>账簿资料</strong><small>名称、时间、地点与备注</small></span>
+              <span><strong>账簿资料</strong><small>名称与账期</small></span>
               <b aria-hidden="true">›</b>
             </button>
             <button v-if="canManageFamily" id="pwa-settings-voice" type="button" @click="openManagementView('voice')">
@@ -290,21 +290,20 @@
             </button>
             <button v-if="canManageFamily" id="pwa-settings-guests" type="button" @click="openManagementView('guests')">
               <span class="pwa-management-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3" /><path d="M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6M17 8v6M14 11h6" /></svg></span>
-              <span><strong>宾客入口</strong><small>扫码、来访和公开地址</small></span>
+              <span><strong>宾客入口</strong><small>扫码与来访</small></span>
               <b aria-hidden="true">›</b>
             </button>
             <button id="pwa-settings-data" type="button" @click="openManagementView('data')">
               <span class="pwa-management-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16v13H4zM8 3.5v6M16 3.5v6M8 12h8M8 16h5" /></svg></span>
-              <span><strong>现场与数据</strong><small>核对、导出、打印和统计</small></span>
+              <span><strong>现场与数据</strong><small>核对与导出</small></span>
               <b aria-hidden="true">›</b>
             </button>
             <button v-if="canEditFamily" id="pwa-settings-queue" type="button" @click="openManagementView('queue')">
               <span class="pwa-management-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM8 9h8M8 13h5M8 17h7" /></svg></span>
-              <span><strong>待同步中心</strong><small>{{ queueCount ? `${queueCount} 条等待写入 NAS` : '密文队列已清空' }}</small></span>
+              <span><strong>待同步中心</strong><small>{{ queueCount ? `${queueCount} 条待写入` : '队列已清空' }}</small></span>
               <b :class="{ 'is-alert': queueCount }" aria-hidden="true">{{ queueCount || '›' }}</b>
             </button>
           </div>
-          <p class="pwa-management-footnote">这里只放当前账簿的设置；家庭管理在底部「家庭」页，程序信息在全局「设置」页。</p>
         </template>
 
         <template v-else-if="managementView === 'ledger'">
@@ -608,9 +607,9 @@
           </div>
 
           <p v-if="pwaAmountInvalid" class="pwa-search-error" role="alert">金额格式不对，请输入 300 或 100-500。</p>
-          <div class="pwa-result-heading">
-            <strong>{{ pwaQueryResults.length }} 条记录</strong>
-            <span v-if="pwaSearchTerm || pwaSearchAmount || searchRelation || searchType || searchUnreturned">已按条件筛选</span>
+          <div v-if="st.gifts.length" class="pwa-result-heading">
+            <strong>{{ pwaQueryMatches.length }} 条记录</strong>
+            <span v-if="pwaHasFilters">已按条件筛选</span>
             <span v-else>最近记录</span>
           </div>
           <div v-if="pwaQueryResults.length" class="pwa-record-list">
@@ -623,18 +622,23 @@
               <span class="pwa-row-chevron" aria-hidden="true"></span>
             </button>
           </div>
+          <!-- 账簿为空、筛不出结果、金额写错是三件事，分别给不同的下一步。 -->
           <div v-else class="pwa-empty-state">
-            <strong>{{ pwaAmountInvalid ? '金额格式需要调整' : '没有找到记录' }}</strong>
-            <span>换个姓氏或把金额改成区间再试。</span>
-            <button
-              v-if="pwaSearchTerm || pwaSearchAmount || searchRelation || searchType || searchUnreturned"
-              type="button"
-              @click="pwaSearchTerm = ''; pwaSearchAmount = ''; searchRelation = ''; searchType = ''; searchUnreturned = false"
-            >
-              清空筛选
-            </button>
+            <strong>{{ pwaAmountInvalid ? '金额格式需要调整' : pwaHasFilters ? '没有符合这些条件的记录' : '还没有礼金记录' }}</strong>
+            <span v-if="pwaAmountInvalid">写成 300 或 100-500 这样的金额或区间就能查。</span>
+            <span v-else-if="pwaHasFilters">换个姓氏，或放宽关系、收款方式再试一次。</span>
+            <span v-else>录入第一位来宾，这里就会显示记录。</span>
+            <button v-if="pwaHasFilters" type="button" @click="clearPwaFilters">清空筛选</button>
             <button v-else type="button" @click="setMobileTab('entry')">去记一笔</button>
           </div>
+          <button
+            v-if="pwaQueryMatches.length > pwaQueryResults.length"
+            type="button"
+            class="pwa-load-more"
+            @click="pwaQueryLimit += PWA_QUERY_PAGE_SIZE"
+          >
+            加载更多（还有 {{ pwaQueryMatches.length - pwaQueryResults.length }} 条）
+          </button>
           </div>
         </section>
 
@@ -653,7 +657,7 @@
             <small>{{ stats.recordCount }} 笔 · {{ stats.totalGivers }} 位来宾</small>
           </div>
 
-          <div class="pwa-page-toolbar">
+          <div v-if="st.gifts.length" class="pwa-page-toolbar">
             <button type="button" aria-label="上一页" :disabled="st.currentPage <= 1" @click="pageBy(-1)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
             </button>
@@ -679,7 +683,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg>
             </button>
           </div>
-          <p class="pwa-page-status" aria-live="polite">
+          <p v-if="st.gifts.length" class="pwa-page-status" aria-live="polite">
             {{ st.giftsLoaded ? `正在显示第 ${st.currentPage} 页` : '正在读取账页' }}
           </p>
 
@@ -707,8 +711,9 @@
             </button>
           </div>
           <div v-else class="pwa-empty-state">
-            <strong>这一页还没有记录</strong>
-            <span>返回“记一笔”，第一位来宾会从这里开始。</span>
+            <strong>还没有礼金记录</strong>
+            <span>第一位来宾从这里开始，录入后按页翻看。</span>
+            <button type="button" @click="setMobileTab('entry')">去记一笔</button>
           </div>
           </div>
         </section>
@@ -1522,7 +1527,21 @@ const hasAmount = computed(() => Number(entry.amount) > 0)
 const book = computed(() => bookMarkup(items.value))
 const pwaAmountQuery = computed(() => parseAmountQuery(pwaSearchAmount.value))
 const pwaAmountInvalid = computed(() => pwaAmountQuery.value.kind === 'invalid')
-const pwaQueryResults = computed(() => {
+// App 查询默认只渲染最近 50 条：整本账簿上千行时，全量行会把首屏和滚动都拖慢。
+const PWA_QUERY_PAGE_SIZE = 50
+const pwaQueryLimit = ref(PWA_QUERY_PAGE_SIZE)
+const pwaHasFilters = computed(() => Boolean(
+  pwaSearchTerm.value || pwaSearchAmount.value || searchRelation.value || searchType.value || searchUnreturned.value,
+))
+// 清空全部查询条件，回到“最近记录”。
+function clearPwaFilters() {
+  pwaSearchTerm.value = ''
+  pwaSearchAmount.value = ''
+  searchRelation.value = ''
+  searchType.value = ''
+  searchUnreturned.value = false
+}
+const pwaQueryMatches = computed(() => {
   if (pwaAmountInvalid.value) return []
   return filterGifts(st.gifts, pwaSearchTerm.value, pwaAmountQuery.value, {
     unreturned: searchUnreturned.value,
@@ -1531,6 +1550,12 @@ const pwaQueryResults = computed(() => {
     hasReturned,
   }).filter((gift) => gift.data?.kind !== 'blank')
 })
+const pwaQueryResults = computed(() => pwaQueryMatches.value.slice(0, pwaQueryLimit.value))
+// 条件变化后收起“加载更多”，避免沿用上一次的展开长度。
+watch([pwaSearchTerm, pwaSearchAmount, searchRelation, searchType, searchUnreturned], () => {
+  pwaQueryLimit.value = PWA_QUERY_PAGE_SIZE
+})
+
 const pwaPageRows = computed(() => {
   const offset = pageOffsetFor(st.currentPage, st.gifts.length)
   return items.value.map((gift, index) => ({
@@ -1548,6 +1573,8 @@ const eventSub = computed(() => {
 // 执行 App 查询并收起软键盘，让结果列表直接接管当前页面。
 function submitPwaSearch() {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  // 每次按下搜索都从最近 50 条重新开始，避免沿用上一次展开的长度。
+  pwaQueryLimit.value = PWA_QUERY_PAGE_SIZE
   document.querySelector('.pwa-record-list')?.scrollIntoView({
     behavior: reduceMotion ? 'auto' : 'smooth',
     block: 'start',
@@ -2216,7 +2243,27 @@ onMounted(() => {
   )
   startRealtime(onRemoteChange, () => void resyncCurrent())
   nextTick(syncMobileJumpVisibility)
+  scheduleToolPrefetch()
 })
+
+// 导出与打印只在账簿里用得到。首页提前拉会白白下载几十 KB，
+// 这里等用户真正进入账簿后，再在空闲时补上，点按钮时基本已经就绪。
+function scheduleToolPrefetch() {
+  const connection = navigator.connection
+  const constrained = connection?.saveData
+    || /(^|-)[23]g$/.test(String(connection?.effectiveType || ''))
+    || (Number.isFinite(connection?.downlink) && connection.downlink < 2)
+  if (constrained) return
+  window.setTimeout(() => {
+    // 空闲时并行拉起导出与打印两块重包，用户点按钮时基本已就绪。
+    const load = () => {
+      import('../lib/exports.js').catch(() => {})
+      import('../lib/printing.js').catch(() => {})
+    }
+    if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 2800 })
+    else window.setTimeout(load, 900)
+  }, 1200)
+}
 
 onBeforeUnmount(() => {
   screenUnmounted = true

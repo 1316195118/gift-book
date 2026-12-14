@@ -79,4 +79,35 @@ describe('review queue', () => {
     clearReviewed('event-1')
     expect(filterReviewed(queue, 'event-1')).toHaveLength(1)
   })
+
+  // 同身份改成先聚合再判断，但结论必须和逐条扫描时完全一致。
+  it('separates same-amount duplicates from same-name different amounts', () => {
+    const queue = buildReviewQueue([
+      gift('1', { name: '张三', amount: 200, remarks: '同事', timestamp: '2026-01-01T00:00:00Z' }),
+      gift('2', { name: '张三', amount: 200, remarks: '同事', timestamp: '2026-01-02T00:00:00Z' }),
+      gift('3', { name: '李四', amount: 300, remarks: '邻居', timestamp: '2026-01-02T00:00:00Z' }),
+      gift('4', { name: '李四', amount: 500, remarks: '邻居', timestamp: '2026-01-03T00:00:00Z' }),
+    ])
+    const codes = queue.map((item) => [item.name, item.amount, item.issues.map((issue) => issue.code)])
+    expect(codes).toEqual([
+      ['张三', 200, ['same_amount']],
+      ['张三', 200, ['same_amount']],
+      ['李四', 300, ['same_name']],
+      ['李四', 500, ['same_name']],
+    ])
+  })
+
+  it('keeps a large same-name ledger fast', () => {
+    const gifts = Array.from({ length: 20000 }, (_, index) => gift(`g${index}`, {
+      name: '张三',
+      amount: 200 + index,
+      timestamp: '2026-01-01T00:00:00Z',
+    }))
+    const started = performance.now()
+    const queue = buildReviewQueue(gifts)
+    const elapsed = performance.now() - started
+    expect(queue).toHaveLength(20000)
+    // 逐条重扫同组在这里约 4 亿次比较，正常机器也要数秒。
+    expect(elapsed).toBeLessThan(1500)
+  })
 })

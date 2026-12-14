@@ -1648,11 +1648,26 @@
   color: color-mix(in srgb, var(--gold-bright) 82%, var(--accent-ink));
 }
 
+/* 空回执原本沿用纸面浅底，却继承了回执的浅色文字，实测对比度只有 1.06:1。
+   这里去掉全局占位块的底色、内边距和最小高度，改用回执自身的墨色底。 */
 .pwa-v2 .pwa-last-entry .last-entry-placeholder {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: 0;
   margin: 7px 0 0;
-  color: color-mix(in srgb, var(--accent-ink) 74%, transparent);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--accent-ink) 82%, transparent);
   font-size: 14px;
   line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.pwa-v2 .pwa-last-entry.is-empty {
+  min-height: 0;
+  padding: 9px 12px;
 }
 
 .pwa-v2 .pwa-entry-form {
@@ -4501,6 +4516,18 @@
   box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
+/* 查询超过 50 条后按需续接，避免一次铺开上千行。 */
+.pwa-v2 .pwa-load-more {
+  min-height: 44px;
+  margin-top: 6px;
+  color: var(--ink-2);
+  border: 1px solid var(--desk-rule-strong);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--desk-sheet) 92%, transparent);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
 .pwa-v2 .pwa-stats-hero {
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--desk-sheet) 15%, transparent),
@@ -4658,4 +4685,105 @@
 /* 设置是独立 App 目的地；动态视图类由页面模板生成，普通静态扫描不会出现。 */
 .pwa-v2 .mobile-view-settings .pwa-app-content {
   display: none;
+}
+
+/* 短屏（≤640px 高）录入：底部固定「确认录入」栏和主导航共占约 127px，
+   原始留白会把金额框和常用金额压到栏下面。这里只压缩纵向留白和空回执，
+   不缩小字号、不改变字段顺序，保证姓名、金额、常用金额都在栏上方可点。 */
+@media (max-width: 699px) and (max-height: 640px) and (orientation: portrait) {
+  /* 底部导航在短屏上收到 58px（横屏已验证过的可用高度），把 8px 还给内容区。 */
+  :root.pwa-v2 {
+    --pwa-nav-height: 58px;
+  }
+
+  /* 顶部只留账簿名：事项和日期在首页和设置里都有，短屏先还给录入区。 */
+  .pwa-v2 .pwa-app-content {
+    padding-top: 6px;
+  }
+
+  .pwa-v2 .pwa-app-context p {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-entry-screen .pwa-screen-title {
+    min-height: 38px;
+    padding: 2px 1px;
+  }
+
+  /* 视觉层的输入框固定 50px，短屏收到 44px，仍高于 44px 的触控下限。 */
+  .pwa-v2 .pwa-name-field input,
+  .pwa-v2 .pwa-amount-field input {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .pwa-v2 .pwa-entry-workspace {
+    gap: 5px;
+    padding-top: 5px;
+  }
+
+  /* 空回执只保留「等待第一笔」和本簿合计，说明文字在短屏上不占行。 */
+  .pwa-v2 .pwa-entry-screen .pwa-last-entry.is-empty .last-entry-placeholder {
+    display: none;
+  }
+
+  .pwa-v2 .pwa-entry-screen .pwa-last-entry.is-empty {
+    min-height: 0;
+    padding: 8px 12px;
+  }
+
+  /* 有记录时收紧回执行距，但保留电话与备注：现场复核就靠这一行。 */
+  .pwa-v2 .pwa-entry-screen .pwa-last-entry:not(.is-empty) {
+    min-height: 0;
+    padding: 6px 12px;
+  }
+
+  .pwa-v2 .pwa-entry-screen .pwa-last-entry .last-entry-note {
+    line-height: 1.25;
+  }
+
+  .pwa-v2 .pwa-entry-screen .pwa-last-entry:not(.is-empty) .last-entry-main {
+    min-height: 24px;
+    margin-top: 1px;
+  }
+
+  .pwa-v2 .pwa-entry-form > .pwa-form-section {
+    padding: 7px 11px;
+  }
+
+  .pwa-v2 .pwa-entry-form > .pwa-form-section > label {
+    min-height: 18px;
+    margin-bottom: 2px;
+  }
+
+  .pwa-v2 .pwa-name-field,
+  .pwa-v2 .pwa-amount-field {
+    min-height: 44px;
+  }
+
+  .pwa-v2 .pwa-name-field input {
+    min-height: 40px;
+  }
+
+  .pwa-v2 .pwa-amount-field input {
+    min-height: 42px;
+  }
+
+  .pwa-v2 .pwa-amount-preview {
+    min-height: 0;
+    margin-top: 1px;
+    line-height: 1.2;
+  }
+
+  .pwa-v2 .pwa-quick-amounts {
+    margin-top: 4px;
+  }
+
+  .pwa-v2 .pwa-entry-form > .pwa-entry-dock {
+    padding: 4px 12px;
+  }
+
+  .pwa-v2 .pwa-entry-dock button {
+    min-height: 44px;
+  }
 }

@@ -45,26 +45,34 @@ export function reviewSignature(gift, issues = []) {
 // 扫描重复金额、同名多额、大额等异常，生成待人工确认的复核队列。
 export function buildReviewQueue(gifts = [], options = {}) {
   const largeAmount = Math.max(1, Number(options.largeAmount) || 5000)
+  const largeCents = toCents(largeAmount)
   const rows = gifts
     .map((gift, giftIndex) => ({ gift, giftIndex, data: gift?.data }))
     .filter(({ data }) => data && data.kind !== 'blank' && String(data.name || '').trim())
-  const byIdentity = new Map()
+  // 先按身份聚合笔数和金额频次：同名几十上百笔时也不必为每一笔重新扫一遍同组。
+  const groups = new Map()
   rows.forEach((row) => {
     const key = identityKey(row.data)
-    const list = byIdentity.get(key) || []
-    list.push(row)
-    byIdentity.set(key, list)
+    let group = groups.get(key)
+    if (!group) {
+      group = { count: 0, amounts: new Map() }
+      groups.set(key, group)
+    }
+    group.count += 1
+    const cents = toCents(row.data.amount)
+    group.amounts.set(cents, (group.amounts.get(cents) || 0) + 1)
   })
 
   const items = rows.map(({ gift, giftIndex, data }) => {
     const issues = []
-    const sameIdentity = byIdentity.get(identityKey(data)) || []
-    const sameAmount = sameIdentity.filter((row) => toCents(row.data.amount) === toCents(data.amount))
-    const amounts = new Set(sameIdentity.map((row) => toCents(row.data.amount)))
-    if (sameAmount.length > 1) issues.push({ code: 'same_amount', ...REVIEW_TYPES.same_amount })
-    else if (sameIdentity.length > 1 && amounts.size > 1) issues.push({ code: 'same_name', ...REVIEW_TYPES.same_name })
+    const group = groups.get(identityKey(data))
     const amountCents = toCents(data.amount)
-    if (amountCents >= toCents(largeAmount)) issues.push({ code: 'large_amount', ...REVIEW_TYPES.large_amount })
+    const sameAmountCount = group?.amounts.get(amountCents) || 0
+    const sameCount = group?.count || 0
+    const distinctAmounts = group?.amounts.size || 0
+    if (sameAmountCount > 1) issues.push({ code: 'same_amount', ...REVIEW_TYPES.same_amount })
+    else if (sameCount > 1 && distinctAmounts > 1) issues.push({ code: 'same_name', ...REVIEW_TYPES.same_name })
+    if (amountCents >= largeCents) issues.push({ code: 'large_amount', ...REVIEW_TYPES.large_amount })
     if (amountCents <= SMALL_AMOUNT_CENTS) issues.push({ code: 'small_amount', ...REVIEW_TYPES.small_amount })
     else if (amountCents % 1000 !== 0) issues.push({ code: 'non_round_amount', ...REVIEW_TYPES.non_round_amount })
     if (
@@ -73,7 +81,7 @@ export function buildReviewQueue(gifts = [], options = {}) {
     ) {
       issues.push({ code: 'ocr_low', ...REVIEW_TYPES.ocr_low })
     }
-    if (sameIdentity.length > 1 && !String(data.remarks || '').trim()) issues.push({ code: 'no_note', ...REVIEW_TYPES.no_note })
+    if (sameCount > 1 && !String(data.remarks || '').trim()) issues.push({ code: 'no_note', ...REVIEW_TYPES.no_note })
     return {
       giftIndex,
       id: gift.id,

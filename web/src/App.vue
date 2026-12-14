@@ -162,10 +162,11 @@ function scheduleViewPrefetch() {
   window.setTimeout(() => {
     if (pwaAppMode) {
       prefetch([viewLoaders.main])
-      window.setTimeout(() => prefetch([viewLoaders.template, viewLoaders.setup, viewLoaders.guest]), 260)
+      window.setTimeout(() => prefetch([viewLoaders.template, viewLoaders.setup]), 260)
       return
     }
-    prefetch([viewLoaders.template, viewLoaders.setup, viewLoaders.guest])
+    // 宾客页只由带 ?gift= 的公开链接进入，首页预取它永远不会命中。
+    prefetch([viewLoaders.template, viewLoaders.setup])
     window.setTimeout(() => prefetch([viewLoaders.main]), 900)
   }, pwaAppMode ? 450 : 900)
 }

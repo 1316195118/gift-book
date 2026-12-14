@@ -97,7 +97,7 @@ window.setTimeout(() => {
   try { sessionStorage.removeItem('gb-stale-chunk-reloaded') } catch { /* 隐私模式下忽略 */ }
 }, 15000)
 
-// 首屏稳定后再分批预取体积较大的按需模块，避免和首页数据请求抢带宽。
+// 首屏稳定后再预取体积较大的按需模块，避免和首页数据请求抢带宽。
 // 在空闲阶段预取非首屏功能模块。
 function prefetchHeavyModules() {
   const connection = navigator.connection
@@ -111,17 +111,12 @@ function prefetchHeavyModules() {
     if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 2800 })
     else window.setTimeout(run, 900)
   }
+  // 导出和打印只在账簿里用得到，改由主账簿挂载后再预取，首页不再下载几十 KB。
   window.setTimeout(() => {
     idle(() => {
-      import('./lib/exports.js').catch(() => {})
-      import('./lib/printing.js').catch(() => {})
+      import('./lib/changelog.js').catch(() => {})
     })
-    window.setTimeout(() => {
-      idle(() => {
-        import('./lib/changelog.js').catch(() => {})
-      })
-    }, 1400)
-  }, 2200)
+  }, 1400)
 }
 
 prefetchHeavyModules()

@@ -46,7 +46,28 @@ func (h *streamHub) count() int {
 	return len(h.clients)
 }
 
-// broadcast 非阻塞推送：慢客户端丢这一条，等它下次事件或重连后自行补齐。
+// deliver 非阻塞投递一条事件。
+// 缓冲区满时挤掉最旧的一条再放入最新事件：前端收到任意一条都会整表重拉，
+// 所以“最新”比“完整”更重要；若直接丢弃当前这条，恰好是最后一次写入时，
+// 页面会长期停留在旧账，直到 SSE 重连或手动刷新。
+func deliver(ch chan []byte, msg []byte) {
+	select {
+	case ch <- msg:
+		return
+	default:
+	}
+	// 队列已满：先腾出最旧的一条，避免阻塞广播，也保证最新变更一定进队列。
+	select {
+	case <-ch:
+	default:
+	}
+	select {
+	case ch <- msg:
+	default:
+	}
+}
+
+// broadcast 非阻塞推送：慢客户端只保留最新一条，等它消费后自行重拉。
 func (h *streamHub) broadcast(familyID string, payload map[string]any) {
 	msg, err := json.Marshal(payload)
 	if err != nil {
@@ -58,10 +79,7 @@ func (h *streamHub) broadcast(familyID string, payload map[string]any) {
 		if clientFamily != familyID {
 			continue
 		}
-		select {
-		case ch <- msg:
-		default:
-		}
+		deliver(ch, msg)
 	}
 }
 
@@ -74,10 +92,7 @@ func (h *streamHub) broadcastAll(payload map[string]any) {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 	for ch := range h.clients {
-		select {
-		case ch <- msg:
-		default:
-		}
+		deliver(ch, msg)
 	}
 }
 

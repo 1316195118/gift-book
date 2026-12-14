@@ -1395,6 +1395,71 @@ for (const [name, width, height, mode] of viewports) {
     const tabFocusInsideMenu = await page.evaluate(() => Boolean(document.activeElement?.closest?.('#event-menu')))
     check(`${name} 账簿菜单 Tab 退出后焦点离开菜单`, !tabFocusInsideMenu)
     const submit = page.locator(mode === 'pwa' ? '#pwa-submit-gift-btn' : '#submit-gift-btn')
+    if (mode === 'pwa') {
+      // 固定「确认录入」栏会盖住页面底部：首屏必须保证姓名、金额和常用金额都在栏上方，
+      // 否则第一次想点金额会点在提交按钮上（320×568 实测重叠约 40px）。
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await page.waitForTimeout(60)
+      const dockCover = await page.evaluate(() => {
+        // 取元素上下边界，元素不存在时返回 null，便于区分「没有这段」和「被盖住」。
+        const box = (selector) => {
+          const el = document.querySelector(selector)
+          if (!el) return null
+          const rect = el.getBoundingClientRect()
+          return { top: Math.round(rect.top), bottom: Math.round(rect.bottom) }
+        }
+        const dock = box('.pwa-entry-dock')
+        const fields = {
+          name: box('.pwa-name-field'),
+          amount: box('.pwa-amount-field'),
+          quick: box('.pwa-quick-amounts'),
+        }
+        const covered = Object.entries(fields)
+          .filter(([, rect]) => rect && dock && rect.bottom > dock.top)
+          .map(([key, rect]) => `${key}=${rect.top}-${rect.bottom} 越过 dock@${dock.top}`)
+        return { covered, dock, fields }
+      })
+      check(
+        `${name} 首屏姓名金额与常用金额不被提交栏遮挡`,
+        dockCover.covered.length === 0,
+        dockCover.covered.join(' | ') || JSON.stringify(dockCover),
+      )
+      // 空回执曾把浅色文字放在纸面浅底上，实测对比度只有 1.06:1，等于看不见。
+      const receiptContrast = await page.evaluate(() => {
+        const el = document.querySelector('.pwa-last-entry .last-entry-placeholder')
+        if (!el || !el.offsetParent) return null
+        // 解析 color(srgb ...) 与 rgba() 两种写法，统一换成 0-255 与 0-1 透明度。
+        const parse = (value) => {
+          const nums = (String(value).match(/[\d.]+/g) || []).map(Number)
+          const isColorFn = String(value).trim().startsWith('color(')
+          const [r, g, b, a = 1] = nums
+          return isColorFn ? [r * 255, g * 255, b * 255, a] : [r || 0, g || 0, b || 0, a]
+        }
+        // sRGB 通道线性化，WCAG 相对亮度需要非线性到线性的转换。
+        const channel = (value) => {
+          const s = value / 255
+          return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+        }
+        // 按人眼敏感度加权得到相对亮度。
+        const luminance = ([r, g, b]) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+        const style = getComputedStyle(el)
+        const fg = parse(style.color)
+        let bg = parse(style.backgroundColor)
+        if (!bg[3]) bg = parse(getComputedStyle(el.closest('.pwa-last-entry')).backgroundColor)
+        const alpha = Number.isFinite(fg[3]) ? fg[3] : 1
+        const blended = [0, 1, 2].map((index) => fg[index] * alpha + bg[index] * (1 - alpha))
+        const l1 = luminance(blended)
+        const l2 = luminance(bg)
+        const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+        return { ratio: Number(ratio.toFixed(2)), color: style.color, background: style.backgroundColor }
+      })
+      check(
+        `${name} 空回执文字对比度达标`,
+        !receiptContrast || receiptContrast.ratio >= 4.5,
+        receiptContrast ? `${receiptContrast.ratio}:1 ${receiptContrast.color} on ${receiptContrast.background}` : '短屏已隐藏空回执说明',
+      )
+    }
+
     // 普通浏览器现在优先展示录入区，提交按钮位于礼簿之前；先把真实控件滚进
     // 视口再检查固定快捷条是否遮挡，避免把“已经滚过按钮所在的文档位置”误报成遮挡。
     await submit.scrollIntoViewIfNeeded()
@@ -2419,7 +2484,15 @@ for (const [name, width, height] of [['small-phone', 320, 568], ['desktop', 1440
       const whiteConfirmText = (await page.locator('#modal').innerText()).replace(/\s+/g, ' ').trim()
       check(`${name} 白事录入确认框内容正确`, /奠仪|208|白事来宾/.test(whiteConfirmText), whiteConfirmText.slice(0, 160))
       await confirm.click({ force: true })
-      await page.waitForTimeout(2200)
+      // 固定等待在慢机或已有账簿较多时会偶发超时：轮询首行出现，超时后再取态参与断言。
+      await page
+        .waitForFunction(
+          () => document.querySelectorAll('#gift-book-content .name-cell .name').length > 0,
+          null,
+          { timeout: 8000 },
+        )
+        .catch(() => {})
+      await page.waitForTimeout(300)
       const whiteRows = await page.locator('#gift-book-content .name-cell .name').count()
       const whiteMessages = (await page.locator('#modal-content, .toast, .sync-status').allTextContents()).join(' / ').trim()
       check(`${name} 白事封面账簿可录入`, whiteRows > 0, whiteMessages || `rows=${whiteRows}`)
