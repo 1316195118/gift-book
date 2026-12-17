@@ -1,4 +1,6 @@
 // 打印与 PDF 共用的排版：封面页 + 明细页（每页 12 条）+ 备注附录页。
+// 封面样式随打印导出模块按需加载，首页与主账簿首屏不再下载。
+import '../styles/cover.css'
 import '../styles/print.css'
 import { state as st } from '../store.js'
 import { copyOf } from './content.js'

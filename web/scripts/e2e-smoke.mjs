@@ -48,7 +48,7 @@ if (hasHomeSettings) {
   await page.locator('[data-settings-act="about"]').click()
   await page.locator('.gb-about-version').waitFor({ state: 'visible', timeout: 3000 })
   const aboutVersion = await page.locator('.gb-about-version').innerText()
-  check('关于面板显示版本号', /电子礼簿 v\d+\.\d+\.\d+/.test(aboutVersion), aboutVersion.replace(/\s+/g, ' '))
+  check('关于面板显示版本号', /版本 v\d+\.\d+\.\d+/.test(aboutVersion), aboutVersion.replace(/\s+/g, ' '))
   // 关闭键是否真的可点（不被遮罩/细框盖住）
   const closeHit = await page.evaluate(() => {
     const btn = document.querySelector('#modal-close')
@@ -92,7 +92,7 @@ if (inMain) {
 
 // 3) 工具栏按钮逐个点击：必须有弹窗响应
 const tools = [
-  ['#settings-btn', '设置'],
+  ['#settings-tool-btn', '设置'],
   ['#stats-btn', '统计'],
   ['#export-btn', '导出'],
   ['#print-btn', '打印'],
@@ -102,8 +102,14 @@ for (const [sel, label] of tools) {
     check(`点击「${label}」有响应`, false, '按钮不存在')
     continue
   }
-  // 手机端统计、导出与打印收在「更多」抽屉；设置入口仍固定在顶栏。
-  if (sel !== '#settings-btn' && await page.locator('.mobile-app-nav').isVisible()) {
+  // 手机浏览器窄屏把「扫描 / 大字 / 设置 / 锁定」收在「更多账簿工具」折叠区里，先展开再点。
+  const toolsToggle = page.locator('.browser-tools-toggle')
+  if (!(await page.locator(sel).isVisible()) && (await toolsToggle.count()) && await toolsToggle.isVisible()) {
+    await toolsToggle.click()
+    await page.waitForTimeout(300)
+  }
+  // 安装态的统计、导出与打印收在「更多现场工具」面板里。
+  if (await page.locator('.mobile-app-nav').isVisible()) {
     await page.locator('#mobile-more-btn').click()
     await page.locator('#mobile-tools-panel').waitFor({ state: 'visible', timeout: 3000 })
   }
@@ -123,12 +129,12 @@ const faultCtx = await browser.newContext({ viewport: { width: 390, height: 844 
 const faultPage = await faultCtx.newPage()
 faultPage.on('pageerror', (err) => pageErrors.push(String(err)))
 
-// 4) chunk 404 → 必须提示刷新。当前构建把「本机与关于」放进 changelog 懒加载分块。
+// 4) chunk 404 → 必须提示刷新。当前构建把「本机与关于」放进 dialogs 懒加载分块。
 await faultPage.addInitScript(() => {
   // 把预取推迟到测试之后，避免模块提前进内存。
   window.requestIdleCallback = (cb) => setTimeout(cb, 60000)
 })
-await faultPage.route('**/assets/changelog-*.js', (route) => route.fulfill({ status: 404, body: '' }))
+await faultPage.route('**/assets/dialogs-*.js', (route) => route.fulfill({ status: 404, body: '' }))
 await faultPage.goto(BASE, { waitUntil: 'domcontentloaded' })
 await faultPage.waitForTimeout(600)
 await faultPage.locator('#home-settings-btn').click()

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  COVER_MOTIFS,
   COVER_STYLES,
   CUSTOM_TEMPLATES,
   RED_TEMPLATES,
@@ -10,6 +9,7 @@ import {
   getCoverStyle,
   isHumanLedgerEvent,
 } from '../content.js'
+import { COVER_MOTIFS } from '../cover-data.js'
 import { renderCoverMarkup } from '../cover.js'
 import { COVER_STYLE_ARTWORK, coverArtworkFor } from '../cover-art.js'
 

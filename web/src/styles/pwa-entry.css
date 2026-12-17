@@ -64,7 +64,7 @@
   margin: 0;
   color: var(--ink);
   font-size: clamp(28px, 8vw, 34px);
-  font-weight: 760;
+  font-weight: 650;
   letter-spacing: -.035em;
   line-height: 1.08;
 }
@@ -156,7 +156,7 @@
   margin: 0;
   color: var(--ink);
   font-size: 18px;
-  font-weight: 720;
+  font-weight: 650;
   letter-spacing: -.015em;
 }
 
@@ -477,7 +477,7 @@
 .pwa-setup .pwa-flow-heading b {
   color: var(--ink);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 650;
   letter-spacing: -.01em;
 }
 
@@ -528,7 +528,7 @@
   margin: 0;
   color: var(--ink);
   font-size: clamp(27px, 7.5vw, 34px);
-  font-weight: 760;
+  font-weight: 650;
   letter-spacing: -.04em;
   line-height: 1.12;
 }
@@ -705,7 +705,7 @@
   margin: 4px 0 0;
   color: var(--ink);
   font-size: 22px;
-  font-weight: 740;
+  font-weight: 650;
   letter-spacing: -.025em;
   line-height: 1.15;
 }
@@ -781,7 +781,7 @@
   margin: 0;
   color: var(--ink);
   font-size: 16px;
-  font-weight: 720;
+  font-weight: 650;
   letter-spacing: -.01em;
 }
 
@@ -823,7 +823,7 @@
   background: var(--app-surface-muted, var(--surface-sunken));
   font-size: 12px;
   font-style: normal;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .pwa-setup-field > small {
@@ -875,7 +875,7 @@
   color: var(--muted);
   background: transparent;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 650;
   cursor: help;
 }
 
@@ -988,7 +988,7 @@
   background: var(--accent);
   box-shadow: var(--shadow-2);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 650;
   cursor: pointer;
 }
 
@@ -1119,7 +1119,7 @@
 .pwa-home-intro h1 {
   grid-column: 1;
   font-size: 24px;
-  font-weight: 720;
+  font-weight: 650;
   letter-spacing: -.025em;
 }
 
@@ -1231,7 +1231,7 @@
   margin: 0;
   color: var(--ink);
   font-size: 25px;
-  font-weight: 730;
+  font-weight: 650;
   line-height: 1.2;
   letter-spacing: -.025em;
 }
@@ -1429,7 +1429,7 @@
   background: var(--accent-soft);
   font-family: var(--font-serif);
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 650;
 }
 
 .pwa-family-list-copy {
@@ -1557,7 +1557,7 @@
   min-width: 0;
   margin: 0;
   font-size: 25px;
-  font-weight: 740;
+  font-weight: 650;
   letter-spacing: -.03em;
   line-height: 1.12;
 }
@@ -1588,7 +1588,7 @@
   background: var(--accent-soft);
   font-family: var(--font-serif);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 650;
 }
 
 .pwa-home-family-inline b {
@@ -1736,7 +1736,7 @@
   overflow: hidden;
   font-family: var(--font-ui);
   font-size: 12.5px;
-  font-weight: 680;
+  font-weight: 650;
   line-height: 1.25;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -1817,7 +1817,7 @@
   color: var(--ink);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  font-weight: 680;
+  font-weight: 650;
   line-height: 1.35;
   text-overflow: clip;
   white-space: nowrap;

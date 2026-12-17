@@ -19,6 +19,8 @@ export const state = reactive({
   cachedEvents: {},
   eventsLoaded: false,
   eventsLoading: false,
+  // 账簿列表读取失败时的内联提示；不再用阻塞弹窗打断首页。
+  eventsError: '',
   ledgerKeys: new Map(),
   // 只存在当前标签页内存里：用于本次会话内已解锁账簿的跨簿档案汇总。
   ledgerPasswords: new Map(),

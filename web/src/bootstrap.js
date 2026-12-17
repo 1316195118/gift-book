@@ -180,6 +180,7 @@ export function loadEvents() {
   // 分类切换、返回首页和启动流程可能同一时刻触刷新；合并成一个请求。
   if (eventsRequest) return eventsRequest
   st.eventsLoading = true
+  st.eventsError = ''
   eventsRequest = (async () => {
     try {
       const result = await api.listEvents()
@@ -190,6 +191,12 @@ export function loadEvents() {
       return st.cachedEvents
     } catch (error) {
       const cached = readCache().events || {}
+      // 未选家庭时直接回到家庭门，不弹错误框挡住访问码输入。
+      if (error instanceof ApiError && error.code === 'FAMILY_REQUIRED') {
+        st.familyGate = true
+        setCacheFamily('')
+        return {}
+      }
       if (error instanceof ApiError && error.code === 'NETWORK' && Object.keys(cached).length) {
         st.cachedEvents = cached
         st.offlineMode = true
@@ -199,7 +206,10 @@ export function loadEvents() {
         return cached
       }
       if (error instanceof ApiError && error.code === 'UNAUTHORIZED') return {}
-      showAlert('错误', '无法加载事项列表。')
+      // 其余失败改为首页内联可重试提示，不再用只有「确定」的阻塞弹窗。
+      st.eventsError = error instanceof ApiError && error.code === 'NETWORK'
+        ? '当前连不上服务器，账簿列表还没读到，请检查网络后再试。'
+        : '账簿列表暂时没读到，请稍后重试。'
       return {}
     } finally {
       st.eventsLoading = false

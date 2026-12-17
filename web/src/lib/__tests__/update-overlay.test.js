@@ -58,3 +58,33 @@ describe('更新进度环形', () => {
     expect(failed).toContain('>!<')
   })
 })
+
+describe('更新失败态关闭出口', () => {
+  it('整卡重绘为失败态后，关闭按钮仍能关掉浮层并回调一次', async () => {
+    const { openUpdateOverlay, finishUpdateOverlay, isUpdateOverlayOpen } = await import('../update-overlay.js')
+    document.body.innerHTML = ''
+    let closed = 0
+    openUpdateOverlay({ state: 'running', stage: 'downloading', version: '9.9.9', current: '1.0.0', percent: 40 }, () => { closed += 1 })
+    expect(isUpdateOverlayOpen()).toBe(true)
+    finishUpdateOverlay({ state: 'failed', stage: 'checking', version: '9.9.9', error: '仅站点管理员可以更新程序' })
+    const btn = document.getElementById('gb-update-overlay-close')
+    expect(btn).not.toBeNull()
+    btn.click()
+    expect(isUpdateOverlayOpen()).toBe(false)
+    expect(document.getElementById('gb-update-overlay')?.innerHTML).toBe('')
+    expect(closed).toBe(1)
+    document.body.innerHTML = ''
+  })
+
+  it('运行态不渲染关闭按钮，重绘后也不会凭空多出关闭出口', async () => {
+    const { openUpdateOverlay, paintUpdateOverlay, finishUpdateOverlay } = await import('../update-overlay.js')
+    document.body.innerHTML = ''
+    openUpdateOverlay({ state: 'running', stage: 'downloading', version: '9.9.9', percent: 10 })
+    expect(document.getElementById('gb-update-overlay-close')).toBeNull()
+    paintUpdateOverlay({ state: 'running', stage: 'downloading', version: '9.9.9', percent: 60 })
+    expect(document.getElementById('gb-update-overlay-close')).toBeNull()
+    finishUpdateOverlay({ state: 'succeeded', stage: 'complete', version: '9.9.9', percent: 100 })
+    expect(document.getElementById('gb-update-overlay-close')).toBeNull()
+    document.body.innerHTML = ''
+  })
+})

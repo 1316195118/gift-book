@@ -38,7 +38,6 @@ import { showTemplates, showHelpDialog } from './lib/actions.js'
 import { showHomeSettings } from './lib/home-settings.js'
 import { applyPageMeta } from './lib/page-meta.js'
 import { loadMainView } from './lib/view-loader.js'
-import { initPullRefresh } from './lib/pull-refresh.js'
 import { loadEvents } from './bootstrap.js'
 import { refreshNetwork } from './lib/network.js'
 import { flushQueueIfOnline } from './lib/autoflush.js'
@@ -105,14 +104,19 @@ watch(
 
 onMounted(() => {
   if (publicPolicy) return
-  // 下拉刷新：复用账簿重载 + 待补传 + 网络探测，避免另起数据通道。
-  initPullRefresh(async () => {
-    await Promise.allSettled([
-      refreshNetwork(),
-      flushQueueIfOnline(),
-      loadEvents(),
-    ])
-  })
+  // 下拉刷新只在触屏设备上有手势：非触屏（电脑浏览器）不加载这块代码，
+  // 收到首屏后再按需 import，复用账簿重载 + 待补传 + 网络探测，避免另起数据通道。
+  if ('ontouchstart' in window) {
+    import('./lib/pull-refresh.js').then((mod) => {
+      mod.initPullRefresh(async () => {
+        await Promise.allSettled([
+          refreshNetwork(),
+          flushQueueIfOnline(),
+          loadEvents(),
+        ])
+      })
+    }).catch(() => {})
+  }
   // 宾客扫码链接是公开页：不带家庭会话、不加载账簿列表，只看这一本的名字。
   const giftToken = new URLSearchParams(window.location.search).get('gift')
   if (giftToken) {

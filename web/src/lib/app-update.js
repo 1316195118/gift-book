@@ -2,8 +2,8 @@
 // 检查只读；安装由服务端再做一次管理员校验，下载与落盘改成后台任务后轮询进度。
 import { apiRequest } from './api.js'
 import { closeModal, afterModalRender, modal, openModal } from './modal.js'
-import { escapeHtml } from './ledger-actions.js'
-import { APP_VERSION } from './changelog.js'
+import { escapeHtml } from './format.js'
+import { APP_VERSION } from './version.js'
 import { updateSizeLabel, updateVersionLabel } from './update-format.js'
 import { closeUpdateOverlay, finishUpdateOverlay, isUpdateOverlayOpen, openUpdateOverlay, paintUpdateOverlay } from './update-overlay.js'
 

@@ -1,7 +1,7 @@
 {
   "name": "giftbook-web",
   "private": true,
-  "version": "2.4.91",
+  "version": "2.4.92",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -48,7 +48,7 @@
     "eslint-plugin-vue": "^9.33.0",
     "jsdom": "^25.0.1",
     "playwright-core": "^1.65.1",
-    "vite": "^6.0.7",
+    "vite": "^6.4.6",
     "vitest": "^5.1.1"
   }
 }

@@ -8,7 +8,8 @@ import { buildPrintPages, prepareForPrint, PDF_PAGE_W_PT, PDF_PAGE_H_PT, collect
 import { XlsxLite } from './xlsx-lite.js'
 import { hasReturned, returnRecordsOf } from './return-gift.js'
 import { openImport } from './import.js'
-import { scopeGifts, scopeInfo, scopeEmptyMessage, resetExportScope, openScopePicker } from './export-scope.js'
+import { scopeGifts, scopeInfo, scopeEmptyMessage, resetExportScope } from './export-scope.js'
+import { openScopePicker } from './export-scope-picker.js'
 
 // 范围为空时的提示：区分「整本本来就空」和「这次勾选范围里没有记录」。
 // 根据是否启用导出范围，选择更具体的空数据提示。

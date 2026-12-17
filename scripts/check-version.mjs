@@ -17,7 +17,7 @@ const targets = [
   { file: 'scripts/deploy-pve.sh', pattern: /"version":"([^"]+)"/, label: 'PVE 部署 build.json' },
   { file: 'Dockerfile', pattern: /"version":"([^"]+)"/, label: '镜像 build.json' },
   { file: 'Dockerfile.ocr', pattern: /"version":"([^"]+)"/, label: 'OCR 镜像 build.json' },
-  { file: 'web/src/lib/changelog.js', pattern: /APP_VERSION\s*=\s*'([^']+)'/, label: '前端 APP_VERSION' },
+  { file: 'web/src/lib/version.js', pattern: /APP_VERSION\s*=\s*'([^']+)'/, label: '前端 APP_VERSION' },
 ]
 
 for (const { file, pattern, label } of targets) {

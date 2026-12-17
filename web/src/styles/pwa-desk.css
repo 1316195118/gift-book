@@ -93,7 +93,7 @@
   color: var(--ink);
   font-family: var(--font-serif);
   font-size: 24px;
-  font-weight: 670;
+  font-weight: 650;
   letter-spacing: .035em;
   line-height: 1.2;
   text-overflow: ellipsis;
@@ -124,7 +124,7 @@
   background: var(--desk-accent-wash);
   font-family: var(--font-serif);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-home-family-inline b {
@@ -356,7 +356,7 @@
   border-radius: 9px;
   background: var(--accent-ink);
   font-size: 14px;
-  font-weight: 720;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-home-create .choice-go::after {
@@ -394,7 +394,7 @@
   color: var(--ink);
   font-family: var(--font-serif);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 650;
   letter-spacing: .03em;
 }
 
@@ -503,7 +503,7 @@
   margin: 0;
   color: var(--ink);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 650;
   line-height: 1.25;
   overflow-wrap: break-word;
   text-wrap: balance;
@@ -588,7 +588,7 @@
   overflow: hidden;
   color: var(--ink);
   font-size: 14px;
-  font-weight: 680;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.01em;
   line-height: 1.25;
@@ -649,6 +649,43 @@
   color: var(--muted);
   font-size: 14px;
   line-height: 1.45;
+}
+
+/* 账簿列表读取失败：留在最近账簿位置的轻量提示，点一下重新读取。 */
+.pwa-v2 .pwa-home-recent-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--desk-rule-strong);
+  border-radius: 10px;
+  background: var(--desk-sheet);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.pwa-v2 .pwa-home-recent-error > span {
+  min-width: 0;
+  flex: 1;
+}
+
+.pwa-v2 .pwa-home-retry {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--desk-rule-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pwa-v2 .pwa-home-retry:disabled {
+  opacity: .6;
 }
 
 .pwa-v2 .pwa-home-overview {
@@ -726,7 +763,7 @@
   border-right: 1px solid var(--desk-rule);
   background: transparent;
   font-size: 14px;
-  font-weight: 630;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -769,7 +806,7 @@
   color: var(--ink);
   font-family: var(--font-serif);
   font-size: 24px;
-  font-weight: 680;
+  font-weight: 650;
   letter-spacing: .035em;
   line-height: 1.2;
 }
@@ -957,7 +994,7 @@
   color: var(--ink);
   font-family: var(--font-serif);
   font-size: 16px;
-  font-weight: 690;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-family-list-section > header p,
@@ -1027,7 +1064,7 @@
   background: var(--desk-accent-wash);
   font-family: var(--font-serif);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-family-list-copy {
@@ -1046,7 +1083,7 @@
   overflow: hidden;
   color: var(--ink);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 650;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1185,7 +1222,7 @@
 .pwa-v2 .pwa-root-action-list strong {
   color: var(--ink);
   font-size: 15px;
-  font-weight: 680;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-root-action-list small {
@@ -1283,7 +1320,7 @@
   border: 0;
   background: transparent;
   font-size: 12px;
-  font-weight: 640;
+  font-weight: 600;
 }
 
 .pwa-v2 .pwa-home-nav button svg {
@@ -1337,7 +1374,7 @@
   min-height: 44px;
   color: var(--ink);
   font-size: 16px;
-  font-weight: 720;
+  font-weight: 650;
   letter-spacing: -.015em;
 }
 
@@ -1399,7 +1436,7 @@
   color: var(--ink);
   font-family: var(--font-serif);
   font-size: 23px;
-  font-weight: 680;
+  font-weight: 650;
   letter-spacing: .04em;
   line-height: 1.2;
 }
@@ -1577,7 +1614,7 @@
 .pwa-v2 .pwa-last-entry > header > .pwa-last-entry-label {
   color: color-mix(in srgb, var(--accent-ink) 76%, transparent);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 650;
   letter-spacing: .08em;
 }
 
@@ -1703,7 +1740,7 @@
   margin: 0 0 4px;
   color: var(--ink-2);
   font-size: 14px;
-  font-weight: 680;
+  font-weight: 650;
   line-height: 1.25;
 }
 
@@ -1731,7 +1768,7 @@
   min-height: 44px;
   color: var(--ink);
   font-size: 18px;
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .pwa-v2 .pwa-name-field small {
@@ -1754,7 +1791,7 @@
   color: var(--ink);
   font-size: 30px;
   font-variant-numeric: tabular-nums;
-  font-weight: 680;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-amount-field small {
@@ -2086,7 +2123,7 @@
   grid-area: label;
   color: var(--ink-2);
   font-size: 14px;
-  font-weight: 640;
+  font-weight: 600;
 }
 
 .pwa-v2 .pwa-ledger-summary strong {
@@ -2111,7 +2148,7 @@
   content: "账页";
   font-family: var(--font-serif);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 650;
   letter-spacing: .12em;
 }
 
@@ -2138,7 +2175,7 @@
   min-height: 40px;
   color: var(--ink);
   font-size: 14px;
-  font-weight: 680;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-page-number small {
@@ -2261,7 +2298,7 @@
 .pwa-v2 .pwa-stats-hero > span {
   color: var(--ink-2);
   font-size: 14px;
-  font-weight: 640;
+  font-weight: 600;
 }
 
 .pwa-v2 .pwa-stats-hero > strong {
@@ -2356,7 +2393,7 @@
   color: var(--ink);
   font-family: var(--font-serif);
   font-size: 16px;
-  font-weight: 690;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-stats-panel > header p,
@@ -2678,7 +2715,7 @@
   margin: 0;
   color: var(--ink-2);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 650;
   letter-spacing: .04em;
 }
 
@@ -2940,7 +2977,7 @@
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 46%, var(--desk-rule));
   background: var(--desk-accent-wash);
-  font-weight: 700;
+  font-weight: 650;
 }
 
 @media (hover: hover) {
@@ -2991,7 +3028,7 @@
   border-color: var(--desk-rule);
   border-radius: var(--desk-control-radius);
   background: color-mix(in srgb, var(--desk-paper-deep) 48%, var(--desk-sheet));
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .pwa-v2 .pwa-quick-amounts button:active {
@@ -3015,7 +3052,7 @@
   border: 1px solid var(--desk-rule);
   border-radius: var(--desk-control-radius);
   background: var(--desk-sheet);
-  font-weight: 680;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-entry-dock button:active:not(:disabled) {
@@ -3030,7 +3067,7 @@
   background: var(--accent);
   box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 20%, transparent);
   font-size: 16px;
-  font-weight: 740;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-entry-dock button[type="submit"]:active:not(:disabled) {
@@ -4304,7 +4341,7 @@
 .pwa-v2 .pwa-entry-form > .pwa-form-section > label {
   min-height: 20px;
   color: var(--ink-2);
-  font-weight: 700;
+  font-weight: 650;
   letter-spacing: .015em;
 }
 
@@ -4370,7 +4407,7 @@
   box-shadow:
     0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent),
     0 3px 8px color-mix(in srgb, var(--accent) 7%, transparent);
-  font-weight: 720;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-segmented label:active span {
@@ -4507,7 +4544,7 @@
 }
 
 .pwa-v2 .pwa-empty-state strong {
-  font-weight: 720;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-empty-state button {
@@ -4555,7 +4592,7 @@
 }
 
 .pwa-v2 .pwa-stats-panel > header h2 {
-  font-weight: 730;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-stats-bars {
@@ -4567,7 +4604,7 @@
 }
 
 .pwa-v2 .pwa-stats-bar-row b {
-  font-weight: 720;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-stats-track {
@@ -4599,7 +4636,7 @@
 }
 
 .pwa-v2 .pwa-stats-top-list b {
-  font-weight: 720;
+  font-weight: 650;
 }
 
 .pwa-v2 .pwa-stats-empty {
@@ -4786,4 +4823,290 @@
   .pwa-v2 .pwa-entry-dock button {
     min-height: 44px;
   }
+}
+
+/* --------------------------------------------------------------------------
+   控件本体复位
+   全局表单规则（components.css 里特异性 0,3,1 的 input/select/textarea）会
+   压过 PWA 容器自身的边框，导致姓名、金额、搜索框里再套一层带底色的小框，
+   看起来像双层边框。容器（.pwa-name-field 等）已经画好圆角、底色和焦点环，
+   这里把内层输入控件还原为透明无框，只保留文字、字号和触控高度。
+   border 用 0 且不写颜色，避免主题切换时残留边框色。
+   -------------------------------------------------------------------------- */
+.pwa-v2 .pwa-name-field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]),
+.pwa-v2 .pwa-amount-field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]),
+.pwa-v2 .pwa-search-field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]),
+.pwa-v2 .pwa-search-amount input:not([type="radio"]):not([type="checkbox"]):not([type="range"]) {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+.pwa-v2 .pwa-name-field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):hover:not(:disabled),
+.pwa-v2 .pwa-amount-field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):hover:not(:disabled),
+.pwa-v2 .pwa-search-field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):hover:not(:disabled),
+.pwa-v2 .pwa-search-amount input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):hover:not(:disabled),
+.pwa-v2 .pwa-name-field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):focus,
+.pwa-v2 .pwa-amount-field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):focus,
+.pwa-v2 .pwa-search-field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):focus,
+.pwa-v2 .pwa-search-amount input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):focus,
+.pwa-v2 .pwa-name-field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):focus-visible,
+.pwa-v2 .pwa-amount-field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):focus-visible,
+.pwa-v2 .pwa-search-field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):focus-visible,
+.pwa-v2 .pwa-search-amount input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):focus-visible {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   纸面净化
+   安装态自带一张纸面（--desk-paper），外层 atmosphere.css 的暖光与洒金/帘纹
+   会在每个卡片和表单缝隙里叠出第二层纹理，远看就是「脏」。这里在 PWA 里只
+   保留纸底色和极轻的顶部光，金点与竖向帘纹一律关掉；红事白事同样处理，
+   白事的肃穆感由墨色与留白承担，不靠纹理。
+   -------------------------------------------------------------------------- */
+html.pwa-app-mode body::before {
+  opacity: .28;
+}
+
+html.pwa-app-mode body::after {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   录入字号复位
+   mobile-inputs.css 的全局下限把姓名与金额输入一并压到了 16px，金额数字
+   和「¥」符号、单位对不上，看起来像普通文本框。这里按设计稿恢复姓名 18px、
+   金额 28px，仍远高于 16px 的 iOS 聚焦防缩放下限。
+   -------------------------------------------------------------------------- */
+.pwa-v2 .pwa-name-field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]) {
+  font-size: 18px;
+}
+
+.pwa-v2 .pwa-amount-field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]) {
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   回执纸面化
+   等待第一笔或刚记完一笔时，顶部回执原本是一整条接近纯黑的色块，压在浅纸
+   页面上像一块污渍，也抢走了表单的注意力。这里改回浅纸底 + 左侧朱砂界栏，
+   信息层级不变，但与页面其余部分同一材质。空回执说明文字保持 --muted，
+   在浅纸底上对比度仍高于 4.5:1。
+   -------------------------------------------------------------------------- */
+.pwa-v2 .pwa-last-entry {
+  color: var(--ink);
+  border: 1px solid var(--desk-rule);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--desk-accent-wash) 52%, var(--desk-sheet));
+  box-shadow: none;
+}
+
+.pwa-v2 .pwa-last-entry > header > .pwa-last-entry-label {
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: .05em;
+}
+
+.pwa-v2 .pwa-last-entry-total {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pwa-v2 .pwa-last-entry-total small {
+  color: var(--muted);
+}
+
+.pwa-v2 .pwa-last-entry .last-entry-main strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pwa-v2 .pwa-last-entry .last-entry-main > b {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.pwa-v2 .pwa-last-entry .last-entry-main p,
+.pwa-v2 .pwa-last-entry .last-entry-note,
+.pwa-v2 .pwa-last-entry .last-entry-note time,
+.pwa-v2 .pwa-last-entry .last-entry-placeholder {
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   首页留白节奏
+   固定一屏时原先用 margin-top:auto 把「本类累计 + 快捷条」压到最底，
+   平板与高屏手机上会在第三本账簿与概览之间空出一大段（768×1024 实测
+   225px），像漏了一块。改为从上往下自然排布，概览紧跟账簿列表，剩余留白
+   统一落在页面底部；桌面高度仍由主列的最小高度托住，不会出现滚动条。
+   -------------------------------------------------------------------------- */
+.pwa-v2 .pwa-home-desk:not(.is-library-view) {
+  height: auto;
+  min-height: 100%;
+}
+
+.pwa-v2 .pwa-home-overview {
+  margin-top: 0;
+}
+
+/* 主卡降低投影与金环层数，只留一道低对比内框。 */
+.pwa-v2 .pwa-home .pwa-home-create.choice-card {
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 13%, transparent);
+}
+
+.pwa-v2 .pwa-home-create::before {
+  border-color: color-mix(in srgb, var(--gold-bright) 32%, transparent);
+  box-shadow: none;
+}
+
+.pwa-v2 .pwa-home-create::after {
+  border-color: color-mix(in srgb, var(--gold-bright) 22%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   宽屏对齐
+   mobile-app.css 的 840px 规则把底部栏改成了左侧竖排（top:58px）并给主壳
+   留了 96px 左外边距，pwa-desk 只覆盖了底部栏的列数与尺寸，没覆盖 top 与
+   主壳外边距：1280 宽时导航横在顶栏下方、主壳右溢、底栏与内容列错位。
+   安装态在宽屏统一回到「单列居中 + 底部居中的停靠栏」。
+   -------------------------------------------------------------------------- */
+:root.pwa-v2 {
+  --pwa-shell-width: 620px;
+}
+
+@media (min-width: 600px) {
+  :root.pwa-v2 {
+    --pwa-shell-width: 640px;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 521px) {
+  :root.pwa-v2 {
+    --pwa-shell-width: 700px;
+  }
+}
+
+@media (min-width: 600px) and (min-height: 521px) {
+  .pwa-v2 .pwa-home-main,
+  .pwa-v2 .pwa-app-content,
+  .pwa-v2 #pwa-settings-page,
+  .pwa-v2 .pwa-entry-form > .pwa-entry-dock {
+    width: min(100%, var(--pwa-shell-width));
+  }
+}
+
+@media (min-width: 840px) and (min-height: 521px) {
+  html.pwa-app-mode.pwa-v2 #main-screen {
+    max-width: none;
+    margin-left: 0;
+    padding-right: 0;
+    padding-left: 0;
+    padding-bottom: 0;
+  }
+
+  .pwa-v2 .pwa-app-bar {
+    width: min(100%, var(--pwa-shell-width));
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .pwa-v2 .mobile-app-nav,
+  .pwa-v2 .pwa-home-nav {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: 50%;
+    width: min(100%, var(--pwa-shell-width));
+    border-right: 1px solid var(--desk-rule);
+    border-left: 1px solid var(--desk-rule);
+    border-radius: 14px 14px 0 0;
+    transform: translateX(-50%);
+  }
+}
+
+/* 首页主列在 600px 以上被 pwa-v2 的 max-width:640px 收住（实测 640），
+   而账簿主列是 700；首页导航按首页主列对齐，避免比红卡宽出 60px。 */
+@media (min-width: 600px) and (min-height: 521px) {
+  .pwa-v2 .pwa-home-nav {
+    width: min(100%, 640px);
+  }
+}
+
+/* 主壳底部留白：mobile-app.css 的 html.pwa-app-mode #main-screen 特异性更高，
+   仍带着一份「导航高度」的内边距，而主内容区（pwa-app-content / pwa-home）
+   已经自己按 --pwa-nav-height 留过底，两份叠起来在平板等场景多撑出一截
+   无法滚到底的多余高度（768×1024 实测 13px）。这里统一归零，底部间距交给
+   各内容层自己管理。 */
+html.pwa-app-mode.pwa-v2 #main-screen {
+  padding-bottom: 0;
+}
+
+/* 宽屏但高度不足 521px（如桌面窗口压扁）同样不让导航落回顶部。 */
+@media (min-width: 840px) and (max-height: 520px) {
+  .pwa-v2 .mobile-app-nav {
+    top: auto;
+  }
+}
+
+/* 安装态的录入页顶部已有「最近一笔」纸面回执，网页版那条悬浮胶囊回执
+   在这里会重复出现，还压在「确认录入」停靠栏上只露出半截圆弧（实测在
+   dock 上方 9px 探出）。安装态直接隐藏，避免两套回执叠在一起。 */
+.pwa-v2 .entry-receipt {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   标签字重降一档
+   Windows 的微软雅黑只有 Regular 与 Bold 两档，650 与 600 都会被匹配成粗体，
+   导航、分段标签和表单标题全挤在粗体上，整屏就显得「字体粗大」。这里把
+   控件里的标签类文字统一降到 500（落到 Regular），靠颜色与底色区分选中态，
+   只有页面标题、账簿名和主按钮保留 600/650 的重量。
+   -------------------------------------------------------------------------- */
+.pwa-v2 .pwa-home .pwa-home-categories .cat-btn,
+.pwa-v2 .pwa-home-quick button,
+.pwa-v2 .pwa-home-nav button,
+.pwa-v2 .pwa-home-nav button.is-active,
+.pwa-v2 .mobile-app-tab,
+.pwa-v2 .pwa-quick-amounts button,
+.pwa-v2 .pwa-segmented span,
+.pwa-v2 .pwa-segmented input:checked + span,
+.pwa-v2 .pwa-form-section > label,
+.pwa-v2 .pwa-entry-form > .pwa-form-section > label,
+.pwa-v2 .pwa-disclosure-row strong,
+.pwa-v2 .pwa-last-entry > header > .pwa-last-entry-label,
+.pwa-v2 .pwa-last-entry-total {
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   主壳底色统一
+   mobile-app.css 用带 ID 的 html.pwa-app-mode #main-screen / body 把旧版
+   --app-background 刷在主壳与页面上，特异性高过 .pwa-v2 的纸面规则；内容
+   比一屏短时（如设置页），底部就露出一截更暗的旧底色，看起来像断层。这里
+   用同等含 ID 的选择器把主壳与页面底色统一回 --desk-paper。
+   -------------------------------------------------------------------------- */
+html.pwa-app-mode.pwa-v2 body,
+html.pwa-app-mode.pwa-v2 #main-screen {
+  background: var(--desk-paper);
+}
+
+/* --------------------------------------------------------------------------
+   主壳底色统一
+   mobile-app.css 用带 ID 的 html.pwa-app-mode #main-screen / body 把旧版
+   --app-background 刷在主壳与页面上，特异性高过 .pwa-v2 的纸面规则；内容
+   比一屏短时（如设置页），底部就露出一截更暗的旧底色，看起来像断层。这里
+   用同等含 ID 的选择器把主壳与页面底色统一回 --desk-paper。
+   -------------------------------------------------------------------------- */
+html.pwa-app-mode.pwa-v2 body,
+html.pwa-app-mode.pwa-v2 #main-screen {
+  background: var(--desk-paper);
 }

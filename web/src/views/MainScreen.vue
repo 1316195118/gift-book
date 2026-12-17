@@ -383,9 +383,9 @@
 
         <template v-else-if="managementView === 'guests'">
           <div class="pwa-management-detail pwa-management-action-page">
-            <button id="pwa-guest-entry" type="button" @click="openGuestPanel(currentEvent)"><span><strong>宾客扫码登记</strong><small>来宾填写，主家核对入账</small></span><b aria-hidden="true">›</b></button>
-            <button id="pwa-visit-entry" type="button" @click="openVisitPanel(currentEvent)"><span><strong>来访登记</strong><small>生成签到表单与二维码</small></span><b aria-hidden="true">›</b></button>
-            <button v-if="isSiteAdmin" id="pwa-public-url" type="button" @click="openPublicURLSettings()"><span><strong>公开访问域名</strong><small>宾客码与来访码使用自己的域名</small></span><b aria-hidden="true">›</b></button>
+            <button id="pwa-guest-entry" type="button" @click="openGuestEntry"><span><strong>宾客扫码登记</strong><small>来宾填写，主家核对入账</small></span><b aria-hidden="true">›</b></button>
+            <button id="pwa-visit-entry" type="button" @click="openVisitEntry"><span><strong>来访登记</strong><small>生成签到表单与二维码</small></span><b aria-hidden="true">›</b></button>
+            <button v-if="isSiteAdmin" id="pwa-public-url" type="button" @click="openPublicURL"><span><strong>公开访问域名</strong><small>宾客码与来访码使用自己的域名</small></span><b aria-hidden="true">›</b></button>
             <div class="pwa-management-callout"><b>免费中转</b><p>继续使用当前反代或绿联外链地址；入口生成后会直接带出当前公开地址。</p></div>
           </div>
         </template>
@@ -1155,7 +1155,7 @@
 </template>
 
 <script setup>
-import { computed, ref, reactive, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, reactive, watch, nextTick, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { state as st, updateSessionEvent } from '../store.js'
 import { api } from '../lib/api.js'
 import { openModal, confirm as showConfirm } from '../lib/modal.js'
@@ -1184,15 +1184,14 @@ import { openGuestProfiles, openReviewQueue, openCrossLedgerSearch } from '../li
 import { buildReviewQueue, filterReviewed } from '../lib/review-queue.js'
 import { currentOperator, openOperatorPicker } from '../lib/operator.js'
 import { isPwaAppMode } from '../lib/install.js'
-import { openGuestPanel } from '../lib/guest-entry.js'
-import { openVisitPanel } from '../lib/visit-panel.js'
-import { openPublicURLSettings } from '../lib/public-url-settings.js'
+import { safeImport } from '../lib/lazy.js'
 import { filterGifts, parseAmountQuery } from '../lib/search-filter.js'
 import { hasReturned } from '../lib/return-gift.js'
 import { notify } from '../lib/notify.js'
 import { buildVoiceGroups, previewVoice, resolveVoice } from '../lib/voice.js'
-import OfflineQueuePanel from '../components/OfflineQueuePanel.vue'
-import HandoverPanel from '../components/HandoverPanel.vue'
+// 待同步中心与交账面板只在设置子页里出现：按需加载，点进对应子页时才拉取。
+const OfflineQueuePanel = defineAsyncComponent(() => import('../components/OfflineQueuePanel.vue'))
+const HandoverPanel = defineAsyncComponent(() => import('../components/HandoverPanel.vue'))
 
 const dropdownOpen = ref(false)
 const eventSwitchButton = ref(null)
@@ -1742,6 +1741,25 @@ const onRetrySync = async () => {
 }
 // 打开当前账簿的二维码浮层。
 const showQr = () => showQrDialog()
+
+// 宾客扫码登记、来访登记与公开域名只在「宾客入口」子页里使用：按需加载面板模块。
+// 打开宾客扫码登记面板。
+async function openGuestEntry() {
+  const mod = await safeImport(() => import('../lib/guest-entry.js'), '宾客扫码登记')
+  if (mod) return mod.openGuestPanel(st.currentEvent)
+}
+
+// 打开来访登记面板。
+async function openVisitEntry() {
+  const mod = await safeImport(() => import('../lib/visit-panel.js'), '来访登记')
+  if (mod) return mod.openVisitPanel(st.currentEvent)
+}
+
+// 打开公开访问域名设置面板。
+async function openPublicURL() {
+  const mod = await safeImport(() => import('../lib/public-url-settings.js'), '公开访问域名')
+  if (mod) return mod.openPublicURLSettings()
+}
 
 // 把 ISO 日期时间拆成日期输入框和时间输入框需要的两段。
 function splitDateTime(value) {

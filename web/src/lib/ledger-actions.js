@@ -17,7 +17,6 @@ import { afterPaint } from './feedback.js'
 import { pageOfIndexFor } from './page-size.js'
 import { noteRecentSubmit, findRecentSubmit, findRecentName, findRecentDuplicate } from './recent-submits.js'
 import { filterGifts, parseAmountQuery, normalizeName } from './search-filter.js'
-import { openThankCard } from './thank-card.js'
 // 生成家庭与账簿维度的键，隔离不同家庭的最近录入提示。
 const recentScope = () => `${st.family?.id || 'default'}:${st.currentEvent?.id || 'default'}`
 import { probeAllLinks } from './network.js'
@@ -486,7 +485,7 @@ export function openGiftDetails(index) {
     { type: 'html', html: late + warning + timeline },
     [
       // 关闭详情后生成该笔礼金的答谢卡。
-      { text: '生成答谢卡', class: 'themed-button-secondary border px-4 py-2 rounded', handler: () => { closeModal(); setTimeout(() => openThankCard(gift), 80) } },
+      { text: '生成答谢卡', class: 'themed-button-secondary border px-4 py-2 rounded', handler: () => { closeModal(); setTimeout(() => showThankCard(gift), 80) } },
       { text: '关闭', class: 'themed-button-secondary border px-4 py-2 rounded' },
     ],
     { size: hasHistory ? 'large' : 'default' },
@@ -1144,16 +1143,49 @@ function speakGift(name, amount) {
   speakText(phrase, ev.voiceName)
 }
 
+// 答谢卡只在礼金详情里偶尔生成：点按钮时再按需加载，不占记账首屏。
+async function showThankCard(gift) {
+  const mod = await safeImport(() => import('./thank-card.js'), '答谢卡')
+  if (!mod) return
+  return mod.openThankCard(gift)
+}
+
 // 转义 HTML 特殊字符，降低注入风险。
 export function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 }
 
-// ---- 导出/统计/打印/设置等入口在其它模块中实现，这里只做转出 ----
-export { openStats } from './stats.js'
-export { openSettings } from './event-settings.js'
-export { toggleLedgerLock } from './lock.js'
-export { showQrDialog } from './qr-dialog.js'
+// ---- 统计/设置/锁定/收款码/导出/打印等弹窗在其它模块中实现，这里统一按需加载 ----
+// 这些弹窗只在用户点按钮时才需要：静态转出会把统计、设置、宾客入口、语音等
+// 几十 KB 代码带进记账首屏，所以统一走 safeImport，点开时才加载对应分块。
+
+// 打开账簿统计分析面板。
+export async function openStats(...args) {
+  const mod = await safeImport(() => import('./stats.js'), '统计')
+  if (!mod) return
+  return mod.openStats(...args)
+}
+
+// 打开账簿设置面板。
+export async function openSettings(...args) {
+  const mod = await safeImport(() => import('./event-settings.js'), '设置')
+  if (!mod) return
+  return mod.openSettings(...args)
+}
+
+// 切换当前账簿的锁定状态。
+export async function toggleLedgerLock(...args) {
+  const mod = await safeImport(() => import('./lock.js'), '锁定')
+  if (!mod) return
+  return mod.toggleLedgerLock(...args)
+}
+
+// 打开收款码设置与展示对话框。
+export async function showQrDialog(...args) {
+  const mod = await safeImport(() => import('./qr-dialog.js'), '收款码')
+  if (!mod) return
+  return mod.showQrDialog(...args)
+}
 
 // 导出（PDF）/ 打印 / OCR 体积大、使用频率低：按需加载，不占首屏主包。
 // 统一走 safeImport：旧页面引用已删除的 chunk 时提示刷新，而不是点了没反应。

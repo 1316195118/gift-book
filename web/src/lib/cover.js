@@ -1,5 +1,6 @@
 // 封面渲染：与旧版完全相同的 markup（屏幕预览、打印、PDF 共用一套）。
-import { BLESSINGS, COVER_CORNERS, COVER_MOTIFS, COVER_TASSEL, getCoverTemplate, getCoverStyle, isSolemnEvent, categoryForEvent } from './content.js'
+import { BLESSINGS, COVER_CORNERS, COVER_MOTIFS, COVER_TASSEL } from './cover-data.js'
+import { getCoverTemplate, getCoverStyle, isSolemnEvent, categoryForEvent } from './content.js'
 import { escapeHtml } from './crypto.js'
 import { coverArtworkFor } from './cover-art.js'
 

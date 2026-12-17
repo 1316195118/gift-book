@@ -1,4 +1,4 @@
-// 录入成功后的「落印」：一方印落在录入面板上，停一下就淡掉。
+// 录入成功后的「落印」：一方印盖在刚才按下的「确认录入」按钮上，停一下就淡掉。
 //
 // 这是全站最有仪式感的一处效果，对应账房先生真实的动作 —— 记一笔，盖一个章。
 // 印文取账簿模板字（婚宴是「囍」、寿宴是「寿」、白事是「奠」），颜色取主题色：
@@ -16,7 +16,9 @@ const DURATION = 1100
 export function stampSeal(glyph = '礼') {
   if (typeof document === 'undefined') return
 
-  const host = document.querySelector('.entry-panel')
+  // 只认浏览器端的确认按钮；安装态录入页没有这个按钮，落印静默不显示，
+  // 避免印章压在安装态的停靠栏或回执上。
+  const host = document.querySelector('#submit-gift-btn')
   if (!host) return
 
   const festive = document.body.dataset.occasion === 'red' &&

@@ -10,18 +10,18 @@
    ========================================================================== */
 
 .ledger-cover {
-  /* 红绸：面上有光，边上压暗。整体往亮里调 ——
-     喜事的红要鲜亮，压得太暗会发褐，像旧账本而不是新礼簿。 */
-  --cover-bg: #ab2e23;
-  --cover-bg-deep: #7d1c13;
-  --cover-bg-lit: #c7432f;
-  --cover-ink: #fbeed2;
-  --cover-line: rgb(238 208 150 / .6);
-  --cover-gold: #e4c287;
-  --cover-gold-deep: #b48b45;
-  --cover-faint: rgb(251 238 210 / .66);
-  --cover-stitch: rgb(251 238 210 / .52);
-  --cover-seal-bg: #8a1d14;
+  /* 红事底图是浅暖宣纸：面上留白、边角点缀朱砂金线纹样，整体与页面纸色同系。
+     文字与边框用深墨、赭金、朱砂，像写在纸上的题签与盖在纸上的印。 */
+  --cover-bg: #f4ecdb;
+  --cover-bg-deep: #e4d5b9;
+  --cover-bg-lit: #fbf6ea;
+  --cover-ink: #2a1f18;
+  --cover-line: rgb(120 86 40 / .34);
+  --cover-gold: #a9792e;
+  --cover-gold-deep: #7d5a22;
+  --cover-faint: rgb(42 31 24 / .66);
+  --cover-stitch: rgb(120 60 30 / .45);
+  --cover-seal-bg: #ab2b21;
 
   position: relative;
   display: flex;
@@ -45,8 +45,8 @@
     radial-gradient(120% 92% at 58% 14%, var(--cover-bg-lit), transparent 62%),
     radial-gradient(110% 92% at 18% 112%, var(--cover-bg-deep), transparent 56%);
   box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / .22),
-    inset 0 0 28px rgb(62 10 5 / .22);
+    inset 0 0 0 1px rgb(120 86 40 / .2),
+    inset 0 0 28px rgb(120 86 40 / .08);
 }
 
 /* 经纬织纹：两道互相垂直的极细斜线，近看是绸，远看只是质感。
@@ -88,93 +88,93 @@
 /* 款式不只换边框：同属红事的绸面也保留朱砂、绛红、胭脂等细微色阶；
    白事只在素白、雾青和墨灰之间变化，不引入红、金或喜庆色。 */
 .ledger-cover[data-theme="red"][data-style="lihe"] {
-  --cover-bg: #9d382d;
-  --cover-bg-deep: #6d2017;
-  --cover-bg-lit: #c25540;
+  --cover-bg: #f6e7dd;
+  --cover-bg-deep: #e7d2c2;
+  --cover-bg-lit: #fcf3eb;
 }
 
 .ledger-cover[data-theme="red"][data-style="wujia"] {
-  --cover-bg: #b23829;
-  --cover-bg-deep: #812319;
-  --cover-bg-lit: #d15d43;
+  --cover-bg: #f7efe0;
+  --cover-bg-deep: #e9dcc2;
+  --cover-bg-lit: #fdf8ec;
 }
 
 .ledger-cover[data-theme="red"][data-style="manyue"] {
-  --cover-bg: #ae3e33;
-  --cover-bg-deep: #812a23;
-  --cover-bg-lit: #d76e56;
+  --cover-bg: #f7e9e2;
+  --cover-bg-deep: #ead4c8;
+  --cover-bg-lit: #fdf4ee;
 }
 
 .ledger-cover[data-theme="red"][data-style="duanmian"] {
-  --cover-bg: #8f2a23;
-  --cover-bg-deep: #621914;
-  --cover-bg-lit: #b94b38;
+  --cover-bg: #f2e7d6;
+  --cover-bg-deep: #e2d3ba;
+  --cover-bg-lit: #fbf4e6;
 }
 
 .ledger-cover[data-theme="red"][data-style="chanzhi"] {
-  --cover-bg: #96312b;
-  --cover-bg-deep: #67221d;
-  --cover-bg-lit: #ba5743;
+  --cover-bg: #f4e8da;
+  --cover-bg-deep: #e5d3bf;
+  --cover-bg-lit: #fbf3e7;
 }
 
 .ledger-cover[data-theme="red"][data-style="longfeng"] {
-  --cover-bg: #a62d21;
-  --cover-bg-deep: #741b12;
-  --cover-bg-lit: #cc4e34;
+  --cover-bg: #f6ebd9;
+  --cover-bg-deep: #e7d5b8;
+  --cover-bg-lit: #fdf6e8;
 }
 
 .ledger-cover[data-theme="red"][data-style="huakai"] {
-  --cover-bg: #9b322a;
-  --cover-bg-deep: #70241f;
-  --cover-bg-lit: #c75a47;
+  --cover-bg: #f8eae0;
+  --cover-bg-deep: #ead5c5;
+  --cover-bg-lit: #fef5ee;
 }
 
 .ledger-cover[data-theme="red"][data-style="bairi"] {
-  --cover-bg: #b34034;
-  --cover-bg-deep: #892d24;
-  --cover-bg-lit: #dc7258;
+  --cover-bg: #f8ece1;
+  --cover-bg-deep: #ebd6c4;
+  --cover-bg-lit: #fef6ef;
 }
 
 .ledger-cover[data-theme="red"][data-style="huimen"] {
-  --cover-bg: #a93428;
-  --cover-bg-deep: #7b241c;
-  --cover-bg-lit: #ca573f;
+  --cover-bg: #f6e8dd;
+  --cover-bg-deep: #e7d2c2;
+  --cover-bg-lit: #fdf3ec;
 }
 
 .ledger-cover[data-theme="red"][data-style="xieshi"] {
-  --cover-bg: #98402f;
-  --cover-bg-deep: #6b291e;
-  --cover-bg-lit: #bd624a;
+  --cover-bg: #f1e9da;
+  --cover-bg-deep: #e0d3bd;
+  --cover-bg-lit: #faf4e8;
 }
 
 .ledger-cover[data-theme="red"][data-style="wufu"] {
-  --cover-bg: #a22e23;
-  --cover-bg-deep: #731e17;
-  --cover-bg-lit: #c64e39;
+  --cover-bg: #f6ecdb;
+  --cover-bg-deep: #e6d6bc;
+  --cover-bg-lit: #fcf6e9;
 }
 
 .ledger-cover[data-theme="red"][data-style="jinyu"] {
-  --cover-bg: #a83327;
-  --cover-bg-deep: #782119;
-  --cover-bg-lit: #ce6049;
+  --cover-bg: #f7e9dd;
+  --cover-bg-deep: #e8d2c0;
+  --cover-bg-lit: #fdf4eb;
 }
 
 .ledger-cover[data-theme="red"][data-style="mantang"] {
-  --cover-bg: #b53a2d;
-  --cover-bg-deep: #86281f;
-  --cover-bg-lit: #d86b53;
+  --cover-bg: #f8ebdf;
+  --cover-bg-deep: #e9d5c2;
+  --cover-bg-lit: #fef5ec;
 }
 
 .ledger-cover[data-theme="red"][data-style="tongxin"] {
-  --cover-bg: #982d27;
-  --cover-bg-deep: #691c18;
-  --cover-bg-lit: #bf533f;
+  --cover-bg: #f5e9e0;
+  --cover-bg-deep: #e5d3c4;
+  --cover-bg-lit: #fcf4ed;
 }
 
 .ledger-cover[data-theme="red"][data-style="qianxi"] {
-  --cover-bg: #9d3a2d;
-  --cover-bg-deep: #70261d;
-  --cover-bg-lit: #c45d47;
+  --cover-bg: #f4ecdf;
+  --cover-bg-deep: #e4d7c2;
+  --cover-bg-lit: #fbf6ec;
 }
 
 .ledger-cover[data-theme="white"][data-style="baiju"],
@@ -244,11 +244,11 @@
   max-width: 34px;
   background:
     linear-gradient(90deg,
-      rgb(0 0 0 / .3) 0%,
-      rgb(0 0 0 / .1) 42%,
-      rgb(255 255 255 / .05) 72%,
-      rgb(0 0 0 / .14) 100%);
-  border-right: 1px solid rgb(0 0 0 / .18);
+      rgb(120 86 40 / .22) 0%,
+      rgb(120 86 40 / .08) 42%,
+      rgb(255 252 244 / .45) 72%,
+      rgb(120 86 40 / .1) 100%);
+  border-right: 1px solid rgb(120 86 40 / .2);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -451,7 +451,7 @@
   border: 1px solid var(--cover-line);
   border-radius: 50%;
   background: var(--cover-bg);
-  box-shadow: inset 0 0 12px rgb(0 0 0 / .18);
+  box-shadow: inset 0 0 12px rgb(120 86 40 / .1);
   z-index: -1;
 }
 
@@ -507,7 +507,7 @@
   text-wrap: balance;
   overflow-wrap: break-word;
   word-break: keep-all;
-  text-shadow: 0 1px 0 rgb(0 0 0 / .18);
+  text-shadow: 0 1px 0 rgb(255 252 244 / .6);
 }
 
 .ledger-cover[data-theme="white"] .cover-name {
@@ -551,7 +551,7 @@
   aspect-ratio: 1;
   border-radius: 1px;
   background: var(--cover-seal-bg);
-  color: var(--cover-ink);
+  color: #fbf1dc;
   font-family: var(--font-kai);
   font-size: clamp(9px, 4cqi, 15px);
   line-height: 1;
@@ -559,8 +559,8 @@
   opacity: .9;
   z-index: 3;
   box-shadow:
-    inset 0 0 0 1px var(--cover-gold),
-    inset 0 0 8px rgb(0 0 0 / .3);
+    inset 0 0 0 1px rgb(251 241 220 / .4),
+    inset 0 0 8px rgb(60 8 4 / .3);
 }
 
 /* 白事封面的墨底朱印：印文要反白，否则深字压在深底上看不见 */
@@ -623,8 +623,8 @@
   padding: 9% 11%;
   border: 1px solid var(--cover-line);
   border-radius: 1px;
-  background: rgb(0 0 0 / .14);
-  box-shadow: inset 0 0 14px rgb(0 0 0 / .14);
+  background: rgb(255 252 244 / .45);
+  box-shadow: inset 0 0 14px rgb(120 86 40 / .08);
 }
 
 .ledger-cover[data-theme="white"]:not(:has(.cover-medallion)) .cover-name {
@@ -810,11 +810,11 @@
   gap: 2.8%;
   padding: 9.5% 8.5% 11% 16%;
   border-radius: 2px 7px 7px 3px;
-  background-color: #8f2118;
+  background-color: #f4ecdb;
   box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / .3),
-    inset 0 0 44px rgb(39 5 2 / .3),
-    0 1px 0 rgb(255 255 255 / .08);
+    inset 0 0 0 1px rgb(120 86 40 / .2),
+    inset 0 0 44px rgb(120 86 40 / .1),
+    0 1px 0 rgb(255 255 255 / .7);
 }
 
 .cover-artwork {
@@ -824,8 +824,8 @@
   overflow: hidden;
   border-radius: inherit;
   background:
-    radial-gradient(80% 50% at 50% 30%, #b94433, transparent 78%),
-    linear-gradient(150deg, #b52f24, #74170f);
+    radial-gradient(80% 50% at 50% 30%, #fdf8ee, transparent 78%),
+    linear-gradient(150deg, #f7efe0, #e8dcc4);
   pointer-events: none;
 }
 
@@ -834,7 +834,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: saturate(1.04) contrast(1.04) brightness(.94);
+  filter: saturate(1.02) contrast(1.01) brightness(1.01);
   transform: scale(1.015);
   user-select: none;
 }
@@ -849,39 +849,39 @@
 
 .cover-art-wash {
   background:
-    linear-gradient(90deg, rgb(49 8 4 / .28), transparent 22%, transparent 75%, rgb(46 7 3 / .18)),
-    radial-gradient(70% 45% at 55% 48%, rgb(54 8 4 / .18), transparent 72%),
-    linear-gradient(180deg, rgb(34 4 2 / .12), transparent 25%, transparent 70%, rgb(33 4 2 / .3));
+    linear-gradient(90deg, rgb(120 86 40 / .08), transparent 22%, transparent 75%, rgb(120 86 40 / .06)),
+    radial-gradient(70% 45% at 55% 48%, rgb(255 252 244 / .28), transparent 72%),
+    linear-gradient(180deg, rgb(120 86 40 / .05), transparent 25%, transparent 70%, rgb(120 86 40 / .08));
   mix-blend-mode: multiply;
 }
 
 .cover-art-vignette {
   background:
-    linear-gradient(90deg, rgb(27 3 2 / .5), transparent 15% 86%, rgb(31 4 2 / .4)),
-    linear-gradient(180deg, rgb(26 3 2 / .18), transparent 18% 76%, rgb(29 3 2 / .42));
+    linear-gradient(90deg, rgb(120 86 40 / .14), transparent 15% 86%, rgb(120 86 40 / .12)),
+    linear-gradient(180deg, rgb(120 86 40 / .06), transparent 18% 76%, rgb(120 86 40 / .14));
   box-shadow:
-    inset 0 0 3.5% rgb(18 2 1 / .52),
-    inset 0 0 0 1px rgb(255 229 176 / .08);
+    inset 0 0 3.5% rgb(120 86 40 / .12),
+    inset 0 0 0 1px rgb(120 86 40 / .12);
 }
 
 .cover-art-grain {
-  opacity: .22;
+  opacity: .2;
   background:
-    repeating-linear-gradient(72deg, rgb(255 246 220 / .055) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(-18deg, rgb(33 4 2 / .06) 0 1px, transparent 1px 5px);
+    repeating-linear-gradient(72deg, rgb(255 250 238 / .06) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-18deg, rgb(120 86 40 / .05) 0 1px, transparent 1px 5px);
   mix-blend-mode: soft-light;
 }
 
 .ledger-cover[data-tone="lacquer"] .cover-art {
-  filter: saturate(.92) contrast(1.12) brightness(.86);
+  filter: saturate(.96) contrast(1.06) brightness(.99);
 }
 
 .ledger-cover[data-tone="cinnabar"] .cover-art {
-  filter: saturate(1.12) contrast(1.06) brightness(.95);
+  filter: saturate(1.06) contrast(1.03) brightness(1);
 }
 
 .ledger-cover[data-tone="rouge"] .cover-art {
-  filter: saturate(1.08) contrast(1.02) brightness(1);
+  filter: saturate(1.05) contrast(1.01) brightness(1.01);
 }
 
 .ledger-cover[data-theme="white"] {
@@ -927,14 +927,14 @@
   gap: 12.5%;
   background:
     linear-gradient(90deg,
-      rgb(24 3 2 / .44) 0%,
-      rgb(48 7 4 / .2) 34%,
-      rgb(255 241 209 / .1) 62%,
-      rgb(39 5 3 / .2) 100%);
-  border-right-color: rgb(248 219 157 / .2);
+      rgb(120 86 40 / .2) 0%,
+      rgb(120 86 40 / .08) 34%,
+      rgb(255 252 244 / .5) 62%,
+      rgb(120 86 40 / .1) 100%);
+  border-right-color: rgb(120 86 40 / .2);
   box-shadow:
-    inset -1px 0 0 rgb(0 0 0 / .18),
-    2px 0 7px rgb(27 3 2 / .18);
+    inset -1px 0 0 rgb(120 86 40 / .12),
+    2px 0 7px rgb(120 86 40 / .1);
 }
 
 .ledger-cover[data-theme="white"] .cover-spine {
@@ -954,41 +954,41 @@
   box-shadow: 0 0 0 2px rgb(255 244 219 / .07);
 }
 
-/* 烫金框：外框、回纹内线和四角共同构成压印层次。 */
+/* 烫金框：浅纸上的赭金细线，外框、回纹内线和四角共同构成压印层次。 */
 .ledger-cover::before {
   inset: 4.5% 5% 4.5% 15.8%;
   border-width: 2px;
   border-image: linear-gradient(135deg,
-      #f5db9b 0%,
-      #a87832 19%,
-      #edcf8b 42%,
-      #856026 62%,
-      #e7c77f 79%,
-      #9b762f 100%) 1;
+      #c9a35a 0%,
+      #8f6a2c 19%,
+      #b48a42 42%,
+      #7a5820 62%,
+      #b98f47 79%,
+      #87632a 100%) 1;
   box-shadow:
-    inset 0 0 0 1px rgb(255 237 188 / .18),
-    0 1px 8px rgb(43 7 3 / .18);
-  opacity: .96;
+    inset 0 0 0 1px rgb(120 86 40 / .12),
+    0 1px 8px rgb(120 86 40 / .1);
+  opacity: .9;
   z-index: 4;
 }
 
 .ledger-cover::after {
   z-index: -1;
   background-image:
-    repeating-linear-gradient(45deg, rgb(255 245 219 / .035) 0 1px, transparent 1px 5px),
-    repeating-linear-gradient(-45deg, rgb(30 3 2 / .035) 0 1px, transparent 1px 5px);
+    repeating-linear-gradient(45deg, rgb(255 250 238 / .05) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(-45deg, rgb(120 86 40 / .04) 0 1px, transparent 1px 5px);
   opacity: .8;
 }
 
 .ledger-cover[data-frame="double"]::before {
-  outline: 1px solid rgb(245 218 157 / .62);
+  outline: 1px solid rgb(169 121 46 / .5);
   outline-offset: -6px;
 }
 
 .ledger-cover[data-frame="thick"]::before {
   border-width: 4px;
   border-style: double;
-  outline: 1px solid rgb(250 227 173 / .55);
+  outline: 1px solid rgb(169 121 46 / .45);
   outline-offset: -8px;
 }
 
@@ -1005,7 +1005,7 @@
   width: 10.5%;
   max-width: 42px;
   opacity: .74;
-  filter: drop-shadow(0 1px 1px rgb(30 4 2 / .5));
+  filter: drop-shadow(0 1px 1px rgb(120 86 40 / .2));
 }
 
 .cover-corner-tl { top: 6.3%; left: 17.2%; }
@@ -1022,7 +1022,7 @@
 .cover-motif-wrap {
   inset: 12% 9% 13% 18%;
   opacity: .1;
-  mix-blend-mode: screen;
+  mix-blend-mode: multiply;
 }
 
 .ledger-cover[data-theme="white"] .cover-motif-wrap {
@@ -1030,44 +1030,42 @@
   mix-blend-mode: multiply;
 }
 
-/* 团章像压进封面的织金徽记，外缘是多层花瓣和双圈。 */
+/* 团章像压在宣纸上的织金徽记：纸色内圈、赭金双圈、深墨字，不靠深色底托字。 */
 .cover-medallion {
   width: 27%;
   max-width: 90px;
   margin-top: 1.5%;
-  color: #fff0ce;
-  text-shadow:
-    0 1px 0 #5f160e,
-    0 0 12px rgb(255 224 155 / .28);
+  color: var(--cover-ink);
+  text-shadow: 0 1px 0 rgb(255 252 244 / .7);
   background:
-    radial-gradient(circle at 50% 45%, rgb(255 225 158 / .26), transparent 55%),
+    radial-gradient(circle at 50% 45%, rgb(169 121 46 / .14), transparent 55%),
     repeating-conic-gradient(from 0deg,
-      rgb(255 224 158 / .34) 0deg 3deg,
+      rgb(169 121 46 / .3) 0deg 3deg,
       transparent 3deg 11.25deg);
   box-shadow:
-    inset 0 0 0 1px #e2bd76,
-    inset 0 0 0 5px rgb(91 19 10 / .72),
-    inset 0 0 0 6px rgb(246 220 164 / .64),
-    0 0 0 1px rgb(247 217 151 / .38),
-    0 4px 12px rgb(36 4 2 / .32);
+    inset 0 0 0 1px #a9792e,
+    inset 0 0 0 5px rgb(251 246 234 / .78),
+    inset 0 0 0 6px rgb(169 121 46 / .5),
+    0 0 0 1px rgb(169 121 46 / .32),
+    0 3px 10px rgb(120 86 40 / .16);
 }
 
 .cover-medallion::before {
   inset: 15%;
-  border-color: rgb(247 220 160 / .65);
+  border-color: rgb(169 121 46 / .55);
   background:
-    radial-gradient(circle at 38% 28%, rgb(255 244 211 / .13), transparent 48%),
-    rgb(102 20 12 / .62);
+    radial-gradient(circle at 38% 28%, rgb(255 255 255 / .5), transparent 48%),
+    rgb(251 244 230 / .88);
   box-shadow:
-    inset 0 0 13px rgb(33 3 2 / .32),
-    0 0 0 1px rgb(247 218 156 / .26);
+    inset 0 0 13px rgb(120 86 40 / .12),
+    0 0 0 1px rgb(169 121 46 / .22);
 }
 
 .cover-medallion::after {
   content: "";
   position: absolute;
   inset: 8%;
-  border: 1px dotted rgb(255 230 174 / .45);
+  border: 1px dotted rgb(169 121 46 / .5);
   border-radius: 50%;
 }
 
@@ -1162,13 +1160,11 @@
   font-size: clamp(14px, 6.4cqi, 24px);
   letter-spacing: .16em;
   text-indent: .16em;
-  text-shadow:
-    0 1px 0 rgb(54 6 3 / .7),
-    0 0 14px rgb(255 224 164 / .1);
+  text-shadow: 0 1px 0 rgb(255 252 244 / .6);
 }
 
 .cover-title-panel .cover-blessing {
-  color: #eacb8d;
+  color: color-mix(in srgb, var(--cover-gold) 78%, var(--cover-ink) 22%);
   font-size: clamp(7px, 2.85cqi, 10.5px);
   line-height: 1.5;
   letter-spacing: .22em;
@@ -1192,10 +1188,10 @@
 .cover-meta {
   max-width: 80%;
   padding: 1.2% 3%;
-  border-top: 1px solid rgb(245 220 166 / .28);
-  color: rgb(255 240 209 / .78);
-  background: linear-gradient(180deg, transparent, rgb(42 5 3 / .2));
-  text-shadow: 0 1px 2px rgb(35 3 2 / .5);
+  border-top: 1px solid rgb(120 86 40 / .24);
+  color: rgb(42 31 24 / .72);
+  background: linear-gradient(180deg, transparent, rgb(120 86 40 / .08));
+  text-shadow: 0 1px 0 rgb(255 252 244 / .5);
 }
 
 .cover-seal {
@@ -1203,14 +1199,14 @@
   bottom: 6.6%;
   width: 10.5%;
   max-width: 32px;
-  color: #b32317;
+  color: #fbf1dc;
   background:
-    linear-gradient(145deg, rgb(255 255 255 / .08), transparent 45%),
-    #f0dfbe;
+    linear-gradient(145deg, rgb(255 255 255 / .14), transparent 45%),
+    var(--cover-seal-bg);
   box-shadow:
-    inset 0 0 0 2px #b32317,
-    inset 0 0 0 3px rgb(240 223 190 / .8),
-    0 1px 4px rgb(38 5 2 / .38);
+    inset 0 0 0 2px rgb(251 241 220 / .72),
+    inset 0 0 0 3px var(--cover-seal-bg),
+    0 1px 4px rgb(60 8 4 / .28);
 }
 
 .ledger-cover[data-theme="white"] .cover-seal {
@@ -1374,19 +1370,19 @@
 /* 每款仍有独立表情：同一张原创底图通过焦点、色温、题签比例与纹样错开。 */
 .ledger-cover[data-style="shuangxi"] .cover-art { object-position: 50% 45%; }
 .ledger-cover[data-style="longfeng"] .cover-art { object-position: 50% 41%; transform: scale(1.03); }
-.ledger-cover[data-style="jinyu"] .cover-art { object-position: 50% 48%; filter: saturate(1.12) contrast(1.04) brightness(.98); }
+.ledger-cover[data-style="jinyu"] .cover-art { object-position: 50% 48%; filter: saturate(1.04) contrast(1.02) brightness(1); }
 .ledger-cover[data-style="huimen"] .cover-art { object-position: 52% 43%; }
-.ledger-cover[data-style="tongxin"] .cover-art { object-position: 48% 47%; filter: saturate(.96) contrast(1.08) brightness(.92); }
+.ledger-cover[data-style="tongxin"] .cover-art { object-position: 48% 47%; filter: saturate(1) contrast(1.03) brightness(.99); }
 .ledger-cover[data-style="lihe"] .cover-art { object-position: 50% 54%; }
-.ledger-cover[data-style="manyue"] .cover-art { object-position: 52% 55%; filter: saturate(1.12) brightness(1.02); }
-.ledger-cover[data-style="duanmian"] .cover-art { object-position: 48% 39%; filter: saturate(.82) contrast(1.08) brightness(.9); }
+.ledger-cover[data-style="manyue"] .cover-art { object-position: 52% 55%; filter: saturate(1.04) brightness(1.01); }
+.ledger-cover[data-style="duanmian"] .cover-art { object-position: 48% 39%; filter: saturate(.96) contrast(1.03) brightness(.99); }
 .ledger-cover[data-style="chanzhi"] .cover-art { object-position: 54% 46%; }
 .ledger-cover[data-style="huakai"] .cover-art { object-position: 47% 52%; }
-.ledger-cover[data-style="bairi"] .cover-art { object-position: 50% 58%; filter: saturate(1.16) brightness(1.03); }
-.ledger-cover[data-style="mantang"] .cover-art { object-position: 48% 50%; filter: saturate(1.12) contrast(1.03); }
+.ledger-cover[data-style="bairi"] .cover-art { object-position: 50% 58%; filter: saturate(1.05) brightness(1.02); }
+.ledger-cover[data-style="mantang"] .cover-art { object-position: 48% 50%; filter: saturate(1.04) contrast(1.01); }
 .ledger-cover[data-style="wujia"] .cover-art { object-position: 50% 47%; }
-.ledger-cover[data-style="xieshi"] .cover-art { object-position: 56% 42%; filter: saturate(.78) contrast(1.1) brightness(.92); }
-.ledger-cover[data-style="qianxi"] .cover-art { object-position: 44% 49%; filter: saturate(.9) contrast(1.06) brightness(.93); }
+.ledger-cover[data-style="xieshi"] .cover-art { object-position: 56% 42%; filter: saturate(.96) contrast(1.03) brightness(.99); }
+.ledger-cover[data-style="qianxi"] .cover-art { object-position: 44% 49%; filter: saturate(.98) contrast(1.02) brightness(.99); }
 .ledger-cover[data-style="wufu"] .cover-art { object-position: 50% 48%; }
 
 .ledger-cover[data-style="baiju"] .cover-title-panel { width: min(68%, 236px); }
@@ -1475,76 +1471,72 @@
 }
 
 /* --------------------------------------------------------------------------
-   红事封面暖色修正
+   红事封面浅宣纸修正
    --------------------------------------------------------------------------
-   绘画底图负责花鸟和织物质感；暗部统一落在深朱红，不使用黑色蒙层。
+   底图是暖米宣纸，角落只点缀朱砂金线纹样；叠加层只留极淡的纸色晕染与
+   边角压边，让中央留白保持干净，文字用深墨与赭金，不再用深红蒙层压底。
    -------------------------------------------------------------------------- */
 
 .ledger-cover[data-theme="red"] {
-  background-color: #a52c20;
+  background-color: #f4ecdb;
   box-shadow:
-    inset 0 0 0 1px rgb(255 223 166 / .2),
-    inset 0 0 34px rgb(105 15 10 / .18),
-    0 1px 0 rgb(255 239 197 / .12);
+    inset 0 0 0 1px rgb(120 86 40 / .2),
+    inset 0 0 34px rgb(120 86 40 / .09),
+    0 1px 0 rgb(255 252 244 / .8);
 }
 
 .ledger-cover[data-theme="red"] .cover-art {
-  filter: saturate(1.04) contrast(1.005) brightness(1.035);
+  filter: saturate(1.02) contrast(1.01) brightness(1.01);
 }
 
 .ledger-cover[data-theme="red"] .cover-art-wash {
   background:
-    linear-gradient(90deg, rgb(137 24 16 / .08), transparent 18% 82%, rgb(159 35 24 / .06)),
-    radial-gradient(66% 42% at 50% 44%, rgb(255 225 166 / .08), transparent 76%);
+    linear-gradient(90deg, rgb(120 86 40 / .07), transparent 18% 82%, rgb(120 86 40 / .05)),
+    radial-gradient(66% 42% at 50% 44%, rgb(255 252 244 / .24), transparent 76%);
   mix-blend-mode: normal;
 }
 
 .ledger-cover[data-theme="red"] .cover-art-vignette {
   background:
-    linear-gradient(90deg, rgb(118 18 12 / .1), transparent 14% 87%, rgb(131 23 15 / .08)),
-    linear-gradient(180deg, rgb(255 224 165 / .06), transparent 18% 76%, rgb(116 16 11 / .09));
+    linear-gradient(90deg, rgb(120 86 40 / .11), transparent 14% 87%, rgb(120 86 40 / .09)),
+    linear-gradient(180deg, rgb(120 86 40 / .05), transparent 18% 76%, rgb(120 86 40 / .1));
   box-shadow:
-    inset 0 0 2.8% rgb(99 12 8 / .2),
-    inset 0 0 0 1px rgb(255 228 174 / .28);
+    inset 0 0 2.8% rgb(120 86 40 / .12),
+    inset 0 0 0 1px rgb(120 86 40 / .14);
 }
 
 .ledger-cover[data-theme="red"] .cover-art-grain {
-  opacity: .13;
+  opacity: .16;
   background:
-    repeating-linear-gradient(72deg, rgb(255 235 190 / .07) 0 1px, transparent 1px 5px),
-    repeating-linear-gradient(-18deg, rgb(146 30 20 / .035) 0 1px, transparent 1px 6px);
+    repeating-linear-gradient(72deg, rgb(255 250 238 / .06) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(-18deg, rgb(120 86 40 / .045) 0 1px, transparent 1px 6px);
   mix-blend-mode: soft-light;
 }
 
 .ledger-cover[data-theme="red"]::after {
   background-image:
-    repeating-linear-gradient(45deg, rgb(255 236 194 / .035) 0 1px, transparent 1px 6px),
-    repeating-linear-gradient(-45deg, rgb(133 21 14 / .025) 0 1px, transparent 1px 7px);
+    repeating-linear-gradient(45deg, rgb(255 250 238 / .05) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(-45deg, rgb(120 86 40 / .03) 0 1px, transparent 1px 7px);
   opacity: .72;
 }
 
 .ledger-cover[data-theme="red"] .cover-spine {
   background:
     linear-gradient(90deg,
-      rgb(100 13 9 / .34) 0%,
-      rgb(151 31 21 / .18) 34%,
-      rgb(255 224 164 / .13) 62%,
-      rgb(119 18 12 / .16) 100%);
-  border-right-color: rgb(255 226 169 / .3);
+      rgb(120 86 40 / .18) 0%,
+      rgb(120 86 40 / .08) 34%,
+      rgb(255 252 244 / .5) 62%,
+      rgb(120 86 40 / .1) 100%);
+  border-right-color: rgb(120 86 40 / .22);
   box-shadow:
-    inset -1px 0 0 rgb(116 18 12 / .14),
-    2px 0 7px rgb(101 15 10 / .11);
+    inset -1px 0 0 rgb(120 86 40 / .1),
+    2px 0 7px rgb(120 86 40 / .1);
 }
 
 .ledger-cover[data-theme="red"] .cover-title-panel {
-  border-color: rgb(255 229 173 / .72);
-  background:
-    linear-gradient(103deg, rgb(255 229 175 / .07), transparent 22% 78%, rgb(255 225 164 / .06)),
-    linear-gradient(180deg, rgb(136 24 16 / .88), rgb(99 14 10 / .8));
-  box-shadow:
-    inset 0 0 0 3px rgb(111 20 13 / .23),
-    inset 0 0 19px rgb(97 11 8 / .18),
-    0 3px 10px rgb(102 14 10 / .19);
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -1758,11 +1750,9 @@
 }
 
 .tpl-cover .ledger-cover[data-theme="red"] .cover-title-panel {
-  border-color: rgb(255 228 169 / .52);
-  background:
-    linear-gradient(90deg, transparent, rgb(123 18 12 / .2) 10% 90%, transparent),
-    linear-gradient(180deg, transparent, rgb(121 17 11 / .18) 24% 78%, transparent);
-  box-shadow: inset 0 0 0 1px rgb(255 231 177 / .07);
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
 }
 
 .tpl-cover .cover-title-panel .cover-name,

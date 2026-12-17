@@ -31,6 +31,8 @@ await p.waitForTimeout(300)
 // 录音条，拿到密文
 await p.fill('#guest-name', '性能张三')
 await p.fill('#gift-amount', '100')
+// 窄屏下提交按钮可能只露出边缘或被底部固定栏遮住，先滚到可见再点。
+await p.locator('#submit-gift-btn').scrollIntoViewIfNeeded()
 await p.locator('#submit-gift-btn').click()
 await p.waitForTimeout(300)
 const confirm = p.locator('#modal-actions button', { hasText: '确定' })

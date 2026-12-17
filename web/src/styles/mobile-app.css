@@ -502,7 +502,7 @@ html.pwa-app-mode .auth-gate {
   border: 1px solid var(--line-strong);
   color: var(--accent);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1147,7 +1147,7 @@ html.pwa-app-mode .auth-gate {
   background: transparent;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 500;
   line-height: 1.2;
   touch-action: manipulation;
 }
@@ -1283,7 +1283,7 @@ html.pwa-app-mode .auth-gate {
   background: var(--surface-sunken);
   color: var(--ink-2);
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .pwa-action-sheet-grid button.is-primary {
@@ -1949,7 +1949,7 @@ body:has(#app-container.mobile-more-open) {
   color: var(--accent);
   background: var(--accent-soft);
   font-family: var(--font-serif);
-  font-weight: 700;
+  font-weight: 650;
 }
 
 .pwa-management-id {
@@ -2193,7 +2193,7 @@ html.pwa-app-mode #main-screen {
   color: var(--app-label);
   font-family: var(--font-ui);
   font-size: 28px;
-  font-weight: 720;
+  font-weight: 650;
   line-height: 1.08;
   letter-spacing: -.035em;
 }
@@ -2277,7 +2277,7 @@ html.pwa-app-mode #main-screen {
   color: var(--app-label);
   font-size: 25px;
   font-variant-numeric: tabular-nums;
-  font-weight: 720;
+  font-weight: 650;
   letter-spacing: -.025em;
   line-height: 1.15;
   text-overflow: ellipsis;
@@ -2371,7 +2371,7 @@ html.pwa-app-mode #main-screen {
 .pwa-amount-field > small {
   color: var(--app-secondary-label);
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .pwa-amount-field input {
@@ -2384,7 +2384,7 @@ html.pwa-app-mode #main-screen {
   color: var(--app-label);
   font-size: 48px;
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 650;
   letter-spacing: -.04em;
   line-height: 1;
 }
@@ -2557,7 +2557,7 @@ html.pwa-app-mode #main-screen {
   background: var(--accent);
   color: var(--accent-ink);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 650;
   box-shadow: 0 7px 18px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
@@ -2811,7 +2811,7 @@ html.pwa-app-mode #main-screen {
   color: var(--app-label);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 650;
 }
 
 .pwa-record-meta,
@@ -2919,7 +2919,7 @@ html.pwa-app-mode #main-screen {
 .pwa-ledger-row.is-blank .pwa-ledger-main strong,
 .pwa-ledger-row.is-blank .pwa-ledger-main b {
   color: var(--app-secondary-label);
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .pwa-ledger-index {
@@ -2987,7 +2987,7 @@ html.pwa-app-mode #main-screen {
 
 .pwa-settings-copy strong {
   font-size: 14px;
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .pwa-settings-copy small {
@@ -3437,7 +3437,7 @@ html.pwa-app-mode {
   margin-top: 8px;
   font-family: var(--font-ui);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 650;
   line-height: 1.35;
 }
 
@@ -3511,7 +3511,7 @@ html.pwa-app-mode {
 .pwa-management-card-grid strong {
   overflow: hidden;
   font-size: 14px;
-  font-weight: 680;
+  font-weight: 650;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3607,7 +3607,7 @@ html.pwa-app-mode {
   color: var(--accent);
   background: var(--accent-soft);
   font-size: 12px;
-  font-weight: 680;
+  font-weight: 650;
 }
 
 .pwa-management-range-grid {
@@ -3683,7 +3683,7 @@ html.pwa-app-mode {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--app-separator));
   color: var(--accent);
   background: var(--accent-soft);
-  font-weight: 680;
+  font-weight: 650;
 }
 
 .pwa-management-save {
@@ -3693,7 +3693,7 @@ html.pwa-app-mode {
   color: var(--accent-ink);
   background: var(--accent);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 650;
 }
 
 .pwa-management-save:disabled {

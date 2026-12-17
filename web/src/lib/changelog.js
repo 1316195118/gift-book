@@ -1,8 +1,9 @@
 // 更新说明：只写用户能感知的结果（优化了什么 / 修复了什么 / 新增了什么），不写实现细节。
 // v1.0.x 的旧版记录（history）按原样存档，不再改写。
 import history from './changelog-history.json'
+import { APP_VERSION } from './version.js'
 
-export const APP_VERSION = '2.4.91'
+export { APP_VERSION }
 
 const LOG_TAG = { feat: '新增', fix: '修复', sec: '安全', opt: '优化' }
 

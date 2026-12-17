@@ -184,20 +184,26 @@ body.theme-solemn::after {
    红事落朱砂，白事落青黛，绝不互换。
    -------------------------------------------------------------------------- */
 
+/* 印章落在刚按下的「确认录入」按钮上：盖在刚完成的动作上，
+   不压住「最近一笔」的时间、金额和任何输入控件。 */
+#submit-gift-btn {
+  position: relative;
+}
+
 .entry-stamp {
-  /* 落在面板右上角标题旁的留白处：像簿页落款，且不遮挡任何输入控件。 */
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 50%;
+  left: 50%;
   display: grid;
   place-items: center;
-  width: 74px;
-  height: 74px;
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
   border-radius: 4px;
-  background: var(--accent);
+  background: var(--accent-press);
   color: var(--accent-ink);
   font-family: var(--font-kai);
-  font-size: 40px;
+  font-size: 32px;
   line-height: 1;
   pointer-events: none;
   z-index: var(--z-float);

@@ -107,6 +107,11 @@
           <span>{{ homeCount }} 本</span>
         </header>
 
+        <div v-if="st.eventsError" class="pwa-home-recent-error" role="alert">
+          <span>{{ st.eventsError }}</span>
+          <button type="button" class="pwa-home-retry" :disabled="st.eventsLoading" @click="retryLoadEvents">重新加载</button>
+        </div>
+
         <div
           v-if="st.eventsLoading && !st.eventsLoaded"
           class="pwa-home-recent-list"
@@ -197,7 +202,7 @@
           </button>
         </div>
 
-        <div v-else class="pwa-home-empty">
+        <div v-else-if="!st.eventsError" class="pwa-home-empty">
           <span aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
               <path d="M6 4.5h8A2.5 2.5 0 0 1 16.5 7v12.5H8A2 2 0 0 1 6 17.5zM9.5 8h4M9.5 11.5h3" />
@@ -538,20 +543,10 @@
         </div>
       </section>
 
-      <section v-if="homeCount" class="home-overview" aria-label="当前分类账簿概览">
-        <div class="home-overview-lead">
-          <span>本类累计</span>
-          <strong>{{ formatCurrency(homeDeskTotals.amount) }}</strong>
-          <small>{{ homeCount }} 本账簿 · {{ homeDeskTotals.gifts.toLocaleString('zh-CN') }} 位来宾</small>
-        </div>
-        <div class="home-overview-metric">
-          <span>最近编号</span>
-          <b>No.{{ homeDeskTotals.latestId || '—' }}</b>
-        </div>
-        <button type="button" class="home-overview-link" @click="recentEl?.scrollIntoView({ behavior: 'smooth', block: 'start' })">
-          继续最近账簿
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 5 5 5-5 5" /></svg>
-        </button>
+      <section v-if="homeCount" class="home-glance" aria-label="当前分类账簿概览">
+        <span class="home-glance-label">本类累计</span>
+        <strong class="home-glance-amount">{{ formatCurrency(homeDeskTotals.amount) }}</strong>
+        <span class="home-glance-meta">{{ homeCount }} 本账簿 · {{ homeDeskTotals.gifts.toLocaleString('zh-CN') }} 位来宾 · 最近编号 No.{{ homeDeskTotals.latestId || '—' }}</span>
       </section>
 
       <div class="choice-grid">
@@ -589,6 +584,11 @@
           </ol>
           <button type="button" class="home-side-help" @click="showHelpDialog">2 分钟了解如何开始</button>
         </aside>
+      </div>
+
+      <div v-if="st.eventsError" class="home-inline-error" role="alert">
+        <span>{{ st.eventsError }}</span>
+        <button type="button" class="home-inline-retry" :disabled="st.eventsLoading" @click="retryLoadEvents">重新加载</button>
       </div>
 
       <template v-if="showRecentSection">
@@ -679,6 +679,7 @@ import { CATEGORY_TEXT, RED_TEMPLATES, WHITE_TEMPLATES, CUSTOM_TEMPLATES, copyOf
 import { ceremonyLabel, daysUntilText } from '../lib/ceremony.js'
 import { showTemplates, showSetup, showHelpDialog, openEvent, showLicense } from '../lib/actions.js'
 import { switchCategory } from '../lib/actions.js'
+import { loadEvents } from '../bootstrap.js'
 import { api } from '../lib/api.js'
 import { showHomeSettings, runHomeSettingAction } from '../lib/home-settings.js'
 import { readQueue } from '../lib/offline.js'
@@ -923,6 +924,11 @@ const scrollRecent = (direction) => {
 
 // 从首页进入新建账簿设置页。
 const createNew = () => showSetup()
+
+// 账簿列表读取失败后，用户可留在首页直接重试，不打断建账流程。
+const retryLoadEvents = () => {
+  loadEvents().catch(() => {})
+}
 
 // 切换家庭：清掉当前家庭会话并回到家庭门，避免把上一家的账簿带过去。
 // 清除当前家庭会话并返回家庭门，避免带入上一家庭状态。

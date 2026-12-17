@@ -2,11 +2,9 @@
 import { state as st } from '../store.js'
 import { openModal, closeModal, afterModalRender, confirm } from './modal.js'
 import { showAutoBackupModal, showAccessModal, logout } from './actions.js'
-import { showTrashModal } from './trash.js'
-import { showFamilyAdmin } from './family-admin.js'
+import { safeImport } from './lazy.js'
 import { showFamilyBackup } from './family-backup.js'
 import { showFamilySettings, showFamilyMembers, showFamilyArchives, showFamilyOverview, showAuditLog, showAboutPanel, showBackupHealth, showCategorySettings } from './home-panels.js'
-import { openPublicURLSettings } from './public-url-settings.js'
 import { escapeHtml } from './crypto.js'
 
 const ICONS = {
@@ -58,22 +56,31 @@ export function runHomeSettingAction(act) {
   }
   closeModal()
   // 等当前弹窗退场后再打开目标面板，避免两个弹窗抢同一个容器。
+  // 低频管理面板（回收站、多家庭管理、公开访问地址）按需加载，
+  // 首页首屏只带设置目录本身，不预载这些日常用不到的代码。
   setTimeout(() => {
     if (act === 'backup') showAutoBackupModal()
     if (act === 'backuphealth') showBackupHealth()
     if (act === 'familybackup') showFamilyBackup()
-    if (act === 'trash') showTrashModal()
+    if (act === 'trash') loadPanel(() => import('./trash.js'), (mod) => mod.showTrashModal(), '回收站')
     if (act === 'archives') showFamilyArchives()
     if (act === 'access') showAccessModal()
     if (act === 'familysettings') showFamilySettings()
     if (act === 'members') showFamilyMembers()
-    if (act === 'family') showFamilyAdmin()
+    if (act === 'family') loadPanel(() => import('./family-admin.js'), (mod) => mod.showFamilyAdmin(), '家庭管理')
     if (act === 'overview') showFamilyOverview()
     if (act === 'audit') showAuditLog()
     if (act === 'categories') showCategorySettings()
-    if (act === 'publicurl') openPublicURLSettings()
+    if (act === 'publicurl') loadPanel(() => import('./public-url-settings.js'), (mod) => mod.openPublicURLSettings(), '公开访问地址')
     if (act === 'about') showAboutPanel()
   }, 140)
+}
+
+// 按需加载一个低频管理面板模块，加载失败时由 safeImport 提示刷新。
+function loadPanel(loader, open, label) {
+  return safeImport(loader, label).then((mod) => {
+    if (mod) open(mod)
+  })
 }
 
 // 打开首页显示和分类设置。

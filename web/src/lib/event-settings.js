@@ -10,16 +10,35 @@ import { buildVoiceGroups, previewVoice, resolveVoice } from './voice.js'
 import { getVoiceOptions, saveVoiceOptions } from './prefs.js'
 import { soundEnabled, setSoundEnabled, playTap } from './sound.js'
 import { motionPreference, setMotionPreference } from './feedback.js'
-import { showQrDialog } from './qr-dialog.js'
+import { safeImport } from './lazy.js'
 import { label, hintIcon, shell, ICON_PIN, ICON_NOTE, ICON_MONEY } from './field-parts.js'
 import { ceremonyLabel, ceremonyInputs } from './ceremony.js'
 import { totalPagesFor } from './page-size.js'
-import { openGuestPanel } from './guest-entry.js'
-import { openVisitPanel } from './visit-panel.js'
 import { notify } from './notify.js'
 import { showAboutPanel } from './home-panels.js'
 import { netState } from './network.js'
-import { openPublicURLSettings } from './public-url-settings.js'
+
+// 收款码、宾客登记、来访登记与公开域名四个子面板较重且不常打开：
+// 点开对应入口时再按需加载，设置弹窗本身不背这些模块。
+// 打开收款码设置面板。
+function openQrSettings() {
+  return safeImport(() => import('./qr-dialog.js'), '收款码').then((mod) => mod?.showQrDialog())
+}
+
+// 打开宾客登记面板。
+function openGuestSettings(ev) {
+  return safeImport(() => import('./guest-entry.js'), '宾客登记').then((mod) => mod?.openGuestPanel(ev))
+}
+
+// 打开来访登记面板。
+function openVisitSettings(ev) {
+  return safeImport(() => import('./visit-panel.js'), '来访登记').then((mod) => mod?.openVisitPanel(ev))
+}
+
+// 打开公开访问域名设置。
+function openPublicURLSettingsPanel() {
+  return safeImport(() => import('./public-url-settings.js'), '公开访问域名').then((mod) => mod?.openPublicURLSettings())
+}
 
 const MAX_COVER_IMAGE_SIZE = 2 * 1024 * 1024
 let selectedPerPage = 12
@@ -351,19 +370,19 @@ export function openSettings({ section = 'general' } = {}) {
     })
     document.getElementById('edit-qr-btn')?.addEventListener('click', () => {
       closeModal()
-      setTimeout(() => showQrDialog(), 150)
+      setTimeout(() => openQrSettings(), 150)
     })
     document.getElementById('edit-guest-btn')?.addEventListener('click', () => {
       closeModal()
-      setTimeout(() => openGuestPanel(ev), 150)
+      setTimeout(() => openGuestSettings(ev), 150)
     })
     document.getElementById('edit-visit-btn')?.addEventListener('click', () => {
       closeModal()
-      setTimeout(() => openVisitPanel(ev), 150)
+      setTimeout(() => openVisitSettings(ev), 150)
     })
     document.getElementById('edit-public-url-btn')?.addEventListener('click', () => {
       closeModal()
-      setTimeout(() => openPublicURLSettings(), 150)
+      setTimeout(() => openPublicURLSettingsPanel(), 150)
     })
     document.getElementById('edit-move-family-btn')?.addEventListener('click', () => {
       closeModal()

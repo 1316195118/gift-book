@@ -1,12 +1,13 @@
-// 全局样式：一套设计令牌 + 基础层 + 组件层 + 页面层 + 封面 + 打印。
+// 全局样式：一套设计令牌 + 基础层 + 组件层 + 页面层。
 // 顺序即层叠顺序，后面的文件只做加法，不再互相覆盖。
+// 封面样式只给模板页、建账页和打印导出用，由这些按需模块自己引入，
+// 首页与主账簿首屏不再下载这几十 KB。
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/atmosphere.css'
 import './styles/utilities.css'
 import './styles/components.css'
 import './styles/screens.css'
-import './styles/cover.css'
 import './styles/large-text.css'
 import './styles/motion.css'
 import './styles/features.css'
@@ -97,29 +98,8 @@ window.setTimeout(() => {
   try { sessionStorage.removeItem('gb-stale-chunk-reloaded') } catch { /* 隐私模式下忽略 */ }
 }, 15000)
 
-// 首屏稳定后再预取体积较大的按需模块，避免和首页数据请求抢带宽。
-// 在空闲阶段预取非首屏功能模块。
-function prefetchHeavyModules() {
-  const connection = navigator.connection
-  const constrained = connection?.saveData ||
-    /(^|-)[23]g$/.test(String(connection?.effectiveType || '')) ||
-    (Number.isFinite(connection?.downlink) && connection.downlink < 2)
-  const publicPolicy = /^\/(?:privacy|terms)\/?$/.test(window.location.pathname)
-  if (constrained || publicPolicy) return
-  // 浏览器空闲时启动非关键的后台初始化任务。
-  const idle = (run) => {
-    if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 2800 })
-    else window.setTimeout(run, 900)
-  }
-  // 导出和打印只在账簿里用得到，改由主账簿挂载后再预取，首页不再下载几十 KB。
-  window.setTimeout(() => {
-    idle(() => {
-      import('./lib/changelog.js').catch(() => {})
-    })
-  }, 1400)
-}
-
-prefetchHeavyModules()
+// 更新说明只在「本机与关于 → 更新说明」里按需加载，首页不再后台预取它的几十 KB；
+// 首页的页面模块预取由 App.vue 负责。
 
 // 部署新版本后提示刷新，避免用户停留在旧页面上点击懒加载按钮。
 initVersionWatch()

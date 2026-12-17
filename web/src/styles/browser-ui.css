@@ -46,99 +46,139 @@ html:not(.pwa-app-mode) .home-eyebrow i {
   background: var(--gold);
 }
 
-html:not(.pwa-app-mode) .home-hero {
-  padding-top: clamp(28px, 4.2vw, 48px);
+html:not(.pwa-app-mode) #home-screen .home-hero {
+  gap: 10px;
+  padding: 16px 0 12px;
 }
 
-/* 首页概览：先回答当前分类累计到什么程度，再进入建账主卡。 */
-html:not(.pwa-app-mode) .home-overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: clamp(18px, 3vw, 34px);
-  margin: 0 0 var(--sp-4);
-  padding: 17px 20px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-lg);
-  background:
-    linear-gradient(115deg, color-mix(in srgb, var(--gold-soft) 36%, var(--surface)), var(--surface) 62%);
-  box-shadow: var(--shadow-1);
+html:not(.pwa-app-mode) .home-eyebrow {
+  margin-bottom: 5px;
 }
 
-html:not(.pwa-app-mode) .home-overview-lead {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+/* 首页累计：并入抬头的一行摘要，不再做成横跨整页的大卡片，
+   把首屏留给建账主卡与最近账簿。 */
+html:not(.pwa-app-mode) .home-glance {
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 14px;
-  min-width: 0;
+  gap: 4px 10px;
+  margin: 0 0 12px;
+  padding: 0 1px;
 }
 
-html:not(.pwa-app-mode) .home-overview-lead > span,
-html:not(.pwa-app-mode) .home-overview-metric > span {
+html:not(.pwa-app-mode) .home-glance-label {
   color: var(--muted);
   font-size: var(--fs-xs);
   letter-spacing: .06em;
 }
 
-html:not(.pwa-app-mode) .home-overview-lead strong {
-  min-width: 0;
+html:not(.pwa-app-mode) .home-glance-amount {
   color: var(--accent);
   font-family: var(--font-serif);
-  font-size: clamp(22px, 2.2vw, 29px);
+  font-size: clamp(19px, 1.8vw, 23px);
   font-weight: 650;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
-html:not(.pwa-app-mode) .home-overview-lead small {
-  grid-column: 1 / -1;
-  margin-top: 3px;
+html:not(.pwa-app-mode) .home-glance-meta {
   color: var(--faint);
-  font-size: var(--fs-2xs);
-}
-
-html:not(.pwa-app-mode) .home-overview-metric {
-  display: grid;
-  gap: 2px;
-  min-width: 82px;
-  padding-left: 24px;
-  border-left: 1px solid var(--line);
-}
-
-html:not(.pwa-app-mode) .home-overview-metric b {
-  color: var(--ink-2);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
 
-html:not(.pwa-app-mode) .home-overview-link {
-  display: inline-flex;
-  min-height: 44px;
+html:not(.pwa-app-mode) .home-glance-meta::before {
+  content: "·";
+  margin-right: 10px;
+  color: var(--faint-deco);
+}
+
+/* 账簿列表读取失败时的首页内联提示：留在页面里重试，不弹阻塞框。 */
+html:not(.pwa-app-mode) .home-inline-error {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
-  padding: 0 4px 0 10px;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--warn) 34%, var(--line));
+  border-radius: var(--r-md);
+  background: var(--warn-soft);
   color: var(--ink-2);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+html:not(.pwa-app-mode) .home-inline-retry {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--warn) 46%, var(--line-strong));
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-sm);
   font-weight: 600;
   white-space: nowrap;
 }
 
-html:not(.pwa-app-mode) .home-overview-link svg {
-  width: 17px;
-  height: 17px;
-  transition: transform var(--dur-fast) var(--ease);
-}
-
-html:not(.pwa-app-mode) .home-overview-link:hover {
+html:not(.pwa-app-mode) .home-inline-retry:hover:not(:disabled) {
+  border-color: var(--accent);
   color: var(--accent);
 }
 
-html:not(.pwa-app-mode) .home-overview-link:hover svg {
-  transform: translateX(2px);
+html:not(.pwa-app-mode) .home-inline-retry:disabled {
+  opacity: .6;
 }
 
 html:not(.pwa-app-mode) .choice-card {
   isolation: isolate;
+  min-height: 212px;
+  padding: 20px clamp(186px, 30%, 240px) 20px var(--sp-7);
+}
+
+html:not(.pwa-app-mode) .choice-card .choice-title {
+  margin: 6px 0 4px;
+  font-size: clamp(30px, 3vw, 40px);
+}
+
+html:not(.pwa-app-mode) .choice-card .choice-count {
+  margin-top: 10px;
+}
+
+html:not(.pwa-app-mode) .choice-card .choice-go {
+  margin-top: 10px;
+}
+
+html:not(.pwa-app-mode) .home-side {
+  justify-content: center;
+  gap: 10px;
+  padding: var(--sp-4) var(--sp-5);
+}
+
+html:not(.pwa-app-mode) .home-side-steps {
+  gap: 7px;
+}
+
+html:not(.pwa-app-mode) .home-side-steps small {
+  margin-top: 0;
+  line-height: 1.5;
+}
+
+html:not(.pwa-app-mode) .home-side-help {
+  min-height: 44px;
+  margin-top: 2px;
+}
+
+html:not(.pwa-app-mode) .recent-head {
+  margin-top: var(--sp-5);
+  padding-bottom: 10px;
+}
+
+html:not(.pwa-app-mode) .recent-list {
+  padding-top: 12px;
 }
 
 html:not(.pwa-app-mode) .choice-card::after {
@@ -499,43 +539,33 @@ html:not(.pwa-app-mode) .mobile-jump.is-suppressed {
     margin-top: 1px;
   }
 
-  html:not(.pwa-app-mode) .home-hero {
-    padding: 24px 0 18px;
+  html:not(.pwa-app-mode) #home-screen .home-hero {
+    gap: 8px;
+    padding: 16px 0 12px;
   }
 
   html:not(.pwa-app-mode) .home-eyebrow {
-    margin-bottom: 7px;
+    margin-bottom: 6px;
     font-size: 11px;
   }
 
   html:not(.pwa-app-mode) #home-title,
   html:not(.pwa-app-mode) #tpl-title {
-    font-size: clamp(28px, 8.4vw, 34px);
+    font-size: clamp(24px, 6.8vw, 30px);
     line-height: 1.24;
   }
 
-  html:not(.pwa-app-mode) .home-overview {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px;
-    padding: 14px 15px;
+  html:not(.pwa-app-mode) .home-glance {
+    margin-bottom: 12px;
   }
 
-  html:not(.pwa-app-mode) .home-overview-lead {
-    grid-column: 1 / -1;
-  }
-
-  html:not(.pwa-app-mode) .home-overview-metric {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  html:not(.pwa-app-mode) .home-overview-link {
-    justify-self: end;
+  html:not(.pwa-app-mode) .home-glance-amount {
+    font-size: 20px;
   }
 
   html:not(.pwa-app-mode) .choice-card {
-    min-height: 204px;
-    padding: 22px 20px 20px;
+    min-height: 168px;
+    padding: 16px 18px 14px;
     border-radius: var(--r-md);
   }
 
@@ -543,31 +573,80 @@ html:not(.pwa-app-mode) .mobile-jump.is-suppressed {
     inset: 9px;
   }
 
-  html:not(.pwa-app-mode) .choice-title {
-    font-size: clamp(31px, 9.5vw, 38px);
+  html:not(.pwa-app-mode) .choice-card .choice-title {
+    margin: 4px 0 2px;
+    font-size: clamp(28px, 8.4vw, 34px);
   }
 
-  html:not(.pwa-app-mode) .choice-go {
+  html:not(.pwa-app-mode) .choice-card .choice-count {
+    margin-top: 8px;
+  }
+
+  html:not(.pwa-app-mode) .choice-card .choice-go {
     min-height: 44px;
     height: auto;
+    margin-top: 10px;
+  }
+
+  /* 手机上主卡已足够独立：三步提示收成一行，让最近账簿进入首屏。 */
+  html:not(.pwa-app-mode) .home-side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+  }
+
+  html:not(.pwa-app-mode) .home-side-kicker,
+  html:not(.pwa-app-mode) .home-side-steps small {
+    display: none;
   }
 
   html:not(.pwa-app-mode) .home-side-steps {
     display: flex;
+    flex: 1 1 auto;
     gap: 12px;
+    min-width: 0;
   }
 
   html:not(.pwa-app-mode) .home-side-steps li {
-    display: grid;
-    grid-template-columns: 22px minmax(0, 1fr);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  html:not(.pwa-app-mode) .home-side-steps span {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+  }
+
+  html:not(.pwa-app-mode) .home-side-steps b {
+    font-size: var(--fs-xs);
+    font-weight: 500;
   }
 
   html:not(.pwa-app-mode) .home-side-help {
+    flex: none;
     min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-size: var(--fs-xs);
+  }
+
+  html:not(.pwa-app-mode) .home-inline-error {
+    margin-top: 14px;
+    padding: 10px 12px;
   }
 
   html:not(.pwa-app-mode) .recent-head {
-    margin-top: var(--sp-7);
+    margin-top: var(--sp-5);
   }
 
   html:not(.pwa-app-mode) .recent-list {
@@ -776,14 +855,6 @@ html:not(.pwa-app-mode) .mobile-jump.is-suppressed {
 @media (max-width: 380px) {
   html:not(.pwa-app-mode) .home-brand-copy {
     display: none;
-  }
-
-  html:not(.pwa-app-mode) .home-overview {
-    grid-template-columns: 1fr;
-  }
-
-  html:not(.pwa-app-mode) .home-overview-link {
-    justify-self: start;
   }
 
   html:not(.pwa-app-mode) .home-side-steps {

@@ -1,7 +1,7 @@
 // 独立的「程序更新」进度浮层：从设置弹窗里分离出来，更新期间盖在最上层，
 // 关掉设置/切到别的页面也不会消失。进度结束或探活成功后再自行关闭。
 // 用单个 DOM 节点 + 直接更新文本，避免 Vue 重渲染影响正在进行的轮询。
-import { escapeHtml } from './ledger-actions.js'
+import { escapeHtml } from './format.js'
 import { updateSizeLabel, updateVersionLabel } from './update-format.js'
 
 const ID = 'gb-update-overlay'
@@ -104,6 +104,22 @@ function overlayMarkup(job) {
   </div>`
 }
 
+// 记住最近一次打开时传入的关闭回调，供重绘后的新按钮复用。
+let activeCloseHandler = null
+
+// 给当前浮层里的「关闭」按钮绑定点击事件；重绘后没有按钮时静默跳过。
+function bindCloseButton(handler = activeCloseHandler) {
+  activeCloseHandler = handler
+  const closeBtn = document.getElementById('gb-update-overlay-close')
+  if (!closeBtn || closeBtn.disabled) return
+  const onClose = handler
+  closeBtn.onclick = () => {
+    // 先记住回调再关闭：closeUpdateOverlay 会清空 activeCloseHandler。
+    closeUpdateOverlay()
+    if (typeof onClose === 'function') onClose()
+  }
+}
+
 // 创建或复用更新进度浮层。
 function ensureOverlay() {
   let root = document.getElementById(ID)
@@ -121,15 +137,10 @@ function ensureOverlay() {
 export function openUpdateOverlay(job, onClose = null) {
   const root = ensureOverlay()
   root.hidden = false
+  activeCloseHandler = typeof onClose === 'function' ? onClose : null
   // eslint-disable-next-line no-unsanitized/property -- 内容已 escapeHtml 转义或取 Number
   root.innerHTML = overlayMarkup(job)
-  const closeBtn = document.getElementById('gb-update-overlay-close')
-  if (closeBtn && !closeBtn.disabled) {
-    closeBtn.onclick = () => {
-      closeUpdateOverlay()
-      if (typeof onClose === 'function') onClose()
-    }
-  }
+  bindCloseButton()
   return root
 }
 
@@ -174,6 +185,8 @@ export function finishUpdateOverlay(job) {
   if (!root || root.hidden) return
   // eslint-disable-next-line no-unsanitized/property -- 内容已 escapeHtml 转义或取 Number
   root.innerHTML = overlayMarkup(job)
+  // 整卡重绘会生成新的「关闭」按钮，必须重新绑定，否则失败态点关闭没有反应。
+  bindCloseButton()
 }
 
 // 关闭更新进度浮层并恢复页面状态。
@@ -182,6 +195,7 @@ export function closeUpdateOverlay() {
   if (!root) return
   root.hidden = true
   root.innerHTML = ''
+  activeCloseHandler = null
 }
 
 // 判断更新进度浮层是否正在显示。

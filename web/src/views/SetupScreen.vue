@@ -368,6 +368,8 @@
 </template>
 
 <script setup>
+// 封面样式只服务模板页、建账页与打印导出，随这些页面按需加载，不占首页首屏。
+import '../styles/cover.css'
 import { computed, reactive, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { state as st, hashPassword, NO_PASSWORD_HASH, NO_PASSWORD_KEY, LedgerCrypto } from '../store.js'
 import { copyOf, categoryForEvent, templatesFor, themeForCategory, COVER_STYLES, TEMPLATE_DEFAULT_STYLE } from '../lib/content.js'

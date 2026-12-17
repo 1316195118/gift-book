@@ -151,7 +151,7 @@
   }
 
   #print-view .ledger-cover[data-theme="red"] .cover-seal {
-    color: var(--cover-ink);
+    color: var(--cover-bg-lit);
   }
 
   #print-view .ledger-cover .cover-corner {
