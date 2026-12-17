@@ -90,6 +90,86 @@ func TestArchivedEventBlocksGiftWrites(t *testing.T) {
 	}
 }
 
+// 结簿后的红事账簿仍允许登记 / 撤销回礼（带 returnOnly 标记的 PUT），
+// 但普通纠错 PUT、POST、DELETE 仍被拦截；白事与自定义账簿即使带标记也仍只读。
+func TestArchivedRedEventAllowsReturnOnlyUpdate(t *testing.T) {
+	env := newEnv(t)
+	res, payload := env.do(t, "POST", "/api/events", map[string]any{
+		"name": "结簿回礼测试", "passwordHash": noPassKey, "template": "婚宴",
+		"category": "red", "theme": "theme-festive",
+	}, nil)
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("创建红事账簿失败: %d %v", res.StatusCode, payload)
+	}
+	redID := payload["data"].(map[string]any)["id"].(string)
+
+	res, payload = env.do(t, "POST", "/api/gifts", map[string]any{
+		"eventId": redID, "encryptedContent": validCipher(31), "requestId": "req-return-1",
+	}, nil)
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("写入初始礼金失败: %d %v", res.StatusCode, payload)
+	}
+	giftID := payload["data"].(map[string]any)["id"].(string)
+
+	res, payload = env.do(t, "PUT", "/api/events/"+redID, map[string]any{
+		"archived": true, "archivedAt": "2026-11-15T20:00:00Z",
+	}, nil)
+	if res.StatusCode != http.StatusOK || payload["data"].(map[string]any)["archived"] != true {
+		t.Fatalf("结簿失败: %d %v", res.StatusCode, payload)
+	}
+
+	res, payload = env.do(t, "PUT", "/api/gifts/"+giftID+"?eventId="+redID, map[string]any{
+		"eventId": redID, "encryptedContent": validCipher(32),
+		"ifMatch": sha256Hex(validCipher(31)), "returnOnly": true,
+	}, nil)
+	if res.StatusCode != http.StatusOK || payload["success"] != true {
+		t.Fatalf("结簿后应允许登记回礼，实际 %d %v", res.StatusCode, payload)
+	}
+
+	// 回礼写完后，普通纠错仍然被结簿拦截，且不会改到密文。
+	res, payload = env.do(t, "PUT", "/api/gifts/"+giftID+"?eventId="+redID, map[string]any{
+		"eventId": redID, "encryptedContent": validCipher(33),
+		"ifMatch": sha256Hex(validCipher(32)),
+	}, nil)
+	if res.StatusCode != http.StatusForbidden || payload["code"] != "archived" {
+		t.Errorf("结簿后普通纠错仍应拦截，实际 %d %v", res.StatusCode, payload)
+	}
+	res, _ = env.do(t, "DELETE", "/api/gifts/"+giftID+"?eventId="+redID, nil, nil)
+	if res.StatusCode != http.StatusForbidden {
+		t.Errorf("结簿后删除仍应拦截，实际 %d", res.StatusCode)
+	}
+
+	// 白事账簿没有回礼，带 returnOnly 也要保持只读。
+	res, payload = env.do(t, "POST", "/api/events", map[string]any{
+		"name": "结簿白事测试", "passwordHash": noPassKey, "template": "追思会",
+		"category": "white", "theme": "theme-solemn",
+	}, nil)
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("创建白事账簿失败: %d %v", res.StatusCode, payload)
+	}
+	whiteID := payload["data"].(map[string]any)["id"].(string)
+	res, payload = env.do(t, "POST", "/api/gifts", map[string]any{
+		"eventId": whiteID, "encryptedContent": validCipher(41), "requestId": "req-return-2",
+	}, nil)
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("写入白事礼金失败: %d %v", res.StatusCode, payload)
+	}
+	whiteGiftID := payload["data"].(map[string]any)["id"].(string)
+	res, _ = env.do(t, "PUT", "/api/events/"+whiteID, map[string]any{
+		"archived": true, "archivedAt": "2026-11-15T20:00:00Z",
+	}, nil)
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("白事结簿失败: %d", res.StatusCode)
+	}
+	res, payload = env.do(t, "PUT", "/api/gifts/"+whiteGiftID+"?eventId="+whiteID, map[string]any{
+		"eventId": whiteID, "encryptedContent": validCipher(42),
+		"ifMatch": sha256Hex(validCipher(41)), "returnOnly": true,
+	}, nil)
+	if res.StatusCode != http.StatusForbidden || payload["code"] != "archived" {
+		t.Errorf("白事账簿结簿后带 returnOnly 也应拦截，实际 %d %v", res.StatusCode, payload)
+	}
+}
+
 // 删除账簿后能在回收站里看到，并连同礼金一起恢复；重复恢复不会覆盖。
 func TestTrashListAndRestore(t *testing.T) {
 	env := newEnv(t)

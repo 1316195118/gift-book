@@ -144,4 +144,34 @@ describe('当前账簿礼金加载', () => {
     expect(state.currentEvent.id).toBe('next')
     expect(state.gifts.map((gift) => gift.data.name)).toEqual(['新账簿'])
   })
+
+  it('按页段规则把打开后的页码定位到真正的末页', async () => {
+    const { state, api, bootstrap } = await harness()
+    const { LedgerCrypto, NO_PASSWORD_KEY } = await import('../../store.js')
+    // 默认 8 行但全簿规则改为 12 行：100 条记录实际 9 页，旧算法按默认 8 行硬除会算成 13 页并落在空页。
+    state.currentEvent = {
+      ...event('ruled'),
+      perPage: 8,
+      pageRules: [{ from: 1, to: 0, perPage: 12 }],
+    }
+    const data = {}
+    for (let i = 0; i < 100; i += 1) {
+      data[`g${i}`] = {
+        id: `g${i}`,
+        encryptedContent: LedgerCrypto.encrypt(JSON.stringify({
+          name: `来宾${i}`,
+          amount: 100,
+          timestamp: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString(),
+        }), NO_PASSWORD_KEY),
+      }
+    }
+    vi.spyOn(api, 'listGifts').mockResolvedValue({ success: true, data })
+
+    await bootstrap.loadGiftsForCurrentEvent()
+
+    const { totalPagesFor } = await import('../page-size.js')
+    expect(state.gifts).toHaveLength(100)
+    expect(totalPagesFor(100)).toBe(9)
+    expect(state.currentPage).toBe(9)
+  })
 })

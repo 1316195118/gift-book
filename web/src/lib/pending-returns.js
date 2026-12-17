@@ -57,7 +57,7 @@ export function openPendingReturns() {
       </div>
       <div id="gb-pending-list" class="gb-picker-list"></div>
       <div id="gb-pending-error" class="gb-inline-error" role="alert"></div>
-      ${isArchived() ? '<p class="gb-inline-warn">这本账簿已结簿，处于只读状态；需要登记回礼请先到「设置」解除结簿。</p>' : ''}
+      ${isArchived() ? '<p class="gb-inline-warn">这本账簿已结簿：录入与纠错已停用，但回礼登记与撤销仍然可用；需要改其他内容请先到「设置 → 结簿归档」解除结簿。</p>' : ''}
     </div>`
 
   // 显示批量回礼错误，传入空文本时清除。
@@ -136,7 +136,6 @@ export function openPendingReturns() {
   // 校验勾选记录的回礼金额，并逐条写入回礼状态。
   const submit = async () => {
     if (busy) return
-    if (isArchived()) return setError('账簿已结簿，请先解除结簿再登记回礼。')
     const rows = checkedRows()
     if (!rows.length) return setError('请先勾选要登记回礼的人。')
     for (const row of rows) {
@@ -163,7 +162,8 @@ export function openPendingReturns() {
         const patch = appendReturn(st.gifts[index].data, row.amount, row.note)
         const log = `批量登记第 ${patch.returnRecords.length} 次回礼 ${formatCurrency(row.amount)}${row.note ? `（${row.note}）` : ''}`
         try {
-          const done = await updateWithHistory(index, patch, log, { silent: true })
+          // 结簿后的红事账簿仍允许回礼登记，带上 returnOnly 让服务端放行。
+          const done = await updateWithHistory(index, patch, log, { silent: true, returnOnly: true })
           if (done) success += 1
           else failed += 1
         } catch (error) {
@@ -204,12 +204,11 @@ export function openPendingReturns() {
       { text: '关闭', class: 'modal-btn-ghost' },
       { text: '导出名单（Excel）', class: 'modal-btn-ghost', keepOpen: true, handler: exportList },
       {
-        text: isArchived() ? '已结簿 · 不能登记' : '登记回礼',
+        text: '登记回礼',
         class: 'modal-btn-primary',
         keepOpen: true,
-        handler: isArchived()
-          ? () => setError('账簿已结簿，请先到「设置 → 结簿归档」解除结簿再登记回礼。')
-          : () => submit().catch(() => setError('登记失败，请刷新后重试。')),
+        // 结簿后也能登记回礼：回礼是事后还人情，不该被只读状态卡住。
+        handler: () => submit().catch(() => setError('登记失败，请刷新后重试。')),
       },
     ],
     { size: 'large', dismissable: true },

@@ -233,7 +233,7 @@
         <button id="unlock-btn" type="button" @click="onToggleLock">解锁</button>
       </div>
       <div v-else-if="isArchived()" class="gb-readonly-banner" role="status">
-        <span>这本账簿已结簿归档，只能查看、统计与导出；如需继续登记，请到「设置 → 结簿归档」解除。</span>
+        <span>这本账簿已结簿归档，只能查看、统计与导出；{{ canReturn ? '红事的回礼登记与撤销仍然可用' : '如需继续登记，请到「设置 → 结簿归档」解除' }}。</span>
       </div>
 
       <div v-if="st.syncMessage" class="sync-status" :class="{ 'sync-error': st.syncIsError }" role="status">
@@ -1915,14 +1915,14 @@ function toggleManagementArchive() {
   }
   showConfirm(
     next ? '结簿归档' : '解除结簿',
-    next ? '结簿后账簿变为只读，记录仍可查看、统计和导出。确定吗？' : '解除后可以继续录入和修改。确定吗？',
+    next ? '结簿后账簿变为只读，记录仍可查看、统计和导出；红事账簿仍可登记与撤销回礼。确定吗？' : '解除后可以继续录入和修改。确定吗？',
     async () => {
       try {
         const archivedAt = next ? new Date().toISOString() : ''
         const result = await api.updateEvent(st.currentEvent.id, { archived: next, archivedAt })
         st.currentEvent = { ...st.currentEvent, archived: next, archivedAt, ...(result.data || {}) }
         updateSessionEvent(st.currentEvent)
-        notify.success(next ? '已结簿归档' : '已解除结簿', next ? '现在只能查看、统计和导出。' : '账簿已恢复录入。')
+        notify.success(next ? '已结簿归档' : '已解除结簿', next ? '现在只能查看、统计和导出；回礼仍可登记与撤销。' : '账簿已恢复录入。')
       } catch (error) {
         managementError.value = error.message || '操作失败，请稍后重试'
       }

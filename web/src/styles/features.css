@@ -1981,16 +1981,23 @@
   background: var(--surface);
 }
 
+/* 「关系 / 收款方式」的标签文字与下拉保持一行：下拉默认宽 100%，
+   会把并排的标签文字挤成两行，整个筛选面板跟着被撑高。 */
 .search-filter-panel label {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   font-size: var(--fs-xs);
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .search-filter-panel select {
-  padding: 4px 6px;
+  width: auto;
+  min-width: 84px;
+  padding: 4px 30px 4px 8px;
   font-size: var(--fs-xs);
 }
 
@@ -3888,6 +3895,14 @@
   border: 1px solid var(--line);
   border-radius: 13px;
   background: var(--surface);
+}
+
+/* 宽屏表单与礼簿并排：右侧礼簿顶部已直接显示本簿累计、笔数与人数，
+   电脑端不再在表单上方重复一条最近一笔卡片，把首屏留给录入表单。 */
+@media (min-width: 901px) {
+  html:not(.pwa-app-mode) .entry-last-card {
+    display: none;
+  }
 }
 
 .entry-last-card > header,

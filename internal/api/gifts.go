@@ -17,6 +17,7 @@ import (
 const maxCipherSize = 8 << 20
 
 // 结簿归档后账簿只读：前端入口会隐藏，这里再兜一层，防止绕过界面直接写接口。
+// 唯一例外是红事账簿的回礼登记：人情要等事后再还，结簿后仍允许写入回礼字段。
 const archivedMessage = "账簿已结簿，处于只读状态；如需录入或修改，请先在「账簿设置」里解除结簿。"
 
 // withinMinutes 判断 at（“YYYY-MM-DD HH:mm:ss”或 ISO 格式）与参考时间是否在 n 分钟内。
@@ -56,10 +57,33 @@ func withinMinutes(at, clientAt, stamp string, minutes int) bool {
 	return diff <= int64(minutes*60)
 }
 
-// 判断账簿是否已结簿；已结簿账簿的所有写入接口都应拒绝。
+// 判断账簿是否已结簿；已结簿账簿的写入接口都应拒绝，红事回礼登记除外。
 func isArchived(event map[string]any) bool {
 	value, _ := event["archived"].(bool)
 	return value
+}
+
+// 判断账簿是否红事账簿：只有红事才有人情回礼，结簿后仅回礼登记仍放行。
+// 旧账簿可能没有 category / theme，模板名含白事场景时按白事处理，其余按红事。
+func isRedEvent(event map[string]any) bool {
+	category, _ := event["category"].(string)
+	theme, _ := event["theme"].(string)
+	if category == "custom" || theme == "theme-custom" {
+		return false
+	}
+	if category == "white" || theme == "theme-solemn" {
+		return false
+	}
+	if category == "red" || theme == "theme-festive" {
+		return true
+	}
+	template, _ := event["template"].(string)
+	for _, word := range []string{"丧", "白事", "追思", "周年", "迁坟", "奠"} {
+		if strings.Contains(template, word) {
+			return false
+		}
+	}
+	return true
 }
 
 // 礼金读取先在共享读锁内复制快照，解锁后再执行钥匙校验和数据转换。
@@ -330,7 +354,8 @@ func (s *Server) handleCreateGift(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, response{Success: true, Data: created, Warning: warning})
 }
 
-// 在账簿写事务中更新一条礼金密文，并阻止跨家庭或已结簿修改。
+// 在账簿写事务中更新一条礼金密文，并阻止跨家庭或已结簿修改；
+// 结簿后的红事账簿仅放行带 returnOnly 标记的回礼登记 / 撤销。
 func (s *Server) handleUpdateGift(w http.ResponseWriter, r *http.Request, giftID string) {
 	family, familyOK := s.requireFamily(w, r)
 	if !familyOK {
@@ -354,6 +379,9 @@ func (s *Server) handleUpdateGift(w http.ResponseWriter, r *http.Request, giftID
 		fail(w, http.StatusBadRequest, "缺少加密内容")
 		return
 	}
+	// 回礼登记只改 returnRecords 等回礼字段，由前端显式带标记；服务端只存密文，
+	// 无法解出改了什么，所以把它作为结簿后唯一允许的写入类型。
+	returnOnly, _ := body["returnOnly"].(bool)
 	if err := validateCipher(cipher); err != nil {
 		fail(w, http.StatusBadRequest, err.Error())
 		return
@@ -390,7 +418,7 @@ func (s *Server) handleUpdateGift(w http.ResponseWriter, r *http.Request, giftID
 			status, message = http.StatusConflict, "账簿权限已变更，请刷新后重试"
 			return false, false, errors.New(message)
 		}
-		if isArchived(event) {
+		if isArchived(event) && !(returnOnly && isRedEvent(event)) {
 			status, code, message = http.StatusForbidden, "archived", archivedMessage
 			return false, false, errors.New(message)
 		}

@@ -250,10 +250,10 @@ export function openSettings({ section = 'general' } = {}) {
       </section>
 
       <section id="settings-section-archive" class="settings-section">
-        <h4 class="settings-title">结簿归档${hintIcon('结簿只影响这本账簿，不删除任何记录；其他设备刷新后会同步为只读。')}</h4>
+        <h4 class="settings-title">结簿归档${hintIcon('结簿只影响这本账簿，不删除任何记录；其他设备刷新后会同步为只读。红事账簿结簿后仍可登记和撤销回礼。')}</h4>
         <div class="voice-toggle-row">
           <div>
-            <div class="voice-toggle-main">${ev.archived ? '已结簿 · 只读' : '未结簿 · 可录入'}${hintIcon('结簿后禁止录入、纠错、登记回礼、批量导入与扫描录入；查看、统计、打印与导出照常。')}</div>
+            <div class="voice-toggle-main">${ev.archived ? '已结簿 · 只读' : '未结簿 · 可录入'}${hintIcon('结簿后禁止录入、纠错、批量导入与扫描录入；红事账簿仍可登记与撤销回礼；查看、统计、打印与导出照常。')}</div>
           </div>
         </div>
         <button type="button" id="edit-archive-btn" class="themed-button-secondary field-action">${ev.archived ? '解除结簿，恢复录入' : '结簿归档（设为只读）'}</button>
@@ -441,7 +441,7 @@ function toggleArchive() {
     return showAlert('暂不能结簿', `还有 ${st.queueCount} 笔离线记录待同步，请先联网同步完成再结簿。`)
   }
   const html = next
-    ? `<p>结簿后这本账簿将设为只读：不能录入、纠错、登记回礼、批量导入或扫描录入；查看、统计、打印与导出不受影响。</p>
+    ? `<p>结簿后这本账簿将设为只读：不能录入、纠错、批量导入或扫描录入；红事账簿仍可登记与撤销回礼；查看、统计、打印与导出不受影响。</p>
        <p class="field-hint">已录入的 ${st.gifts.length} 条记录原样保留，随时可以在「账簿设置」里解除结簿。</p>`
     : '<p>解除结簿后，这本账簿会恢复录入与修改。</p>'
   openModal(next ? '结簿归档' : '解除结簿', { type: 'html', html }, [
@@ -460,7 +460,7 @@ function toggleArchive() {
           closeModal()
           notify.success(
             next ? '已结簿归档' : '已解除结簿',
-            next ? '账簿现在为只读，可在设置里随时解除。' : '账簿已恢复录入与修改。',
+            next ? '账簿现在为只读，可在设置里随时解除；红事回礼仍可登记与撤销。' : '账簿已恢复录入与修改。',
           )
         } catch (error) {
           showAlert('操作失败', error.message ? `结簿设置保存失败：${error.message}` : '结簿设置保存失败。')

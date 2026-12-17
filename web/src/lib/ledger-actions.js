@@ -474,7 +474,7 @@ export function openGiftDetails(index) {
         ${syncNote}
         <div class="mt-1">记录不支持删除，纠错会保留修改痕迹</div>
         ${isArchived() ? '' : '<div class="mt-2 flex gap-2"><button type="button" class="text-sm text-blue-600 hover:underline px-2 py-1" data-insert-blank="before">在此行前插入占位</button><button type="button" class="text-sm text-blue-600 hover:underline px-2 py-1" data-insert-blank="after">在此行后插入占位</button></div>'}
-        ${isArchived() ? '<p class="gb-readonly-note">账簿已结簿，现在只能查看</p>' : ''}
+        ${isArchived() ? `<p class="gb-readonly-note">账簿已结簿，只能查看；${category === 'red' ? '仍可登记或撤销回礼' : '如需修改请先到「设置 → 结簿归档」解除结簿'}</p>` : ''}
       </div>
     </div>`
   const timeline = hasHistory
@@ -492,8 +492,8 @@ export function openGiftDetails(index) {
   )
   afterModalRender(() => {
     const container = document.querySelector('[data-details-index]')
-    // 结簿后详情只展示，去掉所有纠错 / 回礼按钮。
-    if (isArchived()) container?.querySelectorAll('[data-edit], [data-remove-return]').forEach((el) => el.remove())
+    // 结簿后详情只保留回礼入口（红事事后仍要还人情），其余纠错按钮一律去掉。
+    if (isArchived()) container?.querySelectorAll('[data-edit]:not([data-edit="return"])').forEach((el) => el.remove())
     container?.addEventListener('click', (event) => {
       const insertButton = event.target.closest('[data-insert-blank]')
       if (insertButton) {
@@ -508,7 +508,7 @@ export function openGiftDetails(index) {
       if (removeIndex !== undefined && removeIndex !== '') {
         const i = Number(removeIndex)
         const removed = returnRecordsOf(st.gifts[index]?.data)[i]
-        updateWithHistory(index, removeReturn(st.gifts[index].data, i), `撤销第 ${i + 1} 次回礼${removed ? ` ${formatCurrency(removed.amount)}` : ''}`)
+        updateWithHistory(index, removeReturn(st.gifts[index].data, i), `撤销第 ${i + 1} 次回礼${removed ? ` ${formatCurrency(removed.amount)}` : ''}`, { returnOnly: true })
       }
     })
   })
@@ -593,7 +593,7 @@ function showInlineEdit(index, field) {
         return showAlert('回礼金额无效', `请输入 ${MIN_RETURN_AMOUNT} ~ ${MAX_GIFT_AMOUNT.toLocaleString('zh-CN')} 元之间的金额。`)
       }
       const patch = appendReturn(data, amount, note)
-      await updateWithHistory(index, patch, `登记第 ${patch.returnRecords.length} 次回礼 ${formatCurrency(amount)}${note ? `（${note}）` : ''}`)
+      await updateWithHistory(index, patch, `登记第 ${patch.returnRecords.length} 次回礼 ${formatCurrency(amount)}${note ? `（${note}）` : ''}`, { returnOnly: true })
     } else {
       const next = document.getElementById('inline-edit-remarks').value.trim()
       if (next === (data.remarks || '')) return openGiftDetails(index)
@@ -897,13 +897,16 @@ export function batchNote() {
 }
 
 // 更新一条礼金、追加修改历史并同步服务端与本地缓存。
+// options.returnOnly：本次只登记或撤销回礼，结簿归档后仍放行并在请求体带标记。
 export async function updateWithHistory(index, fields, changeLog, options = {}) {
   const silent = options.silent === true
+  // 结簿后只放行红事的回礼登记；白事与自定义账簿没有回礼，一律按只读拦截。
+  const returnOnly = options.returnOnly === true && categoryForEvent(st.currentEvent, st.homeCategory) === 'red'
   if (st.locked) {
     if (!silent) showAlert('账簿已锁定', '请先解锁账簿后再修改。')
     return false
   }
-  if (isArchived()) {
+  if (isArchived() && !returnOnly) {
     if (!silent) showAlert('账簿已结簿', '这本账簿已结簿并设为只读；如需修改请先到「设置」解除结簿。')
     return false
   }
@@ -935,6 +938,8 @@ export async function updateWithHistory(index, fields, changeLog, options = {}) 
     const encryptedContent = await encryptData(updated, st.currentPassword)
     const body = { encryptedContent }
     if (gift.encryptedContent) body.ifMatch = hashPassword(gift.encryptedContent)
+    // 服务端只存密文，靠这个标记区分「回礼登记」与普通纠错，决定结簿后是否放行。
+    if (returnOnly) body.returnOnly = true
     await api.updateGift(st.currentEvent.id, gift.id, body)
     gift.data = updated
     gift.encryptedContent = encryptedContent

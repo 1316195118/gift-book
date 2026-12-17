@@ -11,7 +11,7 @@ import { openModal, closeModal, alert as showAlert, afterModalRender } from './m
 import { openSignInSheet } from './sign-in.js'
 import { computeStats } from './stats-core.js'
 
-import { itemsPerPage } from './page-size.js'
+import { itemsPerPage, pageOffsetFor, pageOfIndexFor, pageSizeAt, totalPagesFor } from './page-size.js'
 
 export const ITEMS_PER_PAGE = 12
 export const PDF_PAGE_W_PT = 841.89
@@ -138,11 +138,10 @@ export function showPrintModal() {
 
 }
 
-// 渲染打印礼簿的数据行。
-function renderBookRows(items) {
+// 渲染打印礼簿的数据行；每页行数按账簿的按页段规则传入。
+function renderBookRows(items, perPage = itemsPerPage()) {
   const copy = copyOf(st.currentEvent, st.homeCategory)
   const cells = { name: [], type: [], amount: [] }
-  const perPage = itemsPerPage()
   for (let i = 0; i < perPage; i += 1) {
     const gift = items[i]
     if (gift?.data) {
@@ -184,19 +183,21 @@ export function buildPrintPages(giftList = null, coverEvent = null) {
   coverPage.innerHTML = renderCoverMarkup(coverSource, false, st.homeCategory)
   printView.appendChild(coverPage)
 
-  const perPage = itemsPerPage()
-  const totalGiftPages = Math.ceil(gifts.length / perPage) || 1
+  // 打印分页与屏幕账页同一口径：按页段规则决定每页行数，避免规则账簿印出来页数对不上。
+  const totalGiftPages = totalPagesFor(gifts.length)
   // 与页面/导出同一口径（分累加、人数去重）。
   const stats = computeStats(gifts)
 
   for (let i = 0; i < totalGiftPages; i += 1) {
-    const pageGifts = gifts.slice(i * perPage, (i + 1) * perPage)
+    const pageSize = pageSizeAt(i + 1)
+    const offset = pageOffsetFor(i + 1, gifts.length)
+    const pageGifts = gifts.slice(offset, offset + pageSize)
     const pageContainer = document.createElement('div')
     pageContainer.className = 'print-page'
     const content = document.createElement('div')
     content.className = 'print-book-content'
     // eslint-disable-next-line no-unsanitized/property -- 内容已 escapeHtml 转义
-    content.innerHTML = renderBookRows(pageGifts)
+    content.innerHTML = renderBookRows(pageGifts, pageSize)
     if (i === 0) {
       // 账簿名和「礼金明细」之间要有分隔，否则会连成「喜宴礼金明细」读不断句
       // eslint-disable-next-line no-unsanitized/property -- 内容已 escapeHtml 转义
@@ -249,7 +250,6 @@ function appendAppendix(printView, dateStr, gifts) {
   const remarked = gifts.map((gift, index) => ({ ...gift, originalIndex: index })).filter((g) => g.data && g.data.remarks)
   if (!remarked.length) return
   const perPage = 10
-  const bookSize = itemsPerPage()
   const total = Math.ceil(remarked.length / perPage)
   for (let j = 0; j < total; j += 1) {
     const items = remarked.slice(j * perPage, (j + 1) * perPage)
@@ -259,7 +259,11 @@ function appendAppendix(printView, dateStr, gifts) {
     page.innerHTML = `
       <h1 class="print-header">${copy.appendixTitle}</h1>
       <table class="print-appendix-table"><thead><tr><th>姓名</th><th>记录索引</th><th>备注信息</th></tr></thead><tbody>
-        ${items.map((item) => `<tr><td>${escapeHtml(item.data.name)}</td><td>第${Math.floor(item.originalIndex / bookSize) + 1}页第${(item.originalIndex % bookSize) + 1}位</td><td>${escapeHtml(item.data.remark || item.data.remarks)}</td></tr>`).join('')}
+        ${items.map((item) => {
+        const giftPage = pageOfIndexFor(item.originalIndex, gifts.length)
+        const position = item.originalIndex - pageOffsetFor(giftPage, gifts.length) + 1
+        return `<tr><td>${escapeHtml(item.data.name)}</td><td>第${giftPage}页第${position}位</td><td>${escapeHtml(item.data.remark || item.data.remarks)}</td></tr>`
+      }).join('')}
       </tbody></table>
       <div class="print-footer"><p>日期: ${dateStr || '未设置'}</p><p class="print-page-number">附录 第 ${j + 1} / ${total} 页</p><div class="print-footer-totals" style="opacity: 0"></div></div>`
     printView.appendChild(page)

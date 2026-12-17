@@ -1513,27 +1513,42 @@ for (const [name, width, height, mode] of viewports) {
     // 确认按钮会先关闭弹窗再异步保存；等退场完成再切换底栏，避免点在新旧图层交界处。
     await page.locator('#modal').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {})
     if (mobileShell) await showMobileTab(page, 'entry')
-    const recentReceipt = page.locator(mode === 'pwa' ? '.pwa-last-entry' : '.entry-last-card')
-    await recentReceipt.waitFor({ state: 'visible', timeout: 5000 })
-    // 确认框会在实际保存完成前先关闭；等待回执内容更新后再断言，
-    // 避免把异步保存中的旧空状态误判为功能丢失。
-    await page.waitForFunction(
-      (selector) => document.querySelector(selector)?.textContent?.includes('测试来宾'),
-      mode === 'pwa' ? '.pwa-last-entry' : '.entry-last-card',
-      { timeout: 5000 },
-    )
-    const recentText = (await recentReceipt.innerText()).replace(/\s+/g, ' ')
-    const recentBox = await recentReceipt.boundingBox()
-    check(
-      `${name} 录入页顶部显示最近姓名电话与备注`,
-      /测试来宾/.test(recentText) && /13800000000/.test(recentText) && /最近一笔备注校验/.test(recentText),
-      recentText.slice(0, 160),
-    )
-    check(
-      `${name} 最近一笔保持紧凑摘要`,
-      Boolean(recentBox) && recentBox.height <= 150,
-      recentBox ? `${Math.round(recentBox.width)}×${Math.round(recentBox.height)}` : 'no box',
-    )
+    // 宽屏浏览器（>900px）表单与礼簿并排，右侧礼簿顶部已显示本簿累计，
+    // 浏览器版「最近一笔」卡片按设计隐藏；窄屏浏览器与所有安装态仍显示摘要。
+    const desktopBrowser = mode === 'browser' && width > 900
+    if (desktopBrowser) {
+      const hiddenStyle = await page.locator('.entry-last-card').evaluate((el) => getComputedStyle(el).display).catch(() => 'missing')
+      check(`${name} 电脑端不重复显示最近一笔卡片`, hiddenStyle === 'none', hiddenStyle)
+      // 隐藏后改为在礼簿里确认这一笔已写入，避免只测到卡片被隐藏而漏掉真正的保存。
+      await page.waitForFunction(
+        () => [...document.querySelectorAll('#gift-book-content .name-cell .name')].some((el) => el.textContent?.includes('测试来宾')),
+        null,
+        { timeout: 10000 },
+      )
+      check(`${name} 录入记录出现在礼簿中`, true)
+    } else {
+      const recentReceipt = page.locator(mode === 'pwa' ? '.pwa-last-entry' : '.entry-last-card')
+      await recentReceipt.waitFor({ state: 'visible', timeout: 5000 })
+      // 确认框会在实际保存完成前先关闭；等待回执内容更新后再断言，
+      // 避免把异步保存中的旧空状态误判为功能丢失。
+      await page.waitForFunction(
+        (selector) => document.querySelector(selector)?.textContent?.includes('测试来宾'),
+        mode === 'pwa' ? '.pwa-last-entry' : '.entry-last-card',
+        { timeout: 5000 },
+      )
+      const recentText = (await recentReceipt.innerText()).replace(/\s+/g, ' ')
+      const recentBox = await recentReceipt.boundingBox()
+      check(
+        `${name} 录入页顶部显示最近姓名电话与备注`,
+        /测试来宾/.test(recentText) && /13800000000/.test(recentText) && /最近一笔备注校验/.test(recentText),
+        recentText.slice(0, 160),
+      )
+      check(
+        `${name} 最近一笔保持紧凑摘要`,
+        Boolean(recentBox) && recentBox.height <= 150,
+        recentBox ? `${Math.round(recentBox.width)}×${Math.round(recentBox.height)}` : 'no box',
+      )
+    }
     if (mode === 'pwa') {
       const entryTextIssues = await auditReadableText(page, '#pwa-entry-page')
       check(
@@ -1721,6 +1736,38 @@ for (const [name, width, height, mode] of viewports) {
     if (mode !== 'pwa') {
       await page.locator('#modal-close').click()
       await page.locator('#modal').waitFor({ state: 'hidden' })
+      // 筛选面板展开后「关系 / 收款方式」的文字必须和下拉同处一行，
+      // 否则标签被挤成竖排两行、整个面板跟着撑高。
+      const filterToggle = page.locator('.search-filter-toggle')
+      if (await filterToggle.isVisible()) {
+        if ((await filterToggle.getAttribute('aria-expanded')) !== 'true') await filterToggle.click()
+        await page.locator('#search-filter-panel').waitFor({ state: 'visible', timeout: 3000 })
+        // 展开动画 240ms 内高度还在过渡，等落定再量，避免把过渡中的高度当成最终值。
+        await page.waitForTimeout(320)
+        const filterGeometry = await page.locator('#search-filter-panel').evaluate((panel) => {
+          const labels = [...panel.querySelectorAll('label')].filter((label) => label.querySelector('select'))
+          const panels = labels.map((label) => {
+            const text = label.firstChild
+            const range = document.createRange()
+            if (text?.nodeType === Node.TEXT_NODE) range.selectNodeContents(text)
+            const textRect = text?.nodeType === Node.TEXT_NODE ? range.getBoundingClientRect() : null
+            const lineHeight = Number.parseFloat(getComputedStyle(label).lineHeight) || 0
+            return {
+              text: label.textContent.trim(),
+              lines: textRect && lineHeight ? Math.round(textRect.height / lineHeight) : 0,
+              height: Math.round(label.getBoundingClientRect().height),
+            }
+          })
+          return { panels, height: Math.round(panel.getBoundingClientRect().height) }
+        })
+        check(
+          `${name} 筛选标签保持单行不撑高面板`,
+          filterGeometry.panels.length > 0
+            && filterGeometry.panels.every((item) => item.lines <= 1 && item.height <= 52),
+          JSON.stringify(filterGeometry),
+        )
+        await filterToggle.click().catch(() => {})
+      }
     }
 
     if (mobileShell) await openMobileTools(page)

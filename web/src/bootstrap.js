@@ -8,7 +8,7 @@ import { ledgerKeyForEvent } from './store.js'
 import { startNetworkMonitor } from './lib/network.js'
 import { openModal, closeModal, alert as showAlert, confirm as showConfirm } from './lib/modal.js'
 import { sortGiftsByRegistration } from './lib/gift-order.js'
-import { itemsPerPage } from './lib/page-size.js'
+import { pageOfIndexFor } from './lib/page-size.js'
 import { clearRecentEntry } from './lib/recent-entry.js'
 import { resetExportScope } from './lib/export-scope.js'
 
@@ -423,7 +423,9 @@ export async function loadGiftsForCurrentEvent() {
       st.giftsLoaded = true
       st.ledgerLoadProgress = 100
       giftsLoadedEventId = eventId
-      st.currentPage = Math.ceil(st.gifts.length / itemsPerPage()) || 1
+      // 末页定位必须按账簿的按页段规则算：直接拿默认行数硬除，遇到前段 12 行、
+      // 后段 8 行的账簿会把页码算小，打开或录入后跳到「这一页没有记录」的空页。
+      st.currentPage = pageOfIndexFor(st.gifts.length - 1, st.gifts.length)
       st.queueCount = pending.length
       const unreadable = encryptedGifts.length - decrypted.length
       if (unreadable > 0) {
