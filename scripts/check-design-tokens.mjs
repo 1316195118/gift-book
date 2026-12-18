@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const stylesDir = join(root, 'web', 'src', 'styles')
-const pwaFiles = ['pwa-entry.css', 'pwa-v2.css', 'pwa-desk.css']
+const pwaFiles = ['pwa-app.css']
 const rawColor = /#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla)\s*\(/i
 const declaration = /(--[a-z0-9-]+)\s*:/gi
 const reference = /var\(\s*(--[a-z0-9-]+)/gi

@@ -1,0 +1,6793 @@
+/* 安装态 PWA 唯一视觉层：原生 App 质感的卡片、分段控件、底栏与表单。
+   全局层（base/components/screens/features）仍会在 PWA 下加载，本文件依赖
+   html.pwa-app-mode 前缀覆盖按钮、输入与历史移动端规则；所有颜色只经令牌。 */
+
+:root.pwa-v2 {
+  --pwa-panel: color-mix(in srgb, var(--surface) 92%, var(--paper));
+  --pwa-control-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 10%, transparent);
+  --pwa-nav-height: 64px;
+  --pwa-shell-width: 620px;
+  --pwa-gutter: 16px;
+  --pwa-surface: var(--desk-paper);
+  --pwa-surface-deep: var(--desk-paper-deep);
+  --pwa-sheet: var(--desk-sheet);
+  --pwa-rule: var(--desk-rule);
+  --pwa-rule-strong: var(--desk-rule-strong);
+  --pwa-wash: var(--desk-accent-wash);
+  --pwa-shadow: var(--desk-shadow);
+  --pwa-ink-band: var(--desk-ink-band);
+  --pwa-card-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent),
+    0 12px 30px -22px color-mix(in srgb, var(--ink) 42%, transparent);
+  --pwa-pop-shadow: 0 18px 44px -16px color-mix(in srgb, var(--ink) 38%, transparent);
+  --flex-desk-paper: var(--pwa-surface);
+}
+
+:root.pwa-v2, :root.pwa-v2 body {
+  height: 100%;
+}
+
+html.pwa-app-mode.pwa-v2 {
+  --pwa-panel: color-mix(in srgb, var(--surface) 92%, var(--paper));
+  --pwa-control-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 10%, transparent);
+  --pwa-nav-height: 64px;
+  --pwa-shell-width: 620px;
+  --pwa-gutter: 16px;
+  --pwa-surface: var(--desk-paper);
+  --pwa-surface-deep: var(--desk-paper-deep);
+  --pwa-sheet: var(--desk-sheet);
+  --pwa-rule: var(--desk-rule);
+  --pwa-rule-strong: var(--desk-rule-strong);
+  --pwa-wash: var(--desk-accent-wash);
+  --pwa-shadow: var(--desk-shadow);
+  --pwa-ink-band: var(--desk-ink-band);
+  --pwa-card-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent),
+    0 12px 30px -22px color-mix(in srgb, var(--ink) 42%, transparent);
+  --pwa-pop-shadow: 0 18px 44px -16px color-mix(in srgb, var(--ink) 38%, transparent);
+  --flex-desk-paper: var(--pwa-surface);
+}
+
+:root.pwa-v2 {
+  --desk-paper: color-mix(in srgb, var(--paper) 88%, var(--surface));
+  --desk-paper-deep: color-mix(in srgb, var(--paper) 76%, var(--surface-sunken));
+  --desk-sheet: color-mix(in srgb, var(--surface) 96%, var(--paper));
+  --desk-ink-band: var(--ink);
+  --desk-rule: color-mix(in srgb, var(--ink) 15%, transparent);
+  --desk-rule-strong: color-mix(in srgb, var(--ink) 26%, transparent);
+  --desk-accent-wash: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  --desk-shadow: 0 8px 28px -18px color-mix(in srgb, var(--ink) 42%, transparent);
+}
+
+/* 基础：安装态隐藏浏览器纸纹与滚动条，整页由壳层接管滚动。 */
+html.pwa-app-mode.pwa-v2 body {
+  margin: 0;
+  background: var(--pwa-surface);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+}
+
+html.pwa-app-mode.pwa-v2 body::before,
+html.pwa-app-mode.pwa-v2 body::after {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 #app,
+html.pwa-app-mode.pwa-v2 #app-shell {
+  min-height: 100dvh;
+  background: var(--pwa-surface);
+}
+
+html.pwa-app-mode.pwa-v2 * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.pwa-app-mode.pwa-v2 ::selection {
+  background: var(--selection);
+}
+
+html.pwa-app-mode.pwa-v2 svg {
+  flex: none;
+}
+
+html.pwa-app-mode.pwa-v2 button {
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+html.pwa-app-mode.pwa-v2 button:disabled {
+  cursor: default;
+}
+
+html.pwa-app-mode.pwa-v2 input,
+html.pwa-app-mode.pwa-v2 select,
+html.pwa-app-mode.pwa-v2 textarea {
+  font: inherit;
+  color: var(--ink);
+}
+
+/* 全局按钮墙在 App 内统一清空外观，各视图自行声明主次。 */
+html.pwa-app-mode.pwa-v2 :where(
+  .btn, .themed-button-primary, .themed-button-secondary, .modal-btn-primary, .modal-btn-ghost,
+  .modal-btn-danger, .setup-btn-primary, .setup-btn-ghost, .setup-submit, .home-create-btn,
+  .home-side-help, .main-tool, .main-back, #submit-gift-btn, .book-search button, .recent-arrow,
+  .eye-btn, #prev-page-btn, #next-page-btn, #modal-close, .offline-toast-foot button,
+  .qr-float-actions button, #retry-sync-btn, #unlock-btn
+) {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  box-shadow: none;
+  white-space: normal;
+  gap: 0;
+}
+
+/* ============ 一、首页（家庭主屏） ============ */
+html.pwa-app-mode.pwa-v2 #home-screen.pwa-home {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: var(--pwa-shell-width + 0px);
+  min-height: 100dvh;
+  margin: 0 auto;
+  flex-direction: column;
+  background: var(--pwa-surface);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-main {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) var(--pwa-gutter) 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-desk {
+  display: flex;
+  min-height: calc(100dvh - var(--pwa-nav-height) - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-intro {
+  position: relative;
+  display: grid;
+  min-height: 64px;
+  grid-template-areas:
+    "title title"
+    "slogan meta";
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-title-line {
+  position: relative;
+  grid-area: title;
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-right: 48px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-title-line h1 {
+  overflow: hidden;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-family-inline {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 4px 0 0;
+  color: var(--ink-2);
+  border: 0;
+  background: transparent;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-family-inline > span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  color: var(--accent);
+  border-radius: 9px;
+  background: var(--pwa-wash);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-family-inline b {
+  max-width: 92px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-family-inline svg {
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-slogan {
+  grid-area: slogan;
+  align-self: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: .01em;
+  line-height: 1.35;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-title-meta {
+  display: flex;
+  grid-area: meta;
+  min-height: 24px;
+  align-items: center;
+  align-self: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-count-copy {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-help-inline {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+  color: var(--muted);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-help-inline svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 分类：iOS 式分段控件，滑块实底浮起。 */
+html.pwa-app-mode.pwa-v2 #cat-switch.pwa-home-categories {
+  display: grid;
+  min-height: 52px;
+  height: 52px;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--pwa-surface-deep);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-categories .cat-btn {
+  display: flex;
+  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  color: var(--muted);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-categories .cat-btn.active {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 12%, transparent),
+    0 3px 10px -4px color-mix(in srgb, var(--ink) 20%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-categories .cat-btn:active {
+  transform: scale(.985);
+}
+
+/* 主卡：大圆角实底红卡，左侧文案竖排块 + 底部长按钮，右侧礼簿插图探出边缘。
+   圆形装饰改用卡片自身的径向渐变，不用越界的伪元素，否则 overflow:hidden 仍会
+   把滚动高度撑出卡片底部（实测 clientHeight 200 / scrollHeight 260）。 */
+html.pwa-app-mode.pwa-v2 .pwa-home .pwa-home-create {
+  position: relative;
+  display: grid;
+  min-height: 168px;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  grid-template-areas:
+    "copy art"
+    "go art";
+  align-content: space-between;
+  column-gap: 8px;
+  row-gap: 8px;
+  margin: 0;
+  padding: 16px 16px 14px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  color: var(--accent-ink);
+  background:
+    radial-gradient(circle at 92% 112%, color-mix(in srgb, var(--accent-ink) 12%, transparent) 0 92px, transparent 93px),
+    var(--accent);
+  text-align: left;
+  box-shadow: 0 18px 34px -18px color-mix(in srgb, var(--accent) 78%, transparent),
+    0 2px 4px color-mix(in srgb, var(--accent) 30%, transparent);
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-create::after {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-create:active {
+  transform: scale(.99);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-create-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-area: copy;
+  align-self: start;
+  gap: 3px;
+  min-width: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-create .choice-kicker {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  color: color-mix(in srgb, var(--accent-ink) 80%, transparent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-create .choice-title {
+  display: block;
+  overflow: hidden;
+  margin: 0;
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  line-height: 1.22;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-create .choice-desc {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  margin: 0;
+  color: color-mix(in srgb, var(--accent-ink) 84%, transparent);
+  font-size: 14px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-create .choice-count {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-create .book-stitch {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-create .hero-book-art {
+  position: relative;
+  z-index: 1;
+  top: auto;
+  right: auto;
+  display: block;
+  grid-area: art;
+  width: 96px;
+  max-width: none;
+  align-self: center;
+  justify-self: end;
+  margin: 0;
+  transform: rotate(-5deg);
+  aspect-ratio: auto;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-create .book {
+  display: block;
+  width: 82px;
+  height: 110px;
+  margin: 0 auto;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-create .book-cover {
+  border-radius: 7px;
+  box-shadow: 0 14px 22px -12px color-mix(in srgb, var(--ink) 60%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-create .book-title {
+  font-size: 15px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-create .book-seal {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-create .book-edition {
+  font-size: 5px;
+}
+
+/* 白底长按钮：occupies... intended */
+html.pwa-app-mode.pwa-v2 .pwa-home .pwa-home-create .choice-go {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 44px;
+  grid-area: go;
+  align-self: end;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-ink);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--ink) 50%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home .pwa-home-create .choice-go::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.8px solid currentColor;
+  border-top: 1.8px solid currentColor;
+  transform: rotate(45deg);
+  margin-left: 1px;
+}
+
+/* 最近账簿：软圆角浮起卡片，信息自左向右分层。 */
+html.pwa-app-mode.pwa-v2 .pwa-home-recent {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-recent-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-recent-head h2 {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1.3;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-recent-head p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-recent-head > span {
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger.recent-item {
+  position: relative;
+  display: grid;
+  min-height: 86px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 0 10px;
+  margin: 0;
+  padding: 10px 12px 9px;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 20px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger:active {
+  transform: scale(.992);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger .recent-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  padding: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger .recent-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-mark {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-number {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 48px 0 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-top strong {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  word-break: break-word;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home .recent-pending-badge {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 5px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-meta i {
+  font-style: normal;
+  opacity: .65;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-note {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats {
+  display: flex;
+  align-self: center;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  min-width: 0;
+  padding-right: 2px;
+  text-align: right;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats b {
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats b.is-long {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-eye {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  z-index: 3;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+  color: var(--muted);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-eye svg {
+  width: 19px;
+  height: 19px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-eye:active {
+  background: var(--pwa-wash);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-view-all {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  color: var(--accent);
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-view-all small {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-view-all svg {
+  width: 15px;
+  height: 15px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-row-skeleton {
+  height: 86px;
+  border-radius: 20px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 22px 16px;
+  border: 1px dashed var(--pwa-rule-strong);
+  border-radius: 20px;
+  color: var(--muted);
+  text-align: center;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-empty strong {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-empty p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-overview,
+html.pwa-app-mode.pwa-v2 .pwa-home-quick {
+  display: none;
+}
+
+/* 首页底栏：悬浮胶囊导航，当前项图标实底。 */
+html.pwa-app-mode.pwa-v2 .pwa-home-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  display: grid;
+  min-height: calc(var(--pwa-nav-height) + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  background: var(--pwa-sheet);
+  box-shadow: 0 -10px 24px -22px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-nav button {
+  display: flex;
+  min-width: 0;
+  min-height: 52px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 0;
+  color: var(--muted);
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-nav button::before {
+  display: none !important;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-nav button svg {
+  width: 24px;
+  height: 24px;
+  padding: 5px;
+  border-radius: 12px;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-nav button.is-active {
+  color: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-nav button.is-active svg {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-nav button:active svg {
+  background: var(--pwa-wash);
+}
+
+/* ============ 二、家庭页与根设置（主屏内滚动视图） ============ */
+html.pwa-app-mode.pwa-v2 .pwa-home-main.is-scroll-view {
+  padding-bottom: 24px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-page,
+html.pwa-app-mode.pwa-v2 .pwa-root-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-root-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 56px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-root-heading h1 {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.2;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-root-heading p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-heading-actions button {
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  background: var(--pwa-wash);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-heading-actions button:active {
+  opacity: .75;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-overview-total {
+  display: grid;
+  min-height: 126px;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "label label"
+    "value suffix";
+  align-content: center;
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 2px;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 24px;
+  color: var(--accent-ink);
+  background: linear-gradient(140deg, var(--accent), color-mix(in srgb, var(--accent) 78%, var(--ink)));
+  box-shadow: 0 16px 30px -18px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-overview-total > span {
+  grid-area: label;
+  align-self: end;
+  color: color-mix(in srgb, var(--accent-ink) 82%, transparent);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .08em;
+  line-height: 1.3;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-overview-total > strong {
+  grid-area: value;
+  font-family: var(--font-serif);
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-overview-total > small {
+  grid-area: suffix;
+  color: color-mix(in srgb, var(--accent-ink) 78%, transparent);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.3;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid article {
+  display: flex;
+  min-height: 56px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 9px 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 18px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid strong {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid article.is-warning strong {
+  color: var(--warn);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-root-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-root-section > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-root-section > header h2 {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1.35;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-root-section > header p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-list > button {
+  display: flex;
+  width: 100%;
+  min-height: 66px;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 18px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+  text-align: left;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-list > button:active {
+  transform: scale(.992);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-list-seal {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--pwa-wash);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-list-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-list-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  min-width: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-list-title strong {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-list-title i,
+html.pwa-app-mode.pwa-v2 .pwa-family-list-title em {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-list-title i {
+  color: var(--ok);
+  background: var(--ok-soft);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-list-title em {
+  color: var(--muted);
+  background: var(--surface-sunken);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-list-backup {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-list-backup.is-warning {
+  color: var(--warn);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-list-summary {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-list > button > b {
+  flex: none;
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-detail-heading {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-detail-back,
+html.pwa-app-mode.pwa-v2 .pwa-management-back,
+html.pwa-app-mode.pwa-v2 #pwa-settings-admin-back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 2px;
+  padding: 0 12px 0 6px;
+  color: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  background: var(--pwa-wash);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-detail-back svg,
+html.pwa-app-mode.pwa-v2 .pwa-management-back svg,
+html.pwa-app-mode.pwa-v2 #pwa-settings-admin-back svg {
+  width: 18px;
+  height: 18px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-detail-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 22px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-detail-summary > div {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-detail-summary strong {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-detail-summary small {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-detail-summary > i {
+  flex: none;
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-menu-list,
+html.pwa-app-mode.pwa-v2 .pwa-root-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-menu-list > button,
+html.pwa-app-mode.pwa-v2 .pwa-root-action-list > button {
+  display: flex;
+  width: 100%;
+  min-height: 62px;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 18px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+  text-align: left;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-menu-list > button:active,
+html.pwa-app-mode.pwa-v2 .pwa-root-action-list > button:active {
+  transform: scale(.992);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-menu-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--pwa-wash);
+  color: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-menu-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-menu-list > button > span:nth-child(2),
+html.pwa-app-mode.pwa-v2 .pwa-root-action-list > button > span:first-child {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-menu-list strong,
+html.pwa-app-mode.pwa-v2 .pwa-root-action-list strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-menu-list small,
+html.pwa-app-mode.pwa-v2 .pwa-root-action-list small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-menu-list > button > b,
+html.pwa-app-mode.pwa-v2 .pwa-root-action-list > button > b {
+  flex: none;
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-root-action-list > button.is-danger strong,
+html.pwa-app-mode.pwa-v2 .is-danger > strong {
+  color: var(--danger);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity > header strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity > header small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 20px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity-list article {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity-list article + article {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--pwa-wash);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity-list article > span:nth-child(2) {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity-list strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity-list small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity-list b {
+  flex: none;
+  color: var(--ink-2);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-assurance {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-assurance > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+html.pwa-app-mode.pwa-v2 .pwa-family-assurance > header strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+html.pwa-app-mode.pwa-v2 .pwa-family-assurance > header small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-assurance > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-assurance > div > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 10px;
+  border-radius: 16px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-assurance small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-assurance b {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-assurance b i {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 14px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-assurance em {
+  color: var(--muted);
+  font-size: 14px;
+  font-style: normal;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-root-inline-state {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--pwa-panel);
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* 全局设置：bento 磁贴，两列小卡 + 宽卡。 */
+html.pwa-app-mode.pwa-v2 .pwa-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-settings-grid .pwa-settings-tile {
+  position: relative;
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 18px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+  text-align: left;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-settings-grid .pwa-settings-tile.is-wide {
+  grid-column: 1 / -1;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-settings-tile:active {
+  transform: scale(.985);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-settings-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--pwa-wash);
+  color: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-settings-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-settings-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-settings-copy strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-settings-copy small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-settings-tile > b {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-settings-context {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--pwa-wash) 60%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-settings-context > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-settings-context small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-settings-context strong {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 全局设置在手机竖屏：两列分类磁贴 + 跨列宽卡，与旧版 App 分类一致；
+   整屏一屏排完，压缩留白但不压字号与触控高度。 */
+@media (max-width: 699px) and (orientation: portrait) {
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings {
+    gap: 10px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-root-heading {
+    min-height: 48px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-root-section {
+    gap: 4px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-tile {
+    min-height: 60px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-grid .pwa-settings-tile.is-wide {
+    grid-column: 1 / -1;
+    min-height: 56px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-copy strong {
+    font-size: 15px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-copy small {
+    font-size: 14px;
+  }
+}
+
+/* 短屏竖屏：分类磁贴已是两列，状态条在 320×568 等机型会顶出底栏，按旧版收起。 */
+@media (max-width: 699px) and (max-height: 740px) and (orientation: portrait) {
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings {
+    gap: 8px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-tile {
+    min-height: 56px;
+    padding: 6px 10px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-grid .pwa-settings-tile.is-wide {
+    min-height: 56px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-context {
+    display: none;
+  }
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-root-settings.is-admin-detail .pwa-settings-admin-list > button {
+  min-height: 60px;
+}
+
+/* ============ 三、账簿壳层（MainScreen） ============ */
+html.pwa-app-mode.pwa-v2 #app-container {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+html.pwa-app-mode.pwa-v2 #main-screen {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: var(--pwa-shell-width + 0px);
+  min-height: 100dvh;
+  margin: 0 auto;
+  flex-direction: column;
+  padding: 0;
+  background: var(--pwa-surface);
+}
+
+html.pwa-app-mode.pwa-v2 #main-screen.main-locked {
+  overflow: hidden;
+}
+
+/* 顶栏：左侧圆形主页键、中间两行所选账簿、右侧圆形更多键。 */
+html.pwa-app-mode.pwa-v2 .pwa-app-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: calc(62px + env(safe-area-inset-top, 0px));
+  padding: calc(8px + env(safe-area-inset-top, 0px)) var(--pwa-gutter) 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+  background: color-mix(in srgb, var(--pwa-surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-home,
+html.pwa-app-mode.pwa-v2 .pwa-app-more {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  color: var(--ink-2);
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 50%;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-control-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-home svg,
+html.pwa-app-mode.pwa-v2 .pwa-app-more svg {
+  width: 21px;
+  height: 21px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-home:active,
+html.pwa-app-mode.pwa-v2 .pwa-app-more:active {
+  transform: scale(.94);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-more i {
+  position: absolute;
+  top: 6px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--pwa-panel);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-context {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-context > .relative {
+  position: relative;
+  min-width: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-ledger-switch {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  height: 44px;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  color: var(--ink);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-ledger-switch > span {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: break-all;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-ledger-switch svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--muted);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-context > p {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  word-break: break-word;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-bar-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-count {
+  display: grid;
+  min-width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0 8px;
+  color: var(--accent-ink);
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: var(--z-float);
+  display: flex;
+  min-width: 208px;
+  flex-direction: column;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--pwa-pop-shadow);
+  animation: pwa-pop-in 140ms var(--ease-out);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-menu button {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 12px;
+  color: var(--ink);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 550;
+  text-align: left;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-menu button:active,
+html.pwa-app-mode.pwa-v2 .pwa-app-menu button:focus-visible {
+  background: var(--pwa-wash);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-app-menu button.is-danger {
+  color: var(--danger);
+}
+
+html.pwa-app-mode.pwa-v2 .event-menu-separator {
+  height: 1px;
+  margin: 5px 8px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+/* 内容区：单屏高度由壳层控制，底栏固定。 */
+html.pwa-app-mode.pwa-v2 .pwa-app-content {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 var(--pwa-gutter) calc(var(--pwa-nav-height) + 20px + env(safe-area-inset-bottom, 0px));
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: none;
+}
+
+/* 录入屏固定在底栏上方多出一条提交栏，底部要预留同等高度，滚动到底时表单不被压住。 */
+html.pwa-app-mode.pwa-v2 .pwa-entry-screen {
+  padding-bottom: calc(146px + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: calc(146px + env(safe-area-inset-bottom, 0px));
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-screen-title {
+  display: flex;
+  min-height: 52px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 2px 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-screen-title h1 {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.15;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-operator-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 6px;
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 999px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-control-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-operator-button > span {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pwa-wash);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-operator-button small {
+  max-width: 5.5em;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-entry-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 最近一笔：暗色收据摘要，整张卡控制在 150px 内，姓名、电话与备注各占一行。 */
+html.pwa-app-mode.pwa-v2 .pwa-last-entry {
+  display: flex;
+  min-height: 84px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 94%, var(--accent));
+  color: var(--accent-ink);
+  box-shadow: var(--pwa-card-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry.is-empty {
+  background: var(--pwa-panel);
+  color: var(--ink-2);
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry > header {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry-label {
+  flex: none;
+  color: color-mix(in srgb, var(--accent-ink) 70%, transparent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry.is-empty .pwa-last-entry-label {
+  color: var(--muted);
+  letter-spacing: .04em;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry-total {
+  display: block;
+  min-width: 0;
+  color: color-mix(in srgb, var(--accent-ink) 92%, transparent);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: right;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry.is-empty .pwa-last-entry-total {
+  color: var(--ink-2);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry-total small {
+  display: block;
+  color: color-mix(in srgb, var(--accent-ink) 66%, transparent);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry.is-empty .pwa-last-entry-total small {
+  color: var(--muted);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry .last-entry-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry .last-entry-main > div {
+  min-width: 0;
+  flex: 1;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry .last-entry-main strong {
+  display: block;
+  overflow: hidden;
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry .last-entry-main p {
+  display: block;
+  overflow: hidden;
+  margin-top: 1px;
+  color: color-mix(in srgb, var(--accent-ink) 68%, transparent);
+  font-size: 14px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry .last-entry-main > b {
+  flex: none;
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry .last-entry-note {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--accent-ink) 78%, transparent);
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry .last-entry-note time {
+  flex: none;
+  color: color-mix(in srgb, var(--accent-ink) 58%, transparent);
+  font-size: 14px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry .last-entry-note span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-last-entry .last-entry-placeholder {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 录入表单：一张连续纸面，分组直接铺满纸宽并靠细线分隔，不再套一层内边距卡片。 */
+html.pwa-app-mode.pwa-v2 .pwa-entry-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-top-width: 1px;
+  border-radius: 24px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-form-section {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-form-section:nth-of-type(3),
+html.pwa-app-mode.pwa-v2 .pwa-form-section:nth-of-type(4) {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-form-section:nth-of-type(3),
+html.pwa-app-mode.pwa-v2 .pwa-form-section:nth-of-type(4) {
+  grid-column: 1 / -1;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-form-section > label {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: .06em;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-name-field,
+html.pwa-app-mode.pwa-v2 .pwa-amount-field {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface-sunken);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
+  transition: box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-name-field:focus-within,
+html.pwa-app-mode.pwa-v2 .pwa-amount-field:focus-within {
+  background: var(--surface);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-name-field > span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--pwa-wash);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-amount-field > span {
+  flex: none;
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-name-field input,
+html.pwa-app-mode.pwa-v2 .pwa-amount-field input {
+  min-width: 0;
+  flex: 1;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-name-field input::placeholder,
+html.pwa-app-mode.pwa-v2 .pwa-amount-field input::placeholder {
+  color: var(--placeholder);
+  font-weight: 500;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-name-field small,
+html.pwa-app-mode.pwa-v2 .pwa-amount-field small {
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-amount-preview {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-quick-amounts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-quick-amounts button {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+  color: var(--ink-2);
+  border: 0;
+  border-radius: 12px;
+  background: var(--pwa-wash);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-quick-amounts button:active {
+  background: color-mix(in srgb, var(--accent) 22%, var(--paper));
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 15px;
+  background: var(--surface-sunken);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-segmented label {
+  position: relative;
+  display: block;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-segmented input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-segmented label > span {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  color: var(--muted);
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-segmented input:checked + span {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 12%, transparent);
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-segmented input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-entry-meta-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-disclosure-row {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 0;
+  color: var(--ink-2);
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-disclosure-row > span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-disclosure-row strong {
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-disclosure-row small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-disclosure-row b {
+  flex: none;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-text-action {
+  flex: none;
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--accent);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-more-fields {
+  display: grid;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-more-fields > label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-more-fields > label > span {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-more-fields select,
+html.pwa-app-mode.pwa-v2 .pwa-more-fields input,
+html.pwa-app-mode.pwa-v2 .pwa-more-fields textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  outline: 0;
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-more-fields textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-more-fields select:focus-visible,
+html.pwa-app-mode.pwa-v2 .pwa-more-fields input:focus-visible,
+html.pwa-app-mode.pwa-v2 .pwa-more-fields textarea:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-entry-dock {
+  position: fixed;
+  z-index: 35;
+  right: 0;
+  bottom: calc(var(--pwa-nav-height) + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  display: grid;
+  width: min(100%, var(--pwa-shell-width + 0px));
+  grid-template-columns: minmax(0, 1fr) 104px;
+  align-items: center;
+  gap: 7px;
+  margin: 0 auto;
+  padding: 7px 12px;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--pwa-sheet) 97%, transparent);
+  box-shadow: 0 -8px 20px color-mix(in srgb, var(--ink) 6%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+/* 设置视图给主壳留出底栏高度：否则 flex 设置页会一路拉到视口底、压在导航下面。 */
+html.pwa-app-mode.pwa-v2 .mobile-view-settings #main-screen {
+  padding-bottom: calc(var(--pwa-nav-height) + env(safe-area-inset-bottom, 0px));
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-entry-dock #pwa-submit-gift-btn {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  color: var(--accent-ink);
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-entry-dock #pwa-submit-gift-btn:active {
+  transform: scale(.985);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-entry-dock .pwa-skip-entry {
+  min-height: 46px;
+  padding: 0 8px;
+  color: var(--muted);
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 10px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-text-action:active,
+html.pwa-app-mode.pwa-v2 .pwa-skip-entry:active {
+  background: var(--pwa-wash);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-readonly-note {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 窄竖屏：姓名、金额上下堆叠，金额行的快捷金额占满四列。 */
+@media (max-width: 699px) and (orientation: portrait) {
+  html.pwa-app-mode.pwa-v2 .pwa-entry-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/* 查询页：搜索框与筛选按钮的层级；结果列表按头像+主次行呈现。 */
+html.pwa-app-mode.pwa-v2 .pwa-query-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-cross-search,
+html.pwa-app-mode.pwa-v2 .pwa-batch-note,
+html.pwa-app-mode.pwa-v2 .pwa-page-menu {
+  min-height: 44px;
+  padding: 0 13px;
+  color: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  background: var(--pwa-wash);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-query-workspace,
+html.pwa-app-mode.pwa-v2 .pwa-ledger-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name filter"
+    "amount filter";
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-search-field {
+  position: relative;
+  display: flex;
+  grid-area: name;
+  min-height: 50px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--pwa-control-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-search-field svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  color: var(--muted);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-search-field input {
+  min-width: 0;
+  flex: 1;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 16px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-search-field input::placeholder {
+  color: var(--placeholder);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-search-field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-search-amount {
+  display: flex;
+  grid-area: amount;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--pwa-control-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-search-amount input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 16px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-filter-button {
+  display: flex;
+  min-width: 64px;
+  min-height: 44px;
+  grid-area: filter;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  color: var(--accent);
+  border: 0;
+  border-radius: 16px;
+  background: var(--pwa-wash);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-filter-button.is-active {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-filter-sheet {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 18px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-filter-sheet > label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-filter-sheet > label > span {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-filter-sheet select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 13px;
+  outline: 0;
+  background: var(--surface-sunken);
+  font-size: 16px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-filter-check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+  min-height: 44px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-filter-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-filter-check span {
+  color: var(--ink-2) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-search-error {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-result-heading strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-result-heading span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-record-list,
+html.pwa-app-mode.pwa-v2 .pwa-ledger-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-record-row,
+html.pwa-app-mode.pwa-v2 .pwa-ledger-row {
+  display: flex;
+  width: 100%;
+  min-height: 64px;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 18px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+  text-align: left;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-record-row:active,
+html.pwa-app-mode.pwa-v2 .pwa-ledger-row:active {
+  transform: scale(.992);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-record-avatar {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pwa-wash);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-record-copy,
+html.pwa-app-mode.pwa-v2 .pwa-ledger-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-record-main,
+html.pwa-app-mode.pwa-v2 .pwa-ledger-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-record-main strong,
+html.pwa-app-mode.pwa-v2 .pwa-ledger-main strong {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-record-main b,
+html.pwa-app-mode.pwa-v2 .pwa-ledger-main b {
+  flex: none;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-record-meta,
+html.pwa-app-mode.pwa-v2 .pwa-ledger-meta {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-row-chevron {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-right: 1.6px solid var(--muted);
+  border-top: 1.6px solid var(--muted);
+  transform: rotate(45deg);
+  opacity: .55;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-ledger-index {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--surface-sunken);
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-ledger-row.is-recent {
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent), var(--pwa-card-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-ledger-row.is-blank {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-ledger-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-ledger-flags i {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 34px 18px;
+  border: 1px dashed var(--pwa-rule-strong);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--pwa-panel) 60%, transparent);
+  text-align: center;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-empty-state strong {
+  color: var(--ink-2);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-empty-state span {
+  max-width: 22em;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-empty-state button,
+html.pwa-app-mode.pwa-v2 .pwa-load-more {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  padding: 0 18px;
+  color: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  background: var(--pwa-wash);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-load-more {
+  width: 100%;
+  margin-top: 0;
+}
+
+/* 账页：汇总、翻页器与逐行记录。 */
+html.pwa-app-mode.pwa-v2 .pwa-ledger-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label range"
+    "total range"
+    "sub sub";
+  align-items: center;
+  gap: 2px 10px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 16px 30px -18px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-ledger-summary > span {
+  grid-area: label;
+  color: color-mix(in srgb, var(--accent-ink) 80%, transparent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-ledger-summary > strong {
+  grid-area: total;
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-ledger-summary > small {
+  grid-area: sub;
+  margin-top: 3px;
+  color: color-mix(in srgb, var(--accent-ink) 78%, transparent);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-page-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-page-toolbar > button:not(.pwa-page-number) {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  color: var(--ink-2);
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 50%;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-control-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-page-toolbar > button:not(.pwa-page-number):disabled {
+  opacity: .42;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-page-toolbar button svg {
+  width: 19px;
+  height: 19px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-page-number {
+  display: inline-flex;
+  min-height: 44px;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  color: var(--ink);
+  border: 0;
+  border-radius: 16px;
+  background: var(--pwa-panel);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-page-number small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-page-jump {
+  width: 70px;
+  height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 16px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-page-status {
+  margin-top: -6px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* 统计：深色总览卡 + 指标 + 条形面板。 */
+html.pwa-app-mode.pwa-v2 .pwa-stats-folio {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 16px 18px 15px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--ink) 94%, var(--accent));
+  color: var(--accent-ink);
+  box-shadow: var(--pwa-card-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-hero > span {
+  color: color-mix(in srgb, var(--accent-ink) 72%, transparent);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: .08em;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-hero > strong {
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-hero > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 4px;
+  padding-top: 9px;
+  border-top: 1px solid color-mix(in srgb, var(--accent-ink) 14%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-hero > div span {
+  color: color-mix(in srgb, var(--accent-ink) 72%, transparent);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-hero > div b {
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-kpis article {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 20px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-kpis article > span {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-kpis article > strong {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-kpis article > small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 22px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-panel > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-panel > header h2 {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-panel > header p {
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-panel > header > span {
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-bar-row > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-bar-row span {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-bar-row b {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-track > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-top-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-top-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-top-list span {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--pwa-wash);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-top-list strong {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-top-list b {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-empty {
+  color: var(--muted);
+  font-size: 14px;
+  padding: 4px 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-ledger-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--pwa-wash);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-ledger-summary > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-ledger-summary > header span {
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-ledger-summary > header b {
+  color: var(--ink-2);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-ledger-summary h2 {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-ledger-summary > p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-stats-ledger-summary .pwa-stats-note {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+/* 账簿设置 = 独立管理控制台。 */
+html.pwa-app-mode.pwa-v2 #pwa-settings-page {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) var(--pwa-gutter) 24px;
+  animation: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-heading {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-heading h1 {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.2;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-heading p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-heading > button:not(.pwa-management-back) {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  background: var(--pwa-wash);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 15px 16px 14px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 16px 30px -18px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-id-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-seal {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--accent-ink) 16%, transparent);
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-id {
+  flex: 1;
+  color: color-mix(in srgb, var(--accent-ink) 80%, transparent);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-state {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-ink) 16%, transparent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-state.is-warning {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-identity h2 {
+  margin-top: 6px;
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-identity > p {
+  color: color-mix(in srgb, var(--accent-ink) 80%, transparent);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 8px;
+  margin-top: 8px;
+  padding-top: 9px;
+  border-top: 1px solid color-mix(in srgb, var(--accent-ink) 16%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-figures > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-figures b {
+  overflow: hidden;
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-figures small {
+  color: color-mix(in srgb, var(--accent-ink) 72%, transparent);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-card-grid > button {
+  display: flex;
+  min-height: 62px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px 9px 11px;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 18px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+  text-align: left;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-card-grid > button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-card-grid > button:active {
+  transform: scale(.985);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-card-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--pwa-wash);
+  color: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-card-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-card-grid > button > span:nth-child(2) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-card-grid strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-card-grid small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-card-grid > button > b {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-card-grid > button > b.is-alert {
+  display: grid;
+  min-width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-detail > label,
+html.pwa-app-mode.pwa-v2 .pwa-management-detail-grid > label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-detail > label > span:first-child,
+html.pwa-app-mode.pwa-v2 .pwa-management-detail-grid > label > span:first-child,
+html.pwa-app-mode.pwa-v2 .pwa-management-detail fieldset legend {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: .04em;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-detail input:not([type="checkbox"]):not([type="range"]),
+html.pwa-app-mode.pwa-v2 .pwa-management-detail select,
+html.pwa-app-mode.pwa-v2 .pwa-management-detail textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+  border-radius: 14px;
+  outline: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-detail input:focus-visible,
+html.pwa-app-mode.pwa-v2 .pwa-management-detail select:focus-visible,
+html.pwa-app-mode.pwa-v2 .pwa-management-detail textarea:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-detail fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-choice button {
+  min-height: 44px;
+  color: var(--ink-2);
+  border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+  border-radius: 13px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-choice button.is-active {
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  background: var(--accent);
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-more {
+  display: flex;
+  width: 100%;
+  min-height: 62px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 18px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+  text-align: left;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-more > span {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-more strong {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-more small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-more > b {
+  flex: none;
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-error {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-save {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-ink);
+  border: 0;
+  border-radius: 16px;
+  background: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .03em;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-detail-danger {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 4px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-detail-danger button {
+  min-height: 46px;
+  color: var(--ink-2);
+  border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-detail-danger button.is-danger {
+  color: var(--danger);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-toggle {
+  display: flex !important;
+  min-height: 60px;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-toggle > span {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-toggle b {
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-toggle small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-toggle input[type="checkbox"] {
+  width: 46px;
+  height: 28px;
+  flex: none;
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ink) 10%, transparent);
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-toggle input[type="checkbox"]::before {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 2px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 22%, transparent);
+  transition: transform var(--dur) var(--ease);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-toggle input[type="checkbox"]:checked {
+  background: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-toggle input[type="checkbox"]:checked::before {
+  transform: translateX(18px);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-toggle input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-select-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-select-row select {
+  min-width: 0;
+  flex: 1;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-select-row button {
+  flex: none;
+  min-height: 46px;
+  padding: 0 14px;
+  color: var(--accent);
+  border: 0;
+  border-radius: 14px;
+  background: var(--pwa-wash);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-range-grid {
+  display: grid;
+  gap: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-range-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-range-grid label > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-range-grid output {
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-range-grid input[type="range"] {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-detail-hint {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-action-page > button {
+  display: flex;
+  width: 100%;
+  min-height: 62px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 18px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+  text-align: left;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-action-page > button:active {
+  transform: scale(.992);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-action-page > button > span {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-action-page > button strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-action-page > button small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-action-page > button > b {
+  flex: none;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-action-page > button > b.is-alert {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-callout {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--warn-soft);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-callout b {
+  color: var(--warn);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-management-callout p {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-offline-center {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 底部主导航：毛玻璃 + 居中录入键抬升。 */
+html.pwa-app-mode.pwa-v2 .mobile-app-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-sticky);
+  display: grid;
+  width: 100%;
+  max-width: var(--pwa-shell-width + 0px);
+  height: calc(var(--pwa-nav-height) + env(safe-area-inset-bottom, 0px));
+  margin: 0 auto;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  background: color-mix(in srgb, var(--pwa-sheet) 92%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 -10px 24px -22px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .mobile-app-tab {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 52px;
+  min-height: 48px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 0;
+  color: var(--muted);
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: color var(--dur) var(--ease);
+}
+
+html.pwa-app-mode.pwa-v2 .mobile-app-tab::before {
+  display: none !important;
+}
+
+html.pwa-app-mode.pwa-v2 .mobile-app-tab .mobile-app-icon {
+  display: grid;
+  width: 46px;
+  height: 28px;
+  place-items: center;
+  border-radius: 14px;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+html.pwa-app-mode.pwa-v2 .mobile-app-tab .mobile-app-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+html.pwa-app-mode.pwa-v2 .mobile-app-tab span:last-child {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+html.pwa-app-mode.pwa-v2 .mobile-app-tab.is-active {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .mobile-app-tab.is-active .mobile-app-icon {
+  color: var(--accent-ink);
+  background: var(--accent);
+  box-shadow: 0 6px 12px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+/* 中央录入键：圆形红色按钮，略高于其他项。 */
+html.pwa-app-mode.pwa-v2 #mobile-tab-entry {
+  color: var(--ink-2);
+}
+
+html.pwa-app-mode.pwa-v2 #mobile-tab-entry .mobile-app-icon {
+  width: 48px;
+  height: 48px;
+  margin-top: -16px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 10px 18px -8px color-mix(in srgb, var(--accent) 75%, transparent),
+    0 0 0 4px var(--pwa-sheet);
+}
+
+html.pwa-app-mode.pwa-v2 #mobile-tab-entry.is-active .mobile-app-icon {
+  background: var(--accent-ink);
+  color: var(--accent);
+  box-shadow: 0 10px 18px -8px color-mix(in srgb, var(--ink) 50%, transparent),
+    0 0 0 4px var(--pwa-sheet);
+}
+
+html.pwa-app-mode.pwa-v2 #mobile-tab-entry .mobile-app-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+html.pwa-app-mode.pwa-v2 #mobile-tab-entry span:last-child {
+  margin-top: 2px;
+}
+
+/* 现场工具动作面板：底部半屏网格，每项 5 列（手机为 5 列 × 2 行）。 */
+html.pwa-app-mode.pwa-v2 .pwa-action-sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-float);
+  display: flex;
+  width: 100%;
+  max-width: var(--pwa-shell-width + 0px);
+  max-height: 88dvh;
+  margin: 0 auto;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  border-radius: 26px 26px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -18px 50px -20px color-mix(in srgb, var(--ink) 50%, transparent);
+  transform: translateY(104%);
+  visibility: hidden;
+  transition: transform 260ms var(--ease-out), visibility 0s linear 260ms;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-action-sheet.is-open {
+  transform: translateY(0);
+  visibility: visible;
+  transition: transform 260ms var(--ease-out), visibility 0s linear 0s;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-action-sheet-handle {
+  flex: none;
+  width: 38px;
+  height: 5px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-action-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-action-sheet-head > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-action-sheet-head strong {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-action-sheet-head span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-action-sheet-close {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  background: var(--pwa-wash);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-action-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-action-sheet-grid button {
+  display: flex;
+  min-width: 0;
+  min-height: 78px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 2px;
+  color: var(--ink-2);
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.3;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-action-sheet-grid button:active {
+  background: var(--pwa-wash);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-action-sheet-grid button.is-primary .pwa-tool-icon {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-action-sheet-grid button:disabled {
+  opacity: .42;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-tool-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--pwa-wash);
+  color: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-tool-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-tool-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-tool-badge {
+  position: absolute;
+  top: -8px;
+  right: -14px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-action-sheet-cancel {
+  min-height: 48px;
+  color: var(--ink-2);
+  border: 0;
+  border-radius: 15px;
+  background: var(--surface-sunken);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+html.pwa-app-mode.pwa-v2 .mobile-tools-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-float) - 1);
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 46%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+html.pwa-app-mode.pwa-v2 .mobile-tools-backdrop[aria-hidden] {
+  display: none;
+}
+
+/* 状态条：锁定 / 只读 / 同步错误，统一胶囊外观。 */
+html.pwa-app-mode.pwa-v2 .lock-banner,
+html.pwa-app-mode.pwa-v2 .gb-readonly-banner,
+html.pwa-app-mode.pwa-v2 .sync-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 8px var(--pwa-gutter) 0;
+  padding: 10px 12px 10px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+html.pwa-app-mode.pwa-v2 .sync-status.sync-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+html.pwa-app-mode.pwa-v2 .lock-banner button,
+html.pwa-app-mode.pwa-v2 .sync-status button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--accent-ink);
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* 锁屏：整页遮罩 + 居中卡片。 */
+html.pwa-app-mode.pwa-v2 .lock-veil {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal) + 1);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+html.pwa-app-mode.pwa-v2 .lock-veil-card {
+  display: flex;
+  width: 100%;
+  max-width: 340px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 24px;
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 26px;
+  background: var(--surface);
+  box-shadow: var(--pwa-pop-shadow);
+  text-align: center;
+}
+
+html.pwa-app-mode.pwa-v2 .lock-veil-seal {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: 18px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .lock-veil-card h3 {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .lock-veil-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+html.pwa-app-mode.pwa-v2 .lock-veil-card form {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+html.pwa-app-mode.pwa-v2 .lock-veil-card input {
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border-radius: 14px;
+  background: var(--surface-sunken);
+  font-size: 16px;
+  text-align: center;
+}
+
+html.pwa-app-mode.pwa-v2 .lock-veil-card .themed-button-primary {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-ink);
+  border: 0;
+  border-radius: 15px;
+  background: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .lock-veil-error {
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 回执条在 PWA 内不重复出现（最近一笔卡片已承担摘要）。 */
+html.pwa-app-mode.pwa-v2 .entry-receipt {
+  display: none;
+}
+
+/* ============ 四、共享浮层：弹窗 / 提示 / 闸门 / 安装横幅 ============ */
+html.pwa-app-mode.pwa-v2 #modal-container {
+  background: color-mix(in srgb, var(--ink) 46%, transparent);
+  -webkit-backdrop-filter: blur(5px) saturate(.96);
+  backdrop-filter: blur(5px) saturate(.96);
+}
+
+html.pwa-app-mode.pwa-v2 #modal-container .modal-card,
+html.pwa-app-mode.pwa-v2 #modal {
+  width: 100%;
+  max-width: 520px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--pwa-pop-shadow);
+  animation: pwa-sheet-in 200ms var(--ease-out);
+}
+
+html.pwa-app-mode.pwa-v2 #modal::before {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .modal-head {
+  display: flex;
+  min-height: 60px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 12px 20px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html.pwa-app-mode.pwa-v2 .modal-head h2,
+html.pwa-app-mode.pwa-v2 #modal-title {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+html.pwa-app-mode.pwa-v2 .modal-head h2::before,
+html.pwa-app-mode.pwa-v2 #modal-title::before {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 #modal-close {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  color: var(--ink-2);
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  font-size: 18px;
+  line-height: 1;
+}
+
+html.pwa-app-mode.pwa-v2 #modal-content {
+  padding: 4px 20px 16px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+html.pwa-app-mode.pwa-v2 #modal-content input,
+html.pwa-app-mode.pwa-v2 #modal-content select,
+html.pwa-app-mode.pwa-v2 #modal-content textarea {
+  min-height: 46px;
+  border-radius: 13px;
+  font-size: 16px;
+}
+
+html.pwa-app-mode.pwa-v2 #modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  background: transparent;
+}
+
+html.pwa-app-mode.pwa-v2 #modal-actions .modal-btn-primary,
+html.pwa-app-mode.pwa-v2 #modal-actions .modal-btn-ghost,
+html.pwa-app-mode.pwa-v2 #modal-actions .modal-btn-danger {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 #modal-actions .modal-btn-primary {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 #modal-actions .modal-btn-ghost {
+  color: var(--ink-2);
+  background: var(--surface-sunken);
+}
+
+html.pwa-app-mode.pwa-v2 #modal-actions .modal-btn-danger {
+  color: var(--accent-ink);
+  background: var(--danger);
+}
+
+/* 提示栈：顶部悬浮胶囊。 */
+html.pwa-app-mode.pwa-v2 .gb-toast-stack {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  width: min(440px, calc(100vw - 24px));
+  transform: translateX(-50%);
+}
+
+html.pwa-app-mode.pwa-v2 .gb-toast {
+  border: 0;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ink) 94%, var(--accent));
+  color: var(--accent-ink);
+  box-shadow: var(--pwa-pop-shadow);
+}
+
+/* 门页（家庭门、管理员门）：完整 App 启动页观感。 */
+html.pwa-app-mode.pwa-v2 .auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-gate);
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  overflow-y: auto;
+  background: var(--pwa-surface);
+}
+
+html.pwa-app-mode.pwa-v2 .auth-card {
+  display: flex;
+  width: 100%;
+  max-width: 400px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 24px 20px 20px;
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 28px;
+  background: var(--pwa-panel);
+  box-shadow: 0 24px 54px -30px color-mix(in srgb, var(--ink) 55%, transparent);
+  text-align: left;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-gate-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-gate-seal {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  box-shadow: 0 10px 18px -10px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-gate-brand-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-gate-brand-copy small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .08em;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-gate-mode {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--pwa-wash);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+html.pwa-app-mode.pwa-v2 .auth-card h1 {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.25;
+}
+
+html.pwa-app-mode.pwa-v2 .auth-card > p {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+html.pwa-app-mode.pwa-v2 .auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+html.pwa-app-mode.pwa-v2 .auth-card input[type="password"],
+html.pwa-app-mode.pwa-v2 .auth-card input[type="text"] {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border-radius: 15px;
+  outline: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+html.pwa-app-mode.pwa-v2 .auth-card input:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .auth-card button[type="submit"] {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-ink);
+  border: 0;
+  border-radius: 15px;
+  background: var(--accent);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  box-shadow: 0 12px 22px -12px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .family-entry-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface-sunken);
+}
+
+html.pwa-app-mode.pwa-v2 .family-entry-mode button {
+  min-height: 42px;
+  color: var(--muted);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html.pwa-app-mode.pwa-v2 .family-entry-mode button.active {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 12%, transparent);
+  font-weight: 700;
+}
+
+html.pwa-app-mode.pwa-v2 .family-last-hint {
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--accent);
+  border: 0;
+  border-radius: 13px;
+  background: var(--pwa-wash);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+}
+
+html.pwa-app-mode.pwa-v2 .family-open-title {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+html.pwa-app-mode.pwa-v2 .family-default-btn {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 14px;
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 14.5px;
+  font-weight: 650;
+  text-align: left;
+}
+
+html.pwa-app-mode.pwa-v2 .family-code-state {
+  flex: none;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+html.pwa-app-mode.pwa-v2 .family-admin-login {
+  min-height: 46px;
+  color: var(--ink-2);
+  border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+  border-radius: 14px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html.pwa-app-mode.pwa-v2 .auth-error {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+html.pwa-app-mode.pwa-v2 .auth-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+html.pwa-app-mode.pwa-v2 .auth-note.is-warning {
+  color: var(--warn);
+}
+
+/* 安装提示与离线提示跟随 App 圆角语言。 */
+html.pwa-app-mode.pwa-v2 .gb-install-banner {
+  right: 12px;
+  bottom: calc(var(--pwa-nav-height) + 12px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
+  border: 0;
+  border-radius: 20px;
+  box-shadow: var(--pwa-pop-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .offline-toast {
+  border: 0;
+  border-radius: 20px;
+  box-shadow: var(--pwa-pop-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .qr-float {
+  border: 0;
+  border-radius: 22px;
+  box-shadow: var(--pwa-pop-shadow);
+}
+
+/* 离线队列与家庭成员面板在 PWA 内的统一外表。 */
+html.pwa-app-mode.pwa-v2 .pwa-offline-summary {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-card-shadow);
+}
+
+/* 三主题下的浅色校正：白事/自定义沿用同一结构，仅颜色随令牌变化。 */
+body.theme-solemn html.pwa-app-mode.pwa-v2 .pwa-home-create,
+html.pwa-app-mode.pwa-v2 body.theme-solemn .pwa-home-create {
+  background: linear-gradient(140deg, var(--accent), color-mix(in srgb, var(--accent) 76%, var(--ink)));
+}
+
+/* 宽屏（平板竖屏 / 桌面安装态）：壳宽放大，留白更舒展。 */
+@media (min-width: 640px) {
+  :root.pwa-v2 {
+    --pwa-shell-width: 700px;
+    --pwa-gutter: 22px;
+  }
+}
+
+/* 横屏矮屏：两列布局，把工具与分类压进首屏。 */
+@media (max-height: 520px) and (orientation: landscape) {
+  html.pwa-app-mode.pwa-v2 .pwa-home-main {
+    padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-desk {
+    display: grid;
+    min-height: 0;
+    grid-template-columns: minmax(280px, 1fr) minmax(0, 1.05fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      "intro recent"
+      "cats recent"
+      "create recent"
+      "quick recent";
+    align-content: start;
+    gap: 8px 18px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-intro {
+    grid-area: intro;
+    min-height: 48px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-categories {
+    grid-area: cats;
+    min-height: 44px;
+    height: 44px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home .pwa-home-create {
+    grid-area: create;
+    min-height: 104px;
+    grid-template-columns: minmax(0, 1fr) 78px;
+    padding: 10px 12px 10px 16px;
+    border-radius: 20px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .choice-title {
+    font-size: 19px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .choice-desc {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home .pwa-home-create .choice-go {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .hero-book-art {
+    width: 78px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .book {
+    width: 74px;
+    height: 98px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-recent {
+    grid-area: recent;
+    align-self: start;
+    margin-top: 0;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger.recent-item {
+    min-height: 88px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger-note {
+    display: none;
+  }
+}
+
+/* 矮屏（≤740 高）竖屏：收紧间距，不缩正文。 */
+@media (max-height: 740px) and (orientation: portrait) {
+  html.pwa-app-mode.pwa-v2 .pwa-home-main {
+    padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-desk {
+    gap: 10px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-intro {
+    min-height: 54px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-title-line h1 {
+    font-size: 25px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger.recent-item {
+    min-height: 78px;
+    padding: 8px 10px 7px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger-top strong {
+    font-size: 15px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger-note {
+    font-size: 14px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home .pwa-home-create {
+    min-height: 148px;
+    padding: 14px 14px 12px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .choice-title {
+    font-size: 21px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .book {
+    width: 82px;
+    height: 110px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .hero-book-art {
+    width: 96px;
+  }
+}
+
+/* 极矮屏（≤660 高）竖屏：最近账簿卡再压一档，保证三本完整可见。 */
+@media (max-height: 660px) and (orientation: portrait) {
+  html.pwa-app-mode.pwa-v2 .pwa-home-recent-head p {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger.recent-item {
+    min-height: 74px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home .pwa-home-create {
+    min-height: 138px;
+    padding: 12px 12px 10px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .choice-title {
+    font-size: 20px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .choice-desc {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .book {
+    width: 74px;
+    height: 99px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .hero-book-art {
+    width: 86px;
+  }
+}
+
+/* 极窄屏（≤350）：标题与说明再让出一点宽度，避免换行孤字。 */
+@media (max-width: 350px) {
+  html.pwa-app-mode.pwa-v2 .pwa-home-title-line h1 {
+    font-size: 24px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-family-inline b {
+    max-width: 76px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .choice-title {
+    font-size: 19px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger-title {
+    font-size: 14px;
+  }
+}
+
+/* 大字号模式：保证放大后仍不溢出、不裁切。 */
+html.large-text.pwa-app-mode.pwa-v2 .pwa-home-title-line h1 {
+  font-size: 30px;
+}
+
+html.large-text.pwa-app-mode.pwa-v2 .pwahome-create .choice-title,
+html.large-text.pwa-app-mode.pwa-v2 .pwa-home-create .choice-title {
+  font-size: 25px;
+}
+
+html.large-text.pwa-app-mode.pwa-v2 .pwa-home-create .choice-desc {
+  font-size: 14px;
+}
+
+html.large-text.pwa-app-mode.pwa-v2 .pwa-home-ledger-top strong {
+  font-size: 17px;
+}
+
+html.large-text.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats b {
+  font-size: 15px;
+}
+
+/* 动效：面板与浮层。 */
+@keyframes pwa-pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pwa-sheet-in {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.pwa-app-mode.pwa-v2 .pwa-action-sheet,
+  html.pwa-app-mode.pwa-v2 .pwa-action-sheet.is-open {
+    transition-duration: 0.001s;
+    transition-delay: 0s;
+  }
+}
+
+/* 设置是独立 App 目的地：隐藏录入层，避免被不可见的主内容撑出滚动。 */
+html.pwa-app-mode.pwa-v2 .mobile-view-settings .pwa-app-content {
+  display: none;
+  height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ============ 五、模板选择与建账流程（挂载在壳层外的全屏步骤页） ============ */
+
+/* 两步流程共用：沿用 App 纸色底，不叠加浏览器纸纹；顶栏吸顶、内容居中限宽。 */
+html.pwa-app-mode.pwa-v2 #template-screen.pwa-template-screen,
+html.pwa-app-mode.pwa-v2 #setup-screen.pwa-setup {
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  background: var(--pwa-surface);
+  font-family: var(--font-ui);
+  animation: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.pwa-app-mode.pwa-v2 #app-container:has(> #setup-screen.pwa-setup) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+html.pwa-app-mode.pwa-v2 #template-screen.pwa-template-screen button,
+html.pwa-app-mode.pwa-v2 #setup-screen.pwa-setup button,
+html.pwa-app-mode.pwa-v2 #setup-screen.pwa-setup input,
+html.pwa-app-mode.pwa-v2 #setup-screen.pwa-setup select,
+html.pwa-app-mode.pwa-v2 #setup-screen.pwa-setup summary {
+  font: inherit;
+  cursor: pointer;
+}
+
+html.pwa-app-mode.pwa-v2 #template-screen [role="button"]:focus-visible,
+html.pwa-app-mode.pwa-v2 #template-screen button:focus-visible,
+html.pwa-app-mode.pwa-v2 #setup-screen button:focus-visible,
+html.pwa-app-mode.pwa-v2 #setup-screen input:focus-visible,
+html.pwa-app-mode.pwa-v2 #setup-screen select:focus-visible,
+html.pwa-app-mode.pwa-v2 #setup-screen summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-bar,
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-flow-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: grid;
+  width: 100%;
+  min-height: calc(54px + env(safe-area-inset-top, 0px));
+  grid-template-columns: 84px minmax(0, 1fr) 84px;
+  align-items: flex-end;
+  margin: 0;
+  padding: env(safe-area-inset-top, 0px) max(8px, env(safe-area-inset-right, 0px)) 8px max(8px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--pwa-rule);
+  background: color-mix(in srgb, var(--pwa-sheet) 94%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-back,
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-flow-back {
+  position: static;
+  display: inline-flex;
+  width: fit-content;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--accent);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-back:active,
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-flow-back:active {
+  background: var(--surface-sunken);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-back > span,
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-flow-back > span {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-bottom: 1.6px solid currentColor;
+  border-left: 1.6px solid currentColor;
+  transform: rotate(45deg);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-heading,
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-flow-heading {
+  min-width: 0;
+  align-self: center;
+  text-align: center;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-heading b,
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-heading small,
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-flow-heading b,
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-flow-heading small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-heading b,
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-flow-heading b {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  line-height: 1.3;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-heading small,
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-flow-heading small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-progress,
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-flow-progress {
+  display: flex;
+  align-self: center;
+  justify-self: end;
+  gap: 4px;
+  padding-right: 6px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-flow-progress span {
+  width: 20px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-flow-progress span.is-active {
+  background: var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-main,
+html.pwa-app-mode.pwa-v2 .pwa-setup-main {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 22px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-main {
+  padding-bottom: max(26px, env(safe-area-inset-bottom, 0px));
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-intro {
+  padding: 0 2px 18px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-intro h1 {
+  max-width: 15ch;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: clamp(27px, 7.5vw, 34px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-intro p,
+html.pwa-app-mode.pwa-v2 #tpl-sub {
+  max-width: 34ch;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 模板列表：每项一行场景卡，左侧小封面、中间标签标题说明、右侧进入箭头。 */
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-card {
+  display: grid;
+  width: 100%;
+  min-height: 92px;
+  grid-template-columns: 58px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 13px;
+  padding: 9px 10px 9px 9px;
+  border: 1px solid var(--pwa-rule);
+  border-radius: 16px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-control-shadow);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-card:hover {
+  border-color: var(--pwa-rule-strong);
+  transform: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-card:active {
+  background: var(--surface-sunken);
+  transform: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-card::before,
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-card::after {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover {
+  display: grid;
+  width: 58px;
+  height: 76px;
+  padding: 0;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover .ledger-cover {
+  width: 54px;
+  height: 72px;
+  aspect-ratio: auto;
+  transform: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover .cover-medallion {
+  margin-top: 0;
+  transform: translateY(30px);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-body {
+  display: flex;
+  min-width: 0;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-tag {
+  display: inline-flex;
+  margin: 0;
+  padding: 1px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pwa-wash);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-body h2,
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-body h3 {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-body p {
+  display: -webkit-box;
+  margin: 1px 0 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-template-select {
+  display: grid;
+  width: 28px;
+  height: 32px;
+  place-items: center;
+  color: var(--faint-deco);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-template-select svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 建账页面：顶部封面小样 + 表单分组 + 折叠可选设置 + 吸底创建按钮。 */
+html.pwa-app-mode.pwa-v2 .pwa-setup {
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup-main {
+  padding-top: 20px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-hero {
+  display: grid;
+  min-height: 108px;
+  grid-template-columns: 62px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--pwa-rule);
+  border-radius: 20px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-control-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-preview {
+  display: grid;
+  width: 62px;
+  height: 88px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-preview .ledger-cover {
+  width: 58px;
+  height: 82px;
+  transform: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup-hero-copy {
+  min-width: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup-hero-copy > span {
+  display: block;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .setup-title {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .setup-sub {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup-existing-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 0 14px;
+  border: 1px solid var(--pwa-rule);
+  border-radius: 14px;
+  color: var(--ink-2);
+  background: var(--pwa-panel);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup-existing-toggle b {
+  flex: none;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup-existing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--pwa-rule);
+  border-radius: 14px;
+  background: var(--surface-sunken);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup-existing select,
+html.pwa-app-mode.pwa-v2 .pwa-setup-existing .setup-btn-primary {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup-existing .setup-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--pwa-rule);
+  border-radius: 20px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-control-shadow);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-form-group > header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pwa-rule);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-form-group > header h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-form-group > header span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field > span,
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field > legend {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field > span i,
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field > legend i {
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--surface-sunken);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field > small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field input,
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 16px;
+  outline: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field input::placeholder {
+  color: var(--placeholder);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field input:focus,
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field input[type="file"] {
+  height: auto;
+  min-height: 50px;
+  padding: 9px 10px;
+  font-size: 16px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-field-help {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  margin: -11px -9px -11px auto;
+  border: 0;
+  border-radius: 12px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+  cursor: help;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup-time-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup-time-grid fieldset {
+  gap: 8px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup-time-grid input {
+  padding-right: 8px;
+  padding-left: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-more {
+  margin: 0;
+  border: 1px solid var(--pwa-rule);
+  border-radius: 20px;
+  background: var(--pwa-panel);
+  box-shadow: var(--pwa-control-shadow);
+  overflow: hidden;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .setup-more-summary {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .setup-more-summary::-webkit-details-marker {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .setup-more-summary b {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .setup-more-summary svg {
+  flex: 0 0 auto;
+  color: var(--faint-deco);
+  transition: transform 180ms var(--ease-out);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .setup-more[open] .setup-more-summary svg {
+  transform: rotate(180deg);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border-top: 1px solid var(--pwa-rule);
+  background: var(--surface);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-more:not([open]) > .pwa-setup-more-body {
+  display: none;
+}
+
+/* 封面样式横向滑动选择：每张缩略卡固定 104px 宽，保留完整封面构图。 */
+html.pwa-app-mode.pwa-v2 .pwa-setup .cover-style-grid {
+  display: flex;
+  gap: 10px;
+  padding: 0 0 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .cover-style-item {
+  display: flex;
+  width: 104px;
+  min-width: 104px;
+  min-height: 148px;
+  flex: 0 0 104px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px 8px;
+  border: 1px solid var(--pwa-rule);
+  border-radius: 14px;
+  background: var(--pwa-panel);
+  scroll-snap-align: start;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .cover-style-item.active {
+  border-color: var(--accent);
+  background: var(--pwa-wash);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .cover-style-thumb {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .cover-style-thumb .ledger-cover {
+  width: 86px;
+  height: 122px;
+  margin: 0 auto;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .cover-style-name {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .cover-style-item.active .cover-style-name {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field .cover-edit-preview {
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  aspect-ratio: 595 / 842;
+  border: 1px solid var(--pwa-rule);
+  border-radius: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .setup-btn-ghost {
+  display: inline-flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  color: var(--ink-2);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .setup-btn-ghost:active {
+  background: var(--surface-sunken);
+}
+
+/* 创建按钮吸底在安全区上方，长表单滚动时始终够得着。 */
+html.pwa-app-mode.pwa-v2 .pwa-setup-submit-dock {
+  position: sticky;
+  z-index: 30;
+  bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  margin: 2px -4px 0;
+  padding: 8px 4px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--pwa-surface) 90%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .setup-submit {
+  display: flex;
+  width: 100%;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border: 1px solid var(--accent);
+  border-radius: 15px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  box-shadow: 0 14px 24px -16px color-mix(in srgb, var(--accent) 85%, transparent);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  white-space: normal;
+  cursor: pointer;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .setup-submit:active {
+  background: var(--accent-press);
+  border-color: var(--accent-press);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .setup-submit:disabled {
+  opacity: .58;
+  cursor: wait;
+}
+
+/* 窄屏流程顶栏：两侧列收窄，进度条缩到 14px，时间两列改为上下排。 */
+@media (max-width: 360px) {
+  html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-bar,
+  html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-flow-bar {
+    grid-template-columns: 76px minmax(0, 1fr) 76px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-flow-progress span {
+    width: 14px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-setup-time-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 700px) {
+  html.pwa-app-mode.pwa-v2 .pwa-template-main,
+  html.pwa-app-mode.pwa-v2 .pwa-setup-main {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+}
+
+/* 横屏矮屏：流程顶栏不吸顶，把高度留给模板卡与表单。 */
+@media (max-height: 520px) and (orientation: landscape) {
+  html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-bar,
+  html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-flow-bar {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.pwa-app-mode.pwa-v2 .pwa-template-screen,
+  html.pwa-app-mode.pwa-v2 .pwa-setup {
+    animation: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-setup .setup-more-summary svg {
+    transition: none;
+  }
+}
+
+/* 设置总览（账簿设置首屏）：竖屏下身份卡与分类格并排双列，
+   一屏内看完身份、金额统计和五个分类入口，不再向下滚动。 */
+@media (max-width: 699px) and (orientation: portrait) {
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.pwa-management-page {
+    gap: 8px;
+    padding: calc(4px + env(safe-area-inset-top, 0px)) var(--pwa-gutter) 8px;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview {
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    grid-template-areas:
+      "heading heading"
+      "summary cards";
+    align-content: start;
+    align-items: start;
+    gap: 8px 10px;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-heading {
+    grid-area: heading;
+    min-height: 44px;
+    padding: 2px 1px 0;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-identity {
+    grid-area: summary;
+    align-self: stretch;
+    min-height: 0;
+    padding: 10px;
+    border-radius: 20px;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-id-row {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-seal {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    font-size: 14px;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-id {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-state {
+    padding: 1px 8px;
+    line-height: 1.5;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-identity h2 {
+    margin-top: 6px;
+    font-size: 19px;
+    line-height: 1.3;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-identity > p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 6px;
+    margin-top: 8px;
+    padding-top: 7px;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-figures > span:first-child {
+    grid-column: 1 / -1;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-figures b {
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-figures small {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-card-grid {
+    grid-area: cards;
+    align-self: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-card-grid > button {
+    min-height: 54px;
+    gap: 7px;
+    padding: 6px 8px;
+    border-radius: 14px;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-card-grid > button:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-card-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-card-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-card-grid strong {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-card-grid small {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+}
+
+/* 设置总览超窄屏（≤360px）：左侧身份卡再收一点，给五张分类卡留出可读宽度。 */
+@media (max-width: 360px) and (orientation: portrait) {
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview {
+    grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+    gap: 6px 8px;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-identity {
+    padding: 8px;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-identity h2 {
+    font-size: 17px;
+  }
+
+  html.pwa-app-mode.pwa-v2 #pwa-settings-page.is-overview .pwa-management-card-grid > button {
+    gap: 6px;
+    padding: 6px;
+  }
+}
+
+/* 短竖屏（≤740px 高）录入：底部固定「确认录入」栏和主导航叠加占位，
+   首屏必须同时看见姓名、金额与四个常用金额；这里只压纵向留白，不缩字号与触控高度。 */
+@media (max-width: 699px) and (max-height: 740px) and (orientation: portrait) {
+  :root.pwa-v2 {
+    --pwa-nav-height: 58px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-app-content {
+    padding-top: 4px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-app-context p {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-entry-screen .pwa-screen-title {
+    min-height: 38px;
+    padding: 2px 1px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-entry-workspace {
+    gap: 5px;
+    padding-top: 4px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-entry-screen .pwa-last-entry.is-empty .last-entry-placeholder {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-entry-screen .pwa-last-entry.is-empty {
+    min-height: 0;
+    padding: 7px 12px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-entry-screen .pwa-last-entry:not(.is-empty) {
+    min-height: 0;
+    padding: 6px 12px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-entry-screen .pwa-last-entry .last-entry-note {
+    line-height: 1.25;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-entry-screen .pwa-last-entry:not(.is-empty) .last-entry-main {
+    min-height: 24px;
+    margin-top: 1px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-entry-form > .pwa-form-section {
+    gap: 5px;
+    padding: 7px 11px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-entry-form > .pwa-form-section > label {
+    min-height: 18px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-name-field,
+  html.pwa-app-mode.pwa-v2 .pwa-amount-field {
+    min-height: 44px;
+    padding: 0 10px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-name-field input,
+  html.pwa-app-mode.pwa-v2 .pwa-amount-field input {
+    height: 42px;
+    min-height: 42px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-amount-preview {
+    line-height: 1.25;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-quick-amounts {
+    gap: 5px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-entry-dock {
+    padding: 5px 12px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-entry-dock #pwa-submit-gift-btn,
+  html.pwa-app-mode.pwa-v2 .pwa-entry-dock .pwa-skip-entry {
+    min-height: 44px;
+  }
+}
+
+/* 横屏录入：提交栏回到文档流，避免固定条吃掉矮屏的高度。 */
+@media (max-height: 520px) and (orientation: landscape) {
+  html.pwa-app-mode.pwa-v2 .pwa-entry-dock {
+    position: static;
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 10px;
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-entry-screen {
+    padding-bottom: 14px;
+    scroll-padding-bottom: 14px;
+  }
+}
+
+/* ============ 六、手机一屏排布、家庭活动跳转与设置磁贴校正 ============ */
+
+/* 设置磁贴：分类磁贴同时带 pwa-root-action-list，需压过通用行动行对首列的 flex 拉伸。 */
+html.pwa-app-mode.pwa-v2 .pwa-settings-grid.pwa-root-action-list > button > .pwa-settings-icon {
+  display: grid;
+  flex: none;
+  flex-direction: row;
+  gap: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-settings-copy strong,
+html.pwa-app-mode.pwa-v2 .pwa-settings-copy small {
+  text-wrap: balance;
+}
+
+/* 家庭页默认只列四条最近活动，其余走「全部」跳转页；横屏整体收起。 */
+html.pwa-app-mode.pwa-v2 .pwa-family-page:not(.is-detail):not(.is-activity) .pwa-family-activity-list article:nth-child(n + 5) {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity > header {
+  align-items: center;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity > header small {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity-more {
+  display: inline-flex;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--pwa-wash);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-family-activity-all .pwa-family-activity-list article {
+  min-height: 64px;
+}
+
+/* 手机竖屏家庭页：统计区左右分栏，列表与两/三条活动一起收进一屏。 */
+@media (max-width: 699px) and (orientation: portrait) {
+  html.pwa-app-mode.pwa-v2 .pwa-family-page {
+    gap: 8px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-page .pwa-root-heading {
+    min-height: 44px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview {
+    display: grid;
+    grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-total {
+    min-height: 126px;
+    padding: 10px 14px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-total > strong {
+    font-size: 44px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid {
+    gap: 4px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid article {
+    min-height: 0;
+    gap: 0;
+    padding: 3px 10px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid span,
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid small {
+    line-height: 1.25;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid strong {
+    font-size: 21px;
+    line-height: 1.05;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-list-section {
+    gap: 6px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-activity {
+    gap: 6px;
+    margin-top: 0;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-activity-list article {
+    padding: 6px 10px;
+  }
+}
+
+/* 短竖屏家庭页：只留两条活动，给一屏留出余量。 */
+@media (max-width: 699px) and (max-height: 660px) and (orientation: portrait) {
+  html.pwa-app-mode.pwa-v2 .pwa-family-page:not(.is-detail):not(.is-activity) .pwa-family-activity-list article:nth-child(n + 3) {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-main.is-scroll-view {
+    padding-bottom: 12px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-activity > header small {
+    display: none;
+  }
+}
+
+/* 横屏矮屏家庭页：概览在左、列表在右，活动区不占高度。 */
+@media (max-height: 520px) and (orientation: landscape) {
+  html.pwa-app-mode.pwa-v2 .pwa-family-page:not(.is-detail):not(.is-activity) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    grid-template-areas:
+      "heading heading"
+      "overview tools";
+    align-content: start;
+    align-items: start;
+    gap: 6px 12px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-page:not(.is-detail):not(.is-activity) > .pwa-root-heading {
+    grid-area: heading;
+    min-height: 44px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-page:not(.is-detail):not(.is-activity) > .pwa-family-overview {
+    grid-area: overview;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-page:not(.is-detail):not(.is-activity) > .pwa-family-list-section {
+    grid-area: tools;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-page:not(.is-detail):not(.is-activity) .pwa-family-activity,
+  html.pwa-app-mode.pwa-v2 .pwa-family-page:not(.is-detail):not(.is-activity) .pwa-family-assurance {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: 6px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-total {
+    min-height: 108px;
+    padding: 8px 12px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-total > strong {
+    font-size: 36px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid {
+    gap: 4px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid article {
+    min-height: 0;
+    padding: 4px 8px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid strong {
+    font-size: 19px;
+  }
+}
+
+/* 高屏手机竖屏首页：收紧卡片外留白，让带两行标题的最近账簿与底部导航同屏。 */
+@media (max-width: 699px) and (orientation: portrait) and (min-height: 741px) {
+  html.pwa-app-mode.pwa-v2 .pwa-home-main {
+    padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-desk {
+    gap: 10px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home .pwa-home-create {
+    min-height: 154px;
+    padding: 12px 16px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-recent {
+    gap: 8px;
+    margin-top: 0;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-recent-head p {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-recent-list {
+    gap: 4px;
+  }
+}
+
+/* ============ 七、手机与横屏档位下最近账簿、家庭页与根设置的紧凑排布 ============ */
+
+/* 最近账簿：编号独占右上角，金额与人数在右侧上下两行，与编号和正文错开。
+   卡高随内容自适应，手机档位通过收起次要备注行把三本账簿收进一屏。 */
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger.recent-item {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "body stats";
+  align-items: center;
+  column-gap: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-body {
+  grid-area: body;
+  align-self: center;
+  gap: 2px;
+  padding: 0 52px 0 2px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-top {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-top strong {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-meta {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  gap: 4px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-meta > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats {
+  display: grid;
+  align-self: stretch;
+  grid-area: stats;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 1px;
+  min-width: 76px;
+  padding: 22px 2px 0 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats > span {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats > span:first-child {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats > span:last-child {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats small {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats b {
+  display: block;
+  max-width: 100%;
+  flex: none;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+/* 手机竖屏（≤740 高）与横屏矮屏：抬头只留标题行，分类条收一档，
+   主卡保留说明文字的块级位置，同时压缩留白让三本账簿都落在底栏上方。 */
+@media (max-width: 699px) and (max-height: 740px), (max-height: 520px) and (orientation: landscape) {
+  html.pwa-app-mode.pwa-v2 .pwa-home-main {
+    padding-top: calc(6px + env(safe-area-inset-top, 0px));
+    padding-bottom: 0;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-desk {
+    gap: 5px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-intro {
+    min-height: 44px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-title-line {
+    min-height: 40px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-title-line h1 {
+    font-size: 22px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-slogan,
+  html.pwa-app-mode.pwa-v2 .pwa-home-count-copy {
+    display: none;
+  }
+
+  /* 说明按钮绝对定位在标题行右上角，收起计数文案即可，不能连带隐藏整个 meta 区。 */
+  html.pwa-app-mode.pwa-v2 .pwa-home-title-meta {
+    min-height: 0;
+  }
+
+  html.pwa-app-mode.pwa-v2 #cat-switch.pwa-home-categories {
+    min-height: 48px;
+    height: 48px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-recent {
+    gap: 4px;
+    margin-top: 0;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-recent-head {
+    align-items: center;
+    min-height: 26px;
+    padding: 0 1px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-recent-head h2 {
+    font-size: 15px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-recent-head p {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-recent-list {
+    gap: 4px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger.recent-item {
+    padding: 8px 10px 7px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-view-all {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home .pwa-home-create {
+    min-height: 110px;
+    grid-template-columns: minmax(0, 1fr) 74px;
+    grid-template-areas:
+      "copy art"
+      "go art";
+    row-gap: 4px;
+    padding: 10px 12px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .hero-book-art {
+    width: 74px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .book {
+    width: 64px;
+    height: 86px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .choice-title {
+    font-size: 20px;
+  }
+
+  /* 主卡说明必须保持块级可见：它是场景入口的完整信息，不用隐藏来换高度。 */
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .choice-desc {
+    display: block;
+  }
+}
+
+/* 320 宽窄屏：最近账簿卡再压一档，三本完整落在底栏上方。 */
+@media (max-width: 350px) {
+  html.pwa-app-mode.pwa-v2 .pwa-home-main {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home .pwa-home-create {
+    grid-template-columns: minmax(0, 1fr) 62px;
+    padding: 9px 10px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .hero-book-art {
+    width: 62px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .book {
+    width: 54px;
+    height: 74px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-create .choice-title {
+    font-size: 18px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger.recent-item {
+    min-height: 72px;
+    padding: 6px 8px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger-body {
+    padding-right: 46px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger-top strong {
+    font-size: 14px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger-meta {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats {
+    min-width: 68px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger-number {
+    top: 8px;
+    right: 10px;
+    font-size: 12px;
+  }
+}
+
+/* 极矮竖屏（≤660 高）：最近账簿卡收到 76px，并收起抬头下的状态副标题。 */
+@media (max-width: 699px) and (max-height: 660px) and (orientation: portrait) {
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger.recent-item {
+    min-height: 76px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-main {
+    padding-top: calc(4px + env(safe-area-inset-top, 0px));
+  }
+}
+
+/* 手机竖屏（≤740 高）：最近账簿固定 76px，收起日期地点行，让两行账簿名与备注一起留在卡内。 */
+@media (max-width: 699px) and (max-height: 740px) and (orientation: portrait) {
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger.recent-item {
+    height: 76px;
+    min-height: 76px;
+    padding: 6px 10px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger-meta {
+    display: none;
+  }
+}
+
+/* 横屏矮屏首页：左列抬头/分类/红卡，右列三本账簿；各行按内容收高，不把红卡拉长。 */
+@media (max-height: 520px) and (orientation: landscape) {
+  html.pwa-app-mode.pwa-v2 .pwa-home-desk {
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 1.06fr);
+    grid-template-rows: auto auto auto auto;
+    gap: 4px 12px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-intro {
+    min-height: 44px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-title-line {
+    min-height: 40px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-title-line h1 {
+    font-size: 21px;
+  }
+
+  html.pwa-app-mode.pwa-v2 #cat-switch.pwa-home-categories {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home .pwa-home-create {
+    min-height: 104px;
+    padding: 9px 12px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger.recent-item {
+    min-height: 88px;
+    padding: 8px 10px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger-note {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats {
+    padding-top: 18px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-recent {
+    gap: 4px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-home-recent-head {
+    min-height: 24px;
+  }
+}
+
+/* 横屏三列根设置：应用 / 访问与管理 / 数据与备份并排，状态条收起。 */
+@media (max-height: 520px) and (orientation: landscape) {
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "heading heading heading"
+      "app public data";
+    align-content: start;
+    align-items: start;
+    gap: 4px 10px;
+    padding-bottom: 4px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings > .pwa-root-heading {
+    grid-area: heading;
+    min-height: 42px;
+    padding-bottom: 4px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings > .pwa-root-section:nth-of-type(1) {
+    grid-area: app;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings > .pwa-root-section:nth-of-type(2) {
+    grid-area: public;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings > .pwa-root-section:nth-of-type(3) {
+    grid-area: data;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-tile,
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-grid .pwa-settings-tile.is-wide {
+    min-height: 48px;
+    grid-column: auto;
+    padding: 5px 8px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-tile.is-wide {
+    display: flex;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-context {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings.is-admin-detail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "heading"
+      "admin";
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings.is-admin-detail > .pwa-root-heading {
+    grid-area: heading;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings.is-admin-detail > .pwa-settings-admin {
+    grid-area: admin;
+  }
+}
+
+/* 家庭页：竖屏默认 4 条活动、矮屏 3 条、极矮屏 2 条；横屏活动区收起，跳转页仍完整可见。 */
+@media (max-width: 350px) and (orientation: portrait) {
+  html.pwa-app-mode.pwa-v2 .pwa-family-page {
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-page:not(.is-detail):not(.is-activity) > .pwa-root-heading p {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-total {
+    min-height: 118px;
+    padding: 8px 12px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-total > strong {
+    font-size: 38px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-activity-list article {
+    padding: 4px 8px;
+  }
+}
+
+@media (max-width: 699px) and (max-height: 740px) and (orientation: portrait) {
+  html.pwa-app-mode.pwa-v2 .pwa-family-page {
+    padding-bottom: 0;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-page:not(.is-detail):not(.is-activity) .pwa-family-activity-list article:nth-child(n + 4) {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-activity {
+    gap: 4px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-activity-list {
+    gap: 4px;
+  }
+}
+
+/* 横屏家庭页：统计格压成两行紧凑信息，总高度落进 108–126 档位。 */
+@media (max-height: 520px) and (orientation: landscape) {
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid article {
+    gap: 0;
+    padding: 4px 8px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid span,
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid small {
+    line-height: 1.25;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-family-overview-grid strong {
+    font-size: 19px;
+    line-height: 1.05;
+  }
+}
+
+/* 手机竖屏（≤740 高）根设置：磁贴改为三列网格，归类成一屏八项入口。 */
+@media (max-width: 699px) and (max-height: 740px) and (orientation: portrait) {
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings {
+    gap: 5px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-root-heading {
+    min-height: 46px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-root-section {
+    gap: 2px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-root-section > header p {
+    display: none;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-grid .pwa-settings-tile {
+    display: grid;
+    min-height: 56px;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 7px;
+    padding: 5px 7px;
+    border-radius: 14px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-grid .pwa-settings-tile.is-wide {
+    min-height: 56px;
+    grid-column: 1 / -1;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-root-settings .pwa-settings-context {
+    display: none;
+  }
+}
+
+/* 录入页「更多信息」：把字段偏好按钮的左右留白收窄，窄屏下副标题不折出孤字。 */
+@media (max-width: 699px) {
+  html.pwa-app-mode.pwa-v2 .pwa-entry-meta-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-entry-meta-actions .pwa-disclosure-row {
+    gap: 6px;
+    padding-right: 0;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-disclosure-row > span {
+    gap: 6px;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-entry-meta-actions .pwa-text-action {
+    padding: 0 4px;
+  }
+}
+
+/* 现场工具抽屉：窄屏单列排六个以上入口会互相顶住，统一收成两列等宽。 */
+@media (max-width: 699px) {
+  html.pwa-app-mode.pwa-v2 .pwa-action-sheet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-action-sheet-grid button {
+    min-height: 56px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 4px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-action-sheet-grid button b,
+  html.pwa-app-mode.pwa-v2 .pwa-action-sheet-grid button span {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+}

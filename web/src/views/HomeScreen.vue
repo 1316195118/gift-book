@@ -241,8 +241,8 @@
       </nav>
       </div>
 
-      <section v-if="homeView === 'family'" class="pwa-root-page pwa-family-page" :class="{ 'is-detail': Boolean(selectedFamily) }" aria-labelledby="pwa-family-title">
-        <template v-if="!selectedFamily">
+      <section v-if="homeView === 'family'" class="pwa-root-page pwa-family-page" :class="{ 'is-detail': Boolean(selectedFamily), 'is-activity': familyActivityOpen && !selectedFamily }" aria-labelledby="pwa-family-title">
+        <template v-if="!selectedFamily && !familyActivityOpen">
           <header class="pwa-root-heading">
             <div>
               <h1 id="pwa-family-title">{{ familyAdminOpen ? '家庭管理' : '家庭' }}</h1>
@@ -302,6 +302,14 @@
               <header>
                 <strong>最近活动</strong>
                 <small>最近办理的账簿</small>
+                <button
+                  v-if="familyActivityItems.length > 4"
+                  type="button"
+                  class="pwa-family-activity-more"
+                  @click="familyActivityOpen = true"
+                >
+                  全部 {{ familyActivityItems.length }}
+                </button>
               </header>
               <div class="pwa-family-activity-list">
                 <article v-for="item in familyActivityItems" :key="item.id">
@@ -323,6 +331,28 @@
               </div>
             </section>
           </template>
+        </template>
+
+        <template v-else-if="familyActivityOpen">
+          <header class="pwa-root-heading pwa-family-detail-heading">
+            <button type="button" class="pwa-family-detail-back" @click="familyActivityOpen = false">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5-5 5 5 5" /></svg>
+              家庭
+            </button>
+            <div><h1 id="pwa-family-title">最近活动</h1><p>共 {{ familyActivityItems.length }} 本账簿 · 按办理顺序排列</p></div>
+          </header>
+          <section class="pwa-family-activity pwa-family-activity-all" aria-label="全部最近家庭活动">
+            <div class="pwa-family-activity-list">
+              <article v-for="item in familyActivityItems" :key="item.id">
+                <span class="pwa-family-activity-mark" aria-hidden="true">{{ String(item.name || '簿').slice(0, 1) }}</span>
+                <span>
+                  <strong>{{ item.name || '未命名账簿' }}</strong>
+                  <small>{{ item.familyName || '我的家庭' }} · {{ item.createdAt ? item.createdAt.slice(0, 10) : '日期未记录' }}</small>
+                </span>
+                <b>{{ item.giftCount || 0 }} 笔</b>
+              </article>
+            </div>
+          </section>
         </template>
 
         <template v-else>
@@ -694,6 +724,7 @@ const recentEl = ref(null)
 const homeView = ref('home')
 const selectedFamily = ref(null)
 const familyAdminOpen = ref(false)
+const familyActivityOpen = ref(false)
 const settingsAdminOpen = ref(false)
 // 切换红事、白事或自定义分类，并在未保存时先确认。
 function onSwitchCategory(cat) {
@@ -951,6 +982,7 @@ watch(
     if (view !== 'family') {
       selectedFamily.value = null
       familyAdminOpen.value = false
+      familyActivityOpen.value = false
     }
     if (view !== 'settings') settingsAdminOpen.value = false
     window.scrollTo({ top: 0, behavior: 'auto' })
