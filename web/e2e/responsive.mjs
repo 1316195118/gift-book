@@ -1951,6 +1951,10 @@ for (const [name, width, height, mode] of viewports) {
         const note = card.querySelector('.pwa-home-ledger-note')
         const statItems = [...card.querySelectorAll('.pwa-home-ledger-stats > span')]
         const statRects = statItems.map((item) => item.getBoundingClientRect())
+        // 按真实矩形判断两个区域是否重叠，用来拦住眼睛按钮压住金额人数的回归。
+        const intersects = (first, second) => Boolean(first && second)
+          && Math.min(first.right, second.right) - Math.max(first.left, second.left) > 1
+          && Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top) > 1
         return {
           numberAtTopRight: numberRect.top - cardRect.top <= 16
             && cardRect.right - numberRect.right <= 60
@@ -1968,6 +1972,11 @@ for (const [name, width, height, mode] of viewports) {
           bodyHeight: bodyRect?.height || 0,
           statsHeight: statsRect?.height || 0,
           eyeHeight: eyeRect?.height || 0,
+          eyeClear: Boolean(eyeRect)
+            && !intersects(eyeRect, numberRect)
+            && !intersects(eyeRect, statsRect)
+            && !intersects(eyeRect, bodyRect)
+            && amounts.every((element) => !intersects(eyeRect, element.getBoundingClientRect())),
           titleFontSize: title ? Number.parseFloat(getComputedStyle(title).fontSize) : 0,
           noteFontSize: note ? Number.parseFloat(getComputedStyle(note).fontSize) : 0,
           titleClamp: title ? getComputedStyle(title).webkitLineClamp : '',
@@ -1979,7 +1988,8 @@ for (const [name, width, height, mode] of viewports) {
           && ledgerCardLayout.valuesFit
           && ledgerCardLayout.values.length === 2
           && ledgerCardLayout.statsSeparated
-          && ledgerCardLayout.statsContained,
+          && ledgerCardLayout.statsContained
+          && ledgerCardLayout.eyeClear,
         JSON.stringify(ledgerCardLayout),
       )
       const ledgerCardSurface = await page.locator('.pwa-home-recent-list .pwa-home-ledger').evaluateAll((cards) => ({
