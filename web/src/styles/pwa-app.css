@@ -440,6 +440,11 @@ html.pwa-app-mode.pwa-v2 .pwa-home-create .hero-book-art {
   justify-self: end;
   margin: 0;
   transform: rotate(-5deg);
+  transform-origin: 50% 60%;
+  /* PWA 主卡里的插图走自己的轻量下落动画，起止都对齐 rotate(-5deg) 的静止姿态；
+     只动 transform 与 opacity，并提前交给合成层，避免整卡重绘。 */
+  animation: pwa-book-drop 280ms var(--ease-out) 40ms backwards;
+  will-change: transform, opacity;
   aspect-ratio: auto;
 }
 
@@ -448,6 +453,8 @@ html.pwa-app-mode.pwa-v2 .pwa-home-create .book {
   width: 82px;
   height: 110px;
   margin: 0 auto;
+  /* 主卡插图的立体感交给封面自身的投影，动画期间不再逐帧重算大半径滤镜。 */
+  filter: none;
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-home-create .book-cover {
@@ -562,6 +569,8 @@ html.pwa-app-mode.pwa-v2 .pwa-home-ledger.recent-item {
   border-radius: 20px;
   background: var(--pwa-panel);
   box-shadow: var(--pwa-card-shadow);
+  /* 首页最近账簿卡保持静止：全局 .recent-item 的逐条上浮动画在手机列表里既拖慢首屏又让卡片延迟出现。 */
+  animation: none;
   transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease);
 }
 
@@ -1679,6 +1688,9 @@ html.pwa-app-mode.pwa-v2 #main-screen {
   flex-direction: column;
   padding: 0;
   background: var(--pwa-surface);
+  /* 主屏自身不做整屏入场位移：ui-view-in 的 fill 会让容器长期保留 transform，
+     使内部 fixed 的录入提交栏与工具面板改以主屏为包含块而掉出视口；同时避免切页时整屏重绘。 */
+  animation: none;
 }
 
 html.pwa-app-mode.pwa-v2 #main-screen.main-locked {
@@ -1788,13 +1800,13 @@ html.pwa-app-mode.pwa-v2 .pwa-app-ledger-switch svg {
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-app-context > p {
-  display: -webkit-box;
   overflow: hidden;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.4;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  /* 顶栏副标题只做单行省略：多行折行时第二行常只剩「归厅」这类尾巴，还顶高整条顶栏。 */
+  text-overflow: ellipsis;
+  white-space: nowrap;
   word-break: break-word;
 }
 
@@ -2191,6 +2203,14 @@ html.pwa-app-mode.pwa-v2 .pwa-amount-field input::placeholder {
   font-weight: 500;
 }
 
+/* 录入字段的焦点画在外层 .pwa-name-field / .pwa-amount-field 的 2px 焦点环上，
+   内层 input 清掉全局 input:focus 的阴影与描边，避免出现层层相套的小圆角框。 */
+html.pwa-app-mode.pwa-v2 .pwa-name-field input:focus,
+html.pwa-app-mode.pwa-v2 .pwa-amount-field input:focus {
+  border-color: transparent;
+  box-shadow: none;
+}
+
 html.pwa-app-mode.pwa-v2 .pwa-name-field small,
 html.pwa-app-mode.pwa-v2 .pwa-amount-field small {
   flex: none;
@@ -2384,6 +2404,14 @@ html.pwa-app-mode.pwa-v2 .pwa-more-fields textarea:focus-visible {
   outline-offset: 0;
 }
 
+/* 更多字段已用 outline 表达焦点，内层清掉全局 input:focus 的 box-shadow，避免双环叠加。 */
+html.pwa-app-mode.pwa-v2 .pwa-more-fields select:focus,
+html.pwa-app-mode.pwa-v2 .pwa-more-fields input:focus,
+html.pwa-app-mode.pwa-v2 .pwa-more-fields textarea:focus {
+  border-color: transparent;
+  box-shadow: none;
+}
+
 html.pwa-app-mode.pwa-v2 .pwa-entry-dock {
   position: fixed;
   z-index: 35;
@@ -2513,6 +2541,13 @@ html.pwa-app-mode.pwa-v2 .pwa-search-field {
   border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--pwa-control-shadow);
+  transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+/* 搜索框焦点画在外层圆角容器上，与录入字段的 2px 焦点环一致；内层 input 不再叠全局焦点阴影。 */
+html.pwa-app-mode.pwa-v2 .pwa-search-field:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent);
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-search-field svg {
@@ -2537,6 +2572,12 @@ html.pwa-app-mode.pwa-v2 .pwa-search-field input::placeholder {
   color: var(--placeholder);
 }
 
+/* 搜索姓名框焦点由外层 .pwa-search-field 的圆角焦点环承担，内层 input 不再叠全局焦点阴影。 */
+html.pwa-app-mode.pwa-v2 .pwa-search-field input:focus {
+  border-color: transparent;
+  box-shadow: none;
+}
+
 html.pwa-app-mode.pwa-v2 .pwa-search-field input::-webkit-search-cancel-button {
   display: none;
 }
@@ -2551,6 +2592,13 @@ html.pwa-app-mode.pwa-v2 .pwa-search-amount {
   border-radius: 14px;
   background: var(--surface);
   box-shadow: var(--pwa-control-shadow);
+  transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+/* 金额搜索框与姓名搜索框共用同一种外层焦点环，避免内层出现贴边的小圆角方框。 */
+html.pwa-app-mode.pwa-v2 .pwa-search-amount:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent);
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-search-amount input {
@@ -2562,6 +2610,12 @@ html.pwa-app-mode.pwa-v2 .pwa-search-amount input {
   outline: 0;
   background: transparent;
   font-size: 16px;
+}
+
+/* 金额搜索框同样把焦点交给外层容器的圆角焦点环，内层不再出现贴边小方框。 */
+html.pwa-app-mode.pwa-v2 .pwa-search-amount input:focus {
+  border-color: transparent;
+  box-shadow: none;
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-filter-button {
@@ -2618,6 +2672,14 @@ html.pwa-app-mode.pwa-v2 .pwa-filter-sheet select {
   outline: 0;
   background: var(--surface-sunken);
   font-size: 16px;
+}
+
+/* 筛选下拉本身没有边框，焦点用 2px 实线描边表达；清掉全局焦点阴影，避免环外再套一层淡影。 */
+html.pwa-app-mode.pwa-v2 .pwa-filter-sheet select:focus,
+html.pwa-app-mode.pwa-v2 .pwa-filter-sheet select:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 0;
+  box-shadow: none;
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-filter-check {
@@ -4926,11 +4988,23 @@ html.large-text.pwa-app-mode.pwa-v2 .pwa-home-ledger-stats b {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* 主卡礼簿插图：从上方轻轻落下就位，起止都对齐主卡里的 rotate(-5deg) 静止姿态；
+   全局 book-settle 的终点是写给绝对定位插图的 translateY(-50%)，在 PWA 卡片里会跳一下。 */
+@keyframes pwa-book-drop {
+  from { opacity: 0; transform: translateY(-14px) rotate(-9deg) scale(1.03); }
+  to { opacity: 1; transform: translateY(0) rotate(-5deg) scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.pwa-app-mode.pwa-v2 .pwa-action-sheet,
   html.pwa-app-mode.pwa-v2 .pwa-action-sheet.is-open {
     transition-duration: 0.001s;
     transition-delay: 0s;
+  }
+
+  /* 系统要求减弱动态效果且未显式选完整动效时，主卡插图直接落位。 */
+  html.pwa-app-mode.pwa-v2:not(.motion-full) .pwa-home-create .hero-book-art {
+    animation: none;
   }
 }
 
@@ -5112,7 +5186,8 @@ html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-intro {
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-intro h1 {
-  max-width: 15ch;
+  /* 按「这本账簿用于 / 什么场合？」断句：7em 在各档字号下都能容下前半句，不再把「用于」拆到两行。 */
+  max-width: 7em;
   margin: 0;
   color: var(--ink);
   font-family: var(--font-serif);
@@ -5120,6 +5195,7 @@ html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-intro h1 {
   font-weight: 700;
   letter-spacing: -.02em;
   line-height: 1.15;
+  text-wrap: wrap;
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-intro p,
@@ -5185,13 +5261,54 @@ html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover {
 html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover .ledger-cover {
   width: 54px;
   height: 72px;
+  padding: 7% 6% 7% 13%;
   aspect-ratio: auto;
+  gap: 0;
+  justify-content: center;
   transform: none;
 }
 
+/* 54px 宽的迷你封面只留圆章与题名：册页字、落印、边角回纹在这个尺寸下会压住书名。 */
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover .cover-edition,
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover .cover-blessing,
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover .cover-meta,
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover .cover-seal,
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover .cover-corner,
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover .cover-tassel {
+  display: none;
+}
+
 html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover .cover-medallion {
-  margin-top: 0;
-  transform: translateY(30px);
+  width: 32%;
+  margin: 0 0 5%;
+  font-size: 11px;
+  transform: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover .cover-title-panel {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+}
+
+/* 无框款在书名下挂的金线会撑高书名盒子，小封面上会把第三行截成省略号。 */
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover .cover-name::after {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-cover .cover-name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-wrap: balance;
+  word-break: break-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-template-screen .tpl-body {
@@ -5256,42 +5373,96 @@ html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-template-select svg {
   height: 20px;
 }
 
-/* 建账页面：顶部封面小样 + 表单分组 + 折叠可选设置 + 吸底创建按钮。 */
+/* 建账页面：精简首屏——封面小样 + 必填资料卡片 + 一个「更多设置」折叠 + 固定底部创建栏。
+   可选资料（管理密码、封面、图片、语音）收进折叠区，首屏只留名称与起止时间；
+   底部留出固定栏高度，展开折叠后滚到底也不会被创建按钮压住。 */
 html.pwa-app-mode.pwa-v2 .pwa-setup {
-  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  padding-bottom: 0;
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-setup-main {
-  padding-top: 20px;
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(78px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-hero {
   display: grid;
-  min-height: 108px;
-  grid-template-columns: 62px minmax(0, 1fr);
+  min-height: 0;
+  grid-template-columns: 54px minmax(0, 1fr);
   align-items: center;
-  gap: 14px;
-  padding: 12px;
+  gap: 12px;
+  padding: 10px 12px;
   border: 1px solid var(--pwa-rule);
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--pwa-panel);
   box-shadow: var(--pwa-control-shadow);
 }
 
-html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-preview {
+/* 预览小样用 #preview-cover 提权：cover.css 的封面规则是 ID 级，普通类覆盖不动。 */
+html.pwa-app-mode.pwa-v2 .pwa-setup #preview-cover.pwa-setup-preview {
   display: grid;
-  width: 62px;
-  height: 88px;
+  width: 54px;
+  height: 72px;
+  aspect-ratio: auto;
   place-items: center;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 6px;
   box-shadow: none;
 }
 
-html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-preview .ledger-cover {
-  width: 58px;
-  height: 82px;
+html.pwa-app-mode.pwa-v2 .pwa-setup #preview-cover .ledger-cover {
+  width: 100%;
+  height: 100%;
+  padding: 8% 7% 8% 14%;
+  gap: 0;
+  justify-content: center;
   transform: none;
+}
+
+/* 54×72 的建账小样只留圆章与书名：册页字、吉语、日期地点、落印在这么小的封面上会挤成一团。 */
+html.pwa-app-mode.pwa-v2 .pwa-setup #preview-cover .cover-edition,
+html.pwa-app-mode.pwa-v2 .pwa-setup #preview-cover .cover-blessing,
+html.pwa-app-mode.pwa-v2 .pwa-setup #preview-cover .cover-meta,
+html.pwa-app-mode.pwa-v2 .pwa-setup #preview-cover .cover-seal,
+html.pwa-app-mode.pwa-v2 .pwa-setup #preview-cover .cover-corner,
+html.pwa-app-mode.pwa-v2 .pwa-setup #preview-cover .cover-tassel {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup #preview-cover .cover-medallion {
+  width: 34%;
+  max-width: none;
+  margin: 0 0 6%;
+  font-size: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup #preview-cover .cover-title-panel {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup #preview-cover .cover-name::after {
+  display: none;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup #preview-cover .cover-name {
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-indent: 0;
+}
+
+/* 小样上的书名最多两行：超长账簿名省略，不把圆章和书名挤出封面。 */
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-preview .cover-name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  text-wrap: balance;
+  word-break: break-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-setup-hero-copy {
@@ -5303,24 +5474,24 @@ html.pwa-app-mode.pwa-v2 .pwa-setup-hero-copy > span {
   color: var(--accent);
   font-size: 14px;
   font-weight: 650;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-setup .setup-title {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 23px;
+  font-size: 19px;
   font-weight: 700;
   letter-spacing: -.01em;
   line-height: 1.2;
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-setup .setup-sub {
-  margin: 5px 0 0;
+  margin: 3px 0 0;
   color: var(--muted);
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-setup-existing-toggle {
@@ -5330,7 +5501,7 @@ html.pwa-app-mode.pwa-v2 .pwa-setup-existing-toggle {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 12px;
+  margin-top: 10px;
   padding: 0 14px;
   border: 1px solid var(--pwa-rule);
   border-radius: 14px;
@@ -5383,23 +5554,23 @@ html.pwa-app-mode.pwa-v2 .pwa-setup-existing .setup-btn-primary {
 html.pwa-app-mode.pwa-v2 .pwa-setup-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 16px;
+  gap: 10px;
+  margin-top: 10px;
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-form-group {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px;
+  gap: 10px;
+  padding: 12px 14px 14px;
   border: 1px solid var(--pwa-rule);
-  border-radius: 20px;
+  border-radius: 18px;
   background: var(--pwa-panel);
   box-shadow: var(--pwa-control-shadow);
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-form-group > header {
-  padding-bottom: 12px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--pwa-rule);
 }
 
@@ -5425,7 +5596,7 @@ html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -5467,10 +5638,10 @@ html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field input,
 html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-field select {
   width: 100%;
   min-width: 0;
-  min-height: 50px;
+  min-height: 46px;
   padding: 0 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 13px;
+  border-radius: 12px;
   color: var(--ink);
   background: var(--surface);
   font-size: 16px;
@@ -5518,7 +5689,7 @@ html.pwa-app-mode.pwa-v2 .pwa-setup-time-grid {
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-setup-time-grid fieldset {
-  gap: 8px;
+  gap: 6px;
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-setup-time-grid input {
@@ -5573,10 +5744,40 @@ html.pwa-app-mode.pwa-v2 .pwa-setup .setup-more[open] .setup-more-summary svg {
 html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-more-body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 16px;
+  gap: 14px;
+  padding: 14px 16px 16px;
   border-top: 1px solid var(--pwa-rule);
   background: var(--surface);
+}
+
+/* 折叠区里每个小节依次是访问与安全、封面样式、封面图与语音，用细分隔线隔开。 */
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-fold {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-fold + .pwa-setup-fold {
+  padding-top: 14px;
+  border-top: 1px solid var(--pwa-rule);
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-fold > header h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-fold > header span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-setup-more:not([open]) > .pwa-setup-more-body {
@@ -5615,16 +5816,20 @@ html.pwa-app-mode.pwa-v2 .pwa-setup .cover-style-item.active {
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-setup .cover-style-thumb {
-  display: block;
+  display: grid;
   width: 100%;
+  aspect-ratio: 3 / 4;
+  place-items: center;
   overflow: hidden;
   border-radius: 6px;
 }
 
+/* 封面严格贴合 3:4 缩略框，不写死 86×122 去撑破 104px 宽的款式卡。 */
 html.pwa-app-mode.pwa-v2 .pwa-setup .cover-style-thumb .ledger-cover {
-  width: 86px;
-  height: 122px;
-  margin: 0 auto;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  aspect-ratio: auto;
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-setup .cover-style-name {
@@ -5669,31 +5874,35 @@ html.pwa-app-mode.pwa-v2 .pwa-setup .setup-btn-ghost:active {
   background: var(--surface-sunken);
 }
 
-/* 创建按钮吸底在安全区上方，长表单滚动时始终够得着。 */
+/* 创建按钮固定在视口底部：页面上方滚动时它一直贴在安全区上方，主区底部已预留同高留白，
+   展开折叠区后滚到底，最后一项内容也不会被按钮压住。 */
 html.pwa-app-mode.pwa-v2 .pwa-setup-submit-dock {
-  position: sticky;
-  z-index: 30;
-  bottom: max(8px, env(safe-area-inset-bottom, 0px));
-  margin: 2px -4px 0;
-  padding: 8px 4px;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--pwa-surface) 90%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  position: fixed;
+  z-index: 50;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--pwa-rule);
+  background: color-mix(in srgb, var(--pwa-sheet) 94%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
 }
 
 html.pwa-app-mode.pwa-v2 .pwa-setup .setup-submit {
   display: flex;
   width: 100%;
-  min-height: 54px;
+  max-width: 632px;
+  min-height: 50px;
   align-items: center;
   justify-content: center;
+  margin: 0 auto;
   padding: 0 18px;
   border: 1px solid var(--accent);
-  border-radius: 15px;
+  border-radius: 14px;
   color: var(--accent-ink);
   background: var(--accent);
-  box-shadow: 0 14px 24px -16px color-mix(in srgb, var(--accent) 85%, transparent);
+  box-shadow: 0 12px 22px -16px color-mix(in srgb, var(--accent) 85%, transparent);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: .02em;
@@ -5711,7 +5920,8 @@ html.pwa-app-mode.pwa-v2 .pwa-setup .setup-submit:disabled {
   cursor: wait;
 }
 
-/* 窄屏流程顶栏：两侧列收窄，进度条缩到 14px，时间两列改为上下排。 */
+/* 窄屏流程顶栏：两侧列收窄，进度条缩到 14px；360px 仍能并排放下起止两个日期，
+   只有 340px 以下才把起止时间改为上下排，避免日期输入被挤到溢出。 */
 @media (max-width: 360px) {
   html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-bar,
   html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-flow-bar {
@@ -5721,7 +5931,9 @@ html.pwa-app-mode.pwa-v2 .pwa-setup .setup-submit:disabled {
   html.pwa-app-mode.pwa-v2 .pwa-flow-progress span {
     width: 14px;
   }
+}
 
+@media (max-width: 340px) {
   html.pwa-app-mode.pwa-v2 .pwa-setup-time-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -5735,11 +5947,25 @@ html.pwa-app-mode.pwa-v2 .pwa-setup .setup-submit:disabled {
   }
 }
 
-/* 横屏矮屏：流程顶栏不吸顶，把高度留给模板卡与表单。 */
+/* 横屏矮屏：流程顶栏不吸顶，把高度留给模板卡与表单；创建栏也回文档流，不再遮住中间字段。 */
 @media (max-height: 520px) and (orientation: landscape) {
   html.pwa-app-mode.pwa-v2 .pwa-template-screen .pwa-flow-bar,
   html.pwa-app-mode.pwa-v2 .pwa-setup .pwa-flow-bar {
     position: static;
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-setup-main {
+    padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  }
+
+  html.pwa-app-mode.pwa-v2 .pwa-setup-submit-dock {
+    position: static;
+    margin-top: 2px;
+    padding: 0;
+    border-top: 0;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
@@ -6024,6 +6250,13 @@ html.pwa-app-mode.pwa-v2 .pwa-settings-grid.pwa-root-action-list > button > .pwa
 html.pwa-app-mode.pwa-v2 .pwa-settings-copy strong,
 html.pwa-app-mode.pwa-v2 .pwa-settings-copy small {
   text-wrap: balance;
+}
+
+/* 分类磁贴的副标题按顿号断行：窄列里保持「红事、白事、」整体，不再把「白事」拆到两行；
+   只作用于带顿号枚举的分类副标题，其他磁贴仍走均衡断行，避免「签发或撤销录入设 / 备」这类孤字。 */
+html.pwa-app-mode.pwa-v2 .pwa-settings-copy small.is-category-list {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* 家庭页默认只列四条最近活动，其余走「全部」跳转页；横屏整体收起。 */

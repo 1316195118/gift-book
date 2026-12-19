@@ -22,7 +22,7 @@
           <div class="pwa-setup-hero-copy">
             <span>{{ isSolemn ? '白事账簿' : isCustom ? '自定义账簿' : '红事账簿' }}</span>
             <h1 class="setup-title">建立这本账簿</h1>
-            <p class="setup-sub" id="setup-sub">确认名称与时间，创建后直接开始登记。</p>
+            <p class="setup-sub" id="setup-sub">名称与起止时间，创建后即可记账。</p>
           </div>
         </section>
 
@@ -92,58 +92,61 @@
             </label>
           </section>
 
-          <section class="pwa-form-group" aria-labelledby="pwa-setup-security">
-            <header>
-              <h2 id="pwa-setup-security">访问与安全</h2>
-              <span>管理密码用于修改账簿；多人登记共用同一本账簿</span>
-            </header>
-
-            <div class="pwa-setup-field">
-              <span>
-                管理密码
-                <i>建议设置</i>
-                <button
-                  type="button"
-                  class="pwa-field-help"
-                  :aria-label="pwdHelp"
-                  :data-hint="pwdHelp"
-                >?</button>
-              </span>
-              <input
-                v-model="form.password"
-                type="password"
-                id="admin-password"
-                placeholder="留空则不设密码"
-                aria-label="管理密码"
-                class="setup-input"
-                autocomplete="new-password"
-              />
-            </div>
-
-            <label class="pwa-setup-field" for="admin-password-confirm">
-              <span>确认管理密码</span>
-              <input
-                v-model="form.passwordConfirm"
-                type="password"
-                id="admin-password-confirm"
-                placeholder="再次输入"
-                class="setup-input"
-                autocomplete="new-password"
-              />
-            </label>
-          </section>
-
           <details class="setup-more pwa-setup-more" ref="moreDetails">
             <summary class="setup-more-summary">
-              <span>封面、图片与语音</span>
+              <span>管理密码、封面与语音</span>
               <b>可选设置</b>
               <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M5.3 7.3a1 1 0 0 1 1.4 0l3.3 3.3 3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z" clip-rule="evenodd" />
+                <path fill-rule="evenodd" d="M5.3 7.3a1 1 0 0 1 1.4 0l3.3 3.3 3.4-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z" clip-rule="evenodd" />
               </svg>
             </summary>
             <div class="setup-more-body pwa-setup-more-body">
-              <div class="pwa-setup-field">
-                <span>封面样式</span>
+              <section class="pwa-setup-fold" aria-labelledby="pwa-setup-security">
+                <header>
+                  <h2 id="pwa-setup-security">访问与安全</h2>
+                  <span>管理密码用于加密礼金数据，遗忘将无法恢复。</span>
+                </header>
+
+                <div class="pwa-setup-field">
+                  <span>
+                    管理密码
+                    <i>建议设置</i>
+                    <button
+                      type="button"
+                      class="pwa-field-help"
+                      :aria-label="pwdHelp"
+                      :data-hint="pwdHelp"
+                    >?</button>
+                  </span>
+                  <input
+                    v-model="form.password"
+                    type="password"
+                    id="admin-password"
+                    placeholder="留空则不设密码"
+                    aria-label="管理密码"
+                    class="setup-input"
+                    autocomplete="new-password"
+                  />
+                </div>
+
+                <label class="pwa-setup-field" for="admin-password-confirm">
+                  <span>确认管理密码</span>
+                  <input
+                    v-model="form.passwordConfirm"
+                    type="password"
+                    id="admin-password-confirm"
+                    placeholder="再次输入"
+                    class="setup-input"
+                    autocomplete="new-password"
+                  />
+                </label>
+              </section>
+
+              <section class="pwa-setup-fold" aria-labelledby="pwa-setup-cover">
+                <header>
+                  <h2 id="pwa-setup-cover">封面样式</h2>
+                  <span>点选一套封面，顶部小样同步更新</span>
+                </header>
                 <div id="cover-style-grid" class="cover-style-grid">
                   <button
                     v-for="style in coverStyles"
@@ -159,35 +162,37 @@
                     <span class="cover-style-name">{{ style.name }}</span>
                   </button>
                 </div>
-              </div>
+              </section>
 
-              <label class="pwa-setup-field" for="cover-image-upload">
-                <span>上传封面图 <i>可选</i></span>
-                <input type="file" id="cover-image-upload" accept="image/*" class="setup-file" @change="onCoverFile" />
-                <small>建议 595 × 842px、小于 2MB。</small>
-                <img
-                  v-if="coverPreview"
-                  :src="coverPreview"
-                  alt="封面预览"
-                  class="cover-edit-preview"
-                  width="595"
-                  height="842"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </label>
+              <section class="pwa-setup-fold">
+                <label class="pwa-setup-field" for="cover-image-upload">
+                  <span>上传封面图 <i>可选</i></span>
+                  <input type="file" id="cover-image-upload" accept="image/*" class="setup-file" @change="onCoverFile" />
+                  <small>建议 595 × 842px、小于 2MB。</small>
+                  <img
+                    v-if="coverPreview"
+                    :src="coverPreview"
+                    alt="封面预览"
+                    class="cover-edit-preview"
+                    width="595"
+                    height="842"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </label>
 
-              <label class="pwa-setup-field" for="event-voice">
-                <span>语音播报音色</span>
-                <select v-model="form.voiceName" id="event-voice">
-                  <option value="">默认音色</option>
-                  <optgroup v-for="group in voiceGroups" :key="group.label" :label="group.label">
-                    <option v-for="option in group.options" :key="option.value" :value="option.value">{{ option.label }}</option>
-                  </optgroup>
-                </select>
-                <button type="button" id="preview-create-voice-btn" class="setup-btn-ghost" @click="preview">试听</button>
-                <small id="voice-hint">{{ voiceHintText }}</small>
-              </label>
+                <label class="pwa-setup-field" for="event-voice">
+                  <span>语音播报音色</span>
+                  <select v-model="form.voiceName" id="event-voice">
+                    <option value="">默认音色</option>
+                    <optgroup v-for="group in voiceGroups" :key="group.label" :label="group.label">
+                      <option v-for="option in group.options" :key="option.value" :value="option.value">{{ option.label }}</option>
+                    </optgroup>
+                  </select>
+                  <button type="button" id="preview-create-voice-btn" class="setup-btn-ghost" @click="preview">试听</button>
+                  <small id="voice-hint">{{ voiceHintText }}</small>
+                </label>
+              </section>
             </div>
           </details>
 

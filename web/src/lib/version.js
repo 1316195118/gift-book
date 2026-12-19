@@ -1,3 +1,3 @@
 // 当前发布版本号：单独成小模块，供更新面板与更新说明共用。
 // 更新说明带着整份历史记录，只有真正点开时才需要加载。
-export const APP_VERSION = '2.4.95'
+export const APP_VERSION = '2.4.96'

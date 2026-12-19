@@ -9,7 +9,7 @@
 - 自托管电子礼簿：红白喜事礼金登记，面向中文现场多人手机录入，数据只留在自己的 NAS 或本机。
 - 技术栈：Go 1.24+（`toolchain go1.27.5`，**纯标准库，无 go.sum**）后端 + Vue 3 / Vite 6 前端，前端产物经 `//go:embed all:webapp/dist` 嵌进单一可执行文件；存储为纯 JSON 文件（无数据库）。
 - 可选 OCR：`ocr/` 为自写调用脚本 + `Dockerfile.ocr` 镜像阶段（第三方模型不随仓库分发，见 `ocr/THIRD_PARTY.md`）。
-- 版本：当前 `2.4.95`。**权威版本源只有 `web/package.json` 的 `version`**；`cmd/giftbook/main.go` 的 `appVersion` 由嵌入的 `build.json` / `-ldflags -X` 注入，不硬编码。
+- 版本：当前 `2.4.96`。**权威版本源只有 `web/package.json` 的 `version`**；`cmd/giftbook/main.go` 的 `appVersion` 由嵌入的 `build.json` / `-ldflags -X` 注入，不硬编码。
 - 部署入口只有一个：`ghcr.io/1316195118/gift-book:latest`（amd64 + arm64 多架构，统一含 OCR）。`update-vX.Y.Z-<arch>` 仅供容器内自更新。
 
 ## 目录结构

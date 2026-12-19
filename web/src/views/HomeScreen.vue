@@ -408,7 +408,7 @@
             <div class="pwa-root-action-list pwa-settings-grid">
               <button type="button" class="pwa-settings-tile" @click="runHomeSettingAction('categories')">
                 <span class="pwa-settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h3M11 17h9M8 4v6M15 14v6" /></svg></span>
-                <span class="pwa-settings-copy"><strong>首页分类</strong><small>{{ enabledCategoryText }}</small></span>
+                <span class="pwa-settings-copy"><strong>首页分类</strong><small class="is-category-list">{{ enabledCategoryText }}</small></span>
                 <b aria-hidden="true">›</b>
               </button>
               <button type="button" class="pwa-settings-tile" @click="runHomeSettingAction('about')">
